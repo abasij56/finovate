@@ -1,0 +1,20 @@
+# Backend (CMD)
+
+cd D:\prj-lenovo-shakhes\finovate-1405\dev\fv-back
+
+REM اگر node_modules قفل بود، CMD را ببند و دوباره:
+rmdir /s /q node_modules
+del package-lock.json
+
+npm install
+
+REM اگر ECONNRESET — چند بار retry کنید، یا در .npmrc خط registry را فعال کنید
+
+npx prisma migrate deploy
+npm run prisma:seed
+npm run start:dev
+
+# Frontend (terminal جدا)
+
+cd D:\prj-lenovo-shakhes\finovate-1405\dev\fv-front
+npm run dev
