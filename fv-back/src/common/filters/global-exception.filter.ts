@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Response } from 'express';
+import { MulterError } from 'multer';
 import { ApiResponse } from '../types';
 
 @Catch()
@@ -33,6 +34,12 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         const msg = (exceptionResponse as { message: string | string[] }).message;
         message = Array.isArray(msg) ? msg.join(', ') : msg;
       }
+    } else if (exception instanceof MulterError) {
+      status = HttpStatus.BAD_REQUEST;
+      message =
+        exception.code === 'LIMIT_FILE_SIZE'
+          ? 'Avatar must not exceed 50 KB'
+          : exception.message;
     } else if (exception instanceof Error) {
       this.logger.error(exception.message, exception.stack);
     }

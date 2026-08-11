@@ -21,17 +21,143 @@ model Role {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
+  id           String     @id @default(uuid())
+  email        String     @unique
   passwordHash String
   fullName     String
   title        String
   department   String
   roleId       String
-  role         Role     @relation(fields: [roleId], references: [id])
-  isActive     Boolean  @default(true)
+  role         Role       @relation(fields: [roleId], references: [id])
+  isActive     Boolean    @default(true)
+  avatarMimeType String?
+  avatarData     String?  @db.Text
+  activeIndustryId String?
+  activeIndustry   Industry? @relation("ActiveIndustry", fields: [activeIndustryId], references: [id], onDelete: SetNull)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  pnlEntries          PnlEntry[]
+  balanceSheetEntries BalanceSheetEntry[]
+  industries          UserIndustry[]
+
+  @@index([roleId])
+  @@index([activeIndustryId])
+}
+
+model UserIndustry {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  industryId String
+  industry   Industry @relation(fields: [industryId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, industryId])
+  @@index([userId])
+  @@index([industryId])
+  @@map("UserIndustry")
+}
+
+model BalanceSheetEntry {
+  id                       String   @id @default(uuid())
+  userId                   String
+  user                     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  industryId               String
+  industry                 Industry @relation(fields: [industryId], references: [id], onDelete: Restrict)
+  year                     Int
+  cashAndEquivalent        Decimal  @db.Decimal(18, 2)
+  operationalReceivables   Decimal  @db.Decimal(18, 2)
+  inventory                Decimal  @db.Decimal(18, 2)
+  prePayment               Decimal  @db.Decimal(18, 2)
+  nonOperationalReceivables Decimal @db.Decimal(18, 2)
+  investments              Decimal  @db.Decimal(18, 2)
+  longTermInvestments      Decimal  @db.Decimal(18, 2)
+  operationalPayables      Decimal  @db.Decimal(18, 2)
+  preReceived              Decimal  @db.Decimal(18, 2)
+  nonOperationalPayables   Decimal  @db.Decimal(18, 2)
+  otherDebt                Decimal  @db.Decimal(18, 2)
+  loan                     Decimal  @db.Decimal(18, 2)
+  shareholdersPayables     Decimal  @db.Decimal(18, 2)
+  equity                   Decimal  @db.Decimal(18, 2)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  @@unique([userId, industryId, year])
+  @@index([userId])
+  @@index([industryId])
+  @@index([year])
+  @@map("BalanceSheetEntry")
+}
+
+model PnlEntry {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  industryId   String
+  industry     Industry @relation(fields: [industryId], references: [id], onDelete: Restrict)
+  year         Int
+  revenue      Decimal  @db.Decimal(18, 2)
+  cogs         Decimal  @db.Decimal(18, 2)
+  opProfit     Decimal  @db.Decimal(18, 2)
+  taxRate      Decimal  @db.Decimal(5, 2)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  @@index([roleId])
+  @@unique([userId, industryId, year])
+  @@index([userId])
+  @@index([industryId])
+  @@index([year])
+}
+
+model Industry {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  yearConstants       IndustryYearConstant[]
+  activeUsers         User[]               @relation("ActiveIndustry")
+  userIndustries      UserIndustry[]
+  pnlEntries          PnlEntry[]
+  balanceSheetEntries BalanceSheetEntry[]
+
+  @@index([name])
+  @@map("Industry")
+}
+
+model FiscalYear {
+  id            String   @id @default(uuid())
+  title         String   @unique
+  shamsiYear    Int      @unique
+  gregorianYear Int      @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  yearConstants IndustryYearConstant[]
+
+  @@index([title])
+  @@index([shamsiYear])
+  @@index([gregorianYear])
+  @@map("FiscalYear")
+}
+
+model IndustryYearConstant {
+  id           String     @id @default(uuid())
+  industryId   String
+  industry     Industry   @relation(fields: [industryId], references: [id], onDelete: Cascade)
+  fiscalYearId String
+  fiscalYear   FiscalYear @relation(fields: [fiscalYearId], references: [id], onDelete: Cascade)
+  evSale         Decimal    @db.Decimal(18, 4)
+  evOpProfit     Decimal    @db.Decimal(18, 4)
+  inflationRate    Decimal    @db.Decimal(5, 2)
+  leveredBeta      Decimal    @db.Decimal(18, 4)
+  industryDe       Decimal    @db.Decimal(5, 2)
+  industryTaxRate  Decimal    @default(22.5) @db.Decimal(5, 2)
+  capitalGainPct   Decimal    @db.Decimal(5, 2)
+  loanRate         Decimal    @default(30) @db.Decimal(5, 2)
+  createdAt        DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([industryId, fiscalYearId])
+  @@index([industryId])
+  @@index([fiscalYearId])
+  @@map("IndustryYearConstant")
 }

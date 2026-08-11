@@ -16,6 +16,8 @@ import {
   Sparkles,
   User,
   LogOut,
+  Building2,
+  LineChart,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -76,6 +78,11 @@ const Sidebar: React.FC<SidebarProps> = ({
           icon: <Scale size={16} />,
         },
         {
+          id: Page.FinancialAnalysis,
+          label: "مشاهده اطلاعات تحلیل مالی",
+          icon: <LineChart size={16} />,
+        },
+        {
           id: Page.AiStrategic,
           label: "تحلیل استراتژیک AI",
           icon: <Sparkles size={16} className="text-amber-500 animate-pulse" />,
@@ -91,6 +98,11 @@ const Sidebar: React.FC<SidebarProps> = ({
       id: Page.MasterBudget,
       label: "تهیه Master Budget",
       icon: <Landmark size={18} />,
+    },
+    {
+      id: Page.UserProfile,
+      label: "پروفایل کاربر",
+      icon: <Building2 size={18} />,
     },
     {
       id: Page.UserAccount,

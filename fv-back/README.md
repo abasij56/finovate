@@ -53,6 +53,16 @@ Swagger: `http://localhost:4000/api/docs`
 | PATCH | /users/me | Auth | Update user info |
 | PATCH | /users/me/password | Auth | Change password |
 | GET | /users | Admin | List users |
+| GET | /pnl | Corporate/Admin | List P&L entries (filter, sort) |
+| POST | /pnl | Corporate/Admin | Create P&L entry per year |
+| GET | /pnl/:id | Corporate/Admin | Get one entry |
+| PATCH | /pnl/:id | Corporate/Admin | Update entry |
+| DELETE | /pnl/:id | Corporate/Admin | Delete P&L entry |
+| GET | /balance-sheet | Corporate/Admin | List balance sheet entries |
+| POST | /balance-sheet | Corporate/Admin | Create balance sheet entry |
+| GET | /balance-sheet/:id | Corporate/Admin | Get one entry |
+| PATCH | /balance-sheet/:id | Corporate/Admin | Update entry |
+| DELETE | /balance-sheet/:id | Corporate/Admin | Delete entry |
 | POST | /ai/chat | Auth | AI chat proxy |
 
 ## Security

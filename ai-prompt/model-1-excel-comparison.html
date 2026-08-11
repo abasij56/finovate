@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مقایسه model-1.xlsx با فرمول‌های FINOVATE 360</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+      --info: #2563eb;
+      --ok-bg: #f0fdf4;
+      --warn-bg: #fffbeb;
+      --err-bg: #fef2f2;
+      --info-bg: #eff6ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      padding: 2rem 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    header .container { padding: 0 1.25rem; }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      opacity: 0.85;
+      font-size: 0.95rem;
+    }
+
+    .meta {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      opacity: 0.75;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin: 2rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--border);
+      color: #0f172a;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 1.5rem 0 0.75rem;
+      color: #334155;
+    }
+
+    p { margin: 0.75rem 0; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .summary-item {
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .summary-item.ok   { background: var(--ok-bg);   border-color: #bbf7d0; }
+    .summary-item.warn { background: var(--warn-bg); border-color: #fde68a; }
+    .summary-item.err  { background: var(--err-bg);  border-color: #fecaca; }
+
+    .summary-item .num {
+      font-size: 1.75rem;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .summary-item.ok   .num { color: var(--ok); }
+    .summary-item.warn .num { color: var(--warn); }
+    .summary-item.err  .num { color: var(--err); }
+
+    .summary-item .label { font-size: 0.85rem; color: var(--muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.75rem;
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    tr:nth-child(even) td { background: #fafbfc; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-ok   { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-err  { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+
+    pre, code {
+      font-family: "Cascadia Code", "Consolas", monospace;
+      direction: ltr;
+      text-align: left;
+    }
+
+    pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 0.75rem 0;
+    }
+
+    code {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+
+    ul { margin: 0.5rem 0; padding-right: 1.5rem; }
+    li { margin: 0.35rem 0; }
+
+    .callout {
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+      border-right: 4px solid;
+    }
+
+    .callout-ok   { background: var(--ok-bg);   border-color: var(--ok); }
+    .callout-warn { background: var(--warn-bg); border-color: var(--warn); }
+    .callout-err  { background: var(--err-bg);  border-color: var(--err); }
+    .callout-info { background: var(--info-bg); border-color: var(--info); }
+
+    .callout strong { display: block; margin-bottom: 0.35rem; }
+
+    .priority-high  { color: var(--err); font-weight: 700; }
+    .priority-med   { color: var(--warn); font-weight: 700; }
+    .priority-low   { color: var(--ok); font-weight: 700; }
+
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>مقایسه model-1.xlsx با فرمول‌های FINOVATE 360</h1>
+    <p class="subtitle">گزارش تطبیق فایل اکسل منبع با مستندات <code>ai-prompt/*.md</code></p>
+    <p class="meta">منبع: <code>ai-prompt/model-1.xlsx</code> — به‌روزرسانی: ۱۴۰۵/۰۴/۰۹ (v1.1 — هم‌راستا با مستندات)</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="card">
+    <h2 style="margin-top:0">خلاصه اجرایی</h2>
+    <div class="summary-grid">
+      <div class="summary-item ok">
+        <span class="num">۱۰۰٪</span>
+        <span class="label">جداول اصلی (ستون D) منطبق</span>
+      </div>
+      <div class="summary-item ok">
+        <span class="num">۰</span>
+        <span class="label">اختلاف باقی‌مانده</span>
+      </div>
+      <div class="summary-item warn">
+        <span class="num">۱</span>
+        <span class="label">تفاوت رویکرد (Capital Gain)</span>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>وضعیت</th>
+          <th>شرح</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-ok">منطبق</span></td>
+          <td>FS، EV، ROIC، WACC (Rm + فرمول)، Economic Profit، ROE، CCC (شامل DSO)</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-ok">حل‌شده</span></td>
+          <td>Capital Gain % → <code>capitalGainPct</code> ادمین | Rm → <code>inflationRate</code> | Wacc → فرمول استاندارد | DSO → Sale</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-info">فقط در اکسل</span></td>
+          <td>ستون H–I (محاسبات موازی/خلاصه)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">ساختار فایل اکسل</h2>
+    <table>
+      <thead>
+        <tr><th>شیت</th><th>نقش</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>RialUSD-Inflation</strong></td>
+          <td>داده‌های کلان اقتصادی (تورم، GDP، نرخ ارز و …). سلول <code>S15</code> = نرخ تورم سال ۱۴۰۴ ≈ <strong>۵۴.۳۵٪</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Financial Analysis</strong></td>
+          <td>جداول اصلی محاسبات (سطرهای ۲۵ تا ۶۹، ستون D). ستون‌های H–I محاسبات موازی/خلاصه</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 1. Financial Structure -->
+  <section class="card">
+    <h2 style="margin-top:0">۱. Financial Structure <span class="badge badge-ok">منطبق</span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>سطر</th>
+          <th>فرمول اکسل</th>
+          <th>فرمول مستندات</th>
+          <th>نتیجه</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Cash</td>
+          <td><code>D26 = AVERAGE(B26:C26)</code></td>
+          <td>میانگین سال‌ها</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td>OPworkingCapital</td>
+          <td><code>B10+B11+B12-B17-B18</code></td>
+          <td>Receivables + Inventory + PrePayment − Payables − PreReceived</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td>OpInvestments (سال)</td>
+          <td><code>=B15</code> / <code>=C15</code></td>
+          <td>LongTerm Investments</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td>OpInvestments (Result)</td>
+          <td><code>D28 = D40 - D27</code></td>
+          <td>Expected EV − avg(OPworkingCapital)</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td>NonopInvestments</td>
+          <td><code>B13+B14</code></td>
+          <td>Investments + non-Operational Receivables</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td>otherdebt</td>
+          <td><code>B20+B19</code></td>
+          <td>Otherdebt + non-Operational Payables</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td>Equity (Result)</td>
+          <td><code>D32 = D26+D27+D28+D29-D33-D31</code></td>
+          <td>avg(Cash) + avg(OPWC) + OpInv + avg(Nonop) − avg(Loan) − avg(otherdebt)</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td>Loan</td>
+          <td>میانگین</td>
+          <td>میانگین</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>مرجع: <code>financial-structure.md</code></p>
+  </section>
+
+  <!-- 2. Enterprise Value -->
+  <section class="card">
+    <h2 style="margin-top:0">۲. Enterprise Value <span class="badge badge-ok">منطبق</span></h2>
+    <pre>D37 = D36 * C2          → EV/SALE × Sale
+D39 = D38 * C4          → EV/OpProfit × OP Profit
+D40 = AVERAGE(D39,D37)  → Expected EV</pre>
+    <p>ثابت‌های نمونه در اکسل: EV/SALE = 0.8، EV/OpProfit = 8 (سال مبنا ۱۴۰۴).</p>
+    <p>مرجع: <code>enterprise-value-calculation.md</code></p>
+  </section>
+
+  <!-- 3. ROIC -->
+  <section class="card">
+    <h2 style="margin-top:0">۳. ROIC and adjROIC <span class="badge badge-ok">منطبق</span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>سطر</th>
+          <th>فرمول اکسل</th>
+          <th>مستندات FINOVATE</th>
+          <th>نتیجه</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ROIC %</td>
+          <td><code>=C4*(1-C5)/D40</code></td>
+          <td>OP Profit × (1−Tax) / Expected EV</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td>Capital Gain Added Value</td>
+          <td><code>=D44*2*D28/(2+D44)</code></td>
+          <td>همان ساختار</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td>adj ROIC</td>
+          <td><code>=(C4*(1-C5)+D45)/D40</code></td>
+          <td>همان</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td><strong>Capital Gain %</strong></td>
+          <td><code>='RialUSD-Inflation'!S15 - 0.10454</code></td>
+          <td><code>capitalGainPct</code> (ورودی ادمین)</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-ok">
+      <strong>تفاوت رویکرد (قابل قبول)</strong>
+      اکسل مقدار را با فرمول <code>تورم − 0.10454</code> محاسبه می‌کند؛ FINOVATE همان عدد را از فیلد <code>capitalGainPct</code> در ادمین می‌خواند.
+      اگر ادمین مقدار درست (مثلاً ۴۳.۹٪) وارد کند، خروجی با اکسل یکی است.
+    </div>
+    <p>مرجع: <code>roic-adjroic-calculation.md</code></p>
+  </section>
+
+  <!-- 4. WACC -->
+  <section class="card">
+    <h2 style="margin-top:0">۴. Equity Expected Return and WACC <span class="badge badge-ok">منطبق</span></h2>
+
+    <table>
+      <thead>
+        <tr><th>سطر</th><th>فرمول اکسل</th><th>مستندات FINOVATE</th><th>نتیجه</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>unleveredBeta</td><td><code>=D49/(1+D50*(1-D51))</code></td><td>همان — <code>industryTaxRate</code> برای D51</td><td><span class="badge badge-ok">✅</span></td></tr>
+        <tr><td>Firm D/E</td><td><code>=D33/D32</code></td><td>Loan / Equity</td><td><span class="badge badge-ok">✅</span></td></tr>
+        <tr><td>Firm Beta</td><td><code>=D52*(1+D53*(1-0.225))</code></td><td>همان</td><td><span class="badge badge-ok">✅</span></td></tr>
+        <tr><td>rf</td><td><code>0.38</code></td><td>ثابت 0.38</td><td><span class="badge badge-ok">✅</span></td></tr>
+        <tr><td>Rm</td><td><code>='RialUSD-Inflation'!S15</code></td><td><code>inflationRate</code> ادمین</td><td><span class="badge badge-ok">✅</span></td></tr>
+        <tr><td>LoanShare</td><td><code>=D33/(D33+D32)</code></td><td>همان</td><td><span class="badge badge-ok">✅</span></td></tr>
+        <tr><td>Equity ExpectedReturn</td><td><code>=D55+D54*(D56-D55)</code></td><td>CAPM</td><td><span class="badge badge-ok">✅</span></td></tr>
+        <tr><td>Wacc</td><td><code>=D57*D55*(1-C5)+(1-D57)*D58</code></td><td><code>LoanShare×rf×(1−t) + (1−LoanShare)×EquityReturn</code></td><td><span class="badge badge-ok">✅</span></td></tr>
+      </tbody>
+    </table>
+    <p>مرجع: <code>equity-expected-return-wacc.md</code></p>
+  </section>
+
+  <!-- 5. Economic Profit -->
+  <section class="card">
+    <h2 style="margin-top:0">۵. Economic Profit and ROE <span class="badge badge-ok">منطبق</span></h2>
+    <pre>Economic Profit = D40 * (D46 - D59)     → Expected EV × (adj ROIC − Wacc)
+ROE             = D46 + D53*(D46 - C6*(1-C5))  → adj ROIC + Firm D/E × (adj ROIC − loanRate×(1−Tax))</pre>
+    <p>در اکسل: <code>loan Rate</code> (C6) = 0.3 (۳۰٪).</p>
+    <p>مرجع: <code>economic-profit-roe.md</code></p>
+  </section>
+
+  <!-- 6. CCC -->
+  <section class="card">
+    <h2 style="margin-top:0">۶. Cash Conversion Cycle <span class="badge badge-ok">منطبق</span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>سطر</th>
+          <th>فرمول اکسل</th>
+          <th>مستندات FINOVATE</th>
+          <th>نتیجه</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>DIO</td>
+          <td><code>=365/(C3/D11)</code></td>
+          <td>COGS / avg-Inventory</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td>DSO</td>
+          <td><code>=365/(C2/(D10-D18))</code></td>
+          <td>Sale / avg_net_receivables</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td>DPO</td>
+          <td><code>=365/(C3/(D17-D12))</code></td>
+          <td>COGS / avg-net-payables</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td>CCC</td>
+          <td><code>=D67+D66-D68</code></td>
+          <td>DSO + DIO − DPO</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>مرجع: <code>cash-conversion-cycle.md</code></p>
+  </section>
+
+  <!-- 7. Column H-I -->
+  <section class="card">
+    <h2 style="margin-top:0">۷. بخش اضافی در اکسل (ستون H–I) <span class="badge badge-info">فقط در اکسل</span></h2>
+    <p>در شیت Financial Analysis، ستون‌های H–I محاسبات <strong>موازی/خلاصه</strong> دارند که در مستندات نیست:</p>
+    <table>
+      <thead>
+        <tr><th>مورد</th><th>فرمول اکسل</th><th>توضیح</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ROIC (I17)</td>
+          <td><code>=I2*I5*(1-I10)/I16</code></td>
+          <td>بر پایه Sale × OP margin / Invested Capital — نه Expected EV</td>
+        </tr>
+        <tr>
+          <td>Invested Capital (I16)</td>
+          <td><code>=I15+I13</code></td>
+          <td>Fixed Asset + OP Working Capital</td>
+        </tr>
+        <tr>
+          <td>Firm D/E (I24)</td>
+          <td><code>=I11</code> = <strong>1.2 ثابت</strong></td>
+          <td>نه Loan/Equity واقعی از FS</td>
+        </tr>
+        <tr>
+          <td>Rm (I27)</td>
+          <td><code>=I12</code> = <code>=D56</code></td>
+          <td>همان تورم از شیت RialUSD-Inflation</td>
+        </tr>
+        <tr>
+          <td>Wacc (I31)</td>
+          <td><code>=I28*I26*(1-I10)+(1-I28)*I30</code></td>
+          <td>فرمول استاندارد — مشابه D59</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>این بخش شبیه خلاصه/سناریو است؛ جداول اصلی در ستون D همان چیزی است که در مستندات تعریف شده.</p>
+  </section>
+
+  <!-- Resolved items -->
+  <section class="card">
+    <h2 style="margin-top:0">جمع‌بندی: وضعیت هم‌راستاسازی (v1.1)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>موضوع</th>
+          <th>اکسل (منبع)</th>
+          <th>FINOVATE</th>
+          <th>وضعیت</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Capital Gain %</strong></td>
+          <td><code>inflation − 0.10454</code></td>
+          <td><code>capitalGainPct</code> ادمین</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td><strong>Rm</strong></td>
+          <td>تورم (S15)</td>
+          <td><code>inflationRate</code> ادمین</td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td><strong>Wacc</strong></td>
+          <td><code>LoanShare×rf×(1−t) + (1−LoanShare)×EquityReturn</code></td>
+          <td>همان در <code>equity-expected-return-wacc.md</code></td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+        <tr>
+          <td><strong>DSO</strong></td>
+          <td>مخرج = Sale</td>
+          <td><code>pnl.revenue</code> در <code>cash-conversion-cycle.md</code></td>
+          <td><span class="badge badge-ok">✅</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">نتیجه نهایی</h2>
+    <div class="callout callout-ok">
+      <strong>همه جداول اصلی (ستون D اکسل) با مستندات FINOVATE هم‌خوان هستند.</strong>
+      تنها تفاوت طراحی: Capital Gain % در اکسل فرمول دارد، در FINOVATE ورودی ادمین است.
+    </div>
+    <p>فایل‌های مرجع به‌روز:</p>
+    <ul>
+      <li><code>roic-adjroic-calculation.md</code> — Capital Gain از <code>capitalGainPct</code></li>
+      <li><code>equity-expected-return-wacc.md</code> v1.1 — Rm و Wacc</li>
+      <li><code>cash-conversion-cycle.md</code> v1.1 — DSO با Sale</li>
+    </ul>
+  </section>
+
+  <footer>
+    FINOVATE 360 — گزارش مقایسه model-1.xlsx<br />
+    مسیر: <code>ai-prompt/model-1-excel-comparison.html</code>
+  </footer>
+
+</main>
+</body>
+</html>

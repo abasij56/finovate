@@ -15,9 +15,11 @@ interface AuthContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  avatarVersion: number;
   login: (payload: LoginPayload) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  bumpAvatarVersion: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -25,6 +27,11 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [avatarVersion, setAvatarVersion] = useState(0);
+
+  const bumpAvatarVersion = useCallback(() => {
+    setAvatarVersion((v) => v + 1);
+  }, []);
 
   const logout = useCallback(async () => {
     try {
@@ -68,11 +75,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       isAuthenticated: !!user,
       isLoading,
+      avatarVersion,
       login,
       logout,
       refreshUser,
+      bumpAvatarVersion,
     }),
-    [user, isLoading, login, logout, refreshUser],
+    [user, isLoading, avatarVersion, login, logout, refreshUser, bumpAvatarVersion],
   );
 
   return (
@@ -89,6 +98,7 @@ export function useAuth() {
 }
 
 export function userTypeFromRole(role: AuthUser['role']): UserType {
+  if (role === 'ADMIN') return UserType.Admin;
   if (role === 'INDIVIDUAL') return UserType.Individual;
   return UserType.Corporate;
 }

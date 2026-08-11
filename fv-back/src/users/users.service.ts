@@ -2,31 +2,66 @@ import {
   Injectable,
   NotFoundException,
   UnauthorizedException,
+  BadRequestException,
 } from '@nestjs/common';
+import { StreamableFile } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../database/prisma.service';
-import { AuthenticatedUser } from '../common/types';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import {
+  mapUserToAuthenticated,
+  mapUserToAdminListItem,
+  userProfileInclude,
+} from './user.mapper';
+import {
+  ALLOWED_AVATAR_MIME_TYPES,
+  MAX_AVATAR_SIZE_BYTES,
+} from './avatar.constants';
 
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getMe(userId: string): Promise<AuthenticatedUser> {
+  async getMe(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      include: { role: true },
+      include: userProfileInclude,
     });
 
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
-    return this.toDto(user);
+    return mapUserToAuthenticated(user);
   }
 
-  async updateMe(userId: string, dto: UpdateUserDto): Promise<AuthenticatedUser> {
+  async setActiveIndustry(userId: string, industryId: string) {
+    const industry = await this.prisma.industry.findUnique({
+      where: { id: industryId },
+    });
+    if (!industry) {
+      throw new NotFoundException('Industry not found');
+    }
+
+    await this.prisma.userIndustry.upsert({
+      where: {
+        userId_industryId: { userId, industryId },
+      },
+      create: { userId, industryId },
+      update: {},
+    });
+
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data: { activeIndustryId: industryId },
+      include: userProfileInclude,
+    });
+
+    return mapUserToAuthenticated(user);
+  }
+
+  async updateMe(userId: string, dto: UpdateUserDto) {
     const user = await this.prisma.user.update({
       where: { id: userId },
       data: {
@@ -34,13 +69,16 @@ export class UsersService {
         ...(dto.title !== undefined ? { title: dto.title } : {}),
         ...(dto.department !== undefined ? { department: dto.department } : {}),
       },
-      include: { role: true },
+      include: userProfileInclude,
     });
 
-    return this.toDto(user);
+    return mapUserToAuthenticated(user);
   }
 
-  async changePassword(userId: string, dto: ChangePasswordDto): Promise<{ updated: boolean }> {
+  async changePassword(
+    userId: string,
+    dto: ChangePasswordDto,
+  ): Promise<{ updated: boolean }> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new NotFoundException('User not found');
@@ -60,6 +98,52 @@ export class UsersService {
     return { updated: true };
   }
 
+  async uploadAvatar(userId: string, file: Express.Multer.File) {
+    this.validateAvatarFile(file);
+
+    const avatarData = file.buffer.toString('base64');
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        avatarMimeType: file.mimetype,
+        avatarData,
+      },
+      include: userProfileInclude,
+    });
+
+    return mapUserToAuthenticated(user);
+  }
+
+  async deleteAvatar(userId: string) {
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        avatarMimeType: null,
+        avatarData: null,
+      },
+      include: userProfileInclude,
+    });
+
+    return mapUserToAuthenticated(user);
+  }
+
+  async getAvatarFile(userId: string): Promise<StreamableFile> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { avatarMimeType: true, avatarData: true },
+    });
+
+    if (!user?.avatarData || !user.avatarMimeType) {
+      throw new NotFoundException('Avatar not found');
+    }
+
+    const buffer = Buffer.from(user.avatarData, 'base64');
+    return new StreamableFile(buffer, {
+      type: user.avatarMimeType,
+      disposition: 'inline',
+    });
+  }
+
   async listUsers(page = 1, limit = 20) {
     const skip = (page - 1) * limit;
     const [users, total] = await Promise.all([
@@ -73,7 +157,7 @@ export class UsersService {
     ]);
 
     return {
-      items: users.map((u) => this.toDto(u)),
+      items: users.map((u) => mapUserToAdminListItem(u)),
       total,
       page,
       limit,
@@ -81,21 +165,25 @@ export class UsersService {
     };
   }
 
-  private toDto(user: {
-    id: string;
-    email: string;
-    fullName: string;
-    title: string;
-    department: string;
-    role: { name: AuthenticatedUser['role'] };
-  }): AuthenticatedUser {
-    return {
-      id: user.id,
-      email: user.email,
-      fullName: user.fullName,
-      title: user.title,
-      department: user.department,
-      role: user.role.name,
-    };
+  private validateAvatarFile(file: Express.Multer.File) {
+    if (!file) {
+      throw new BadRequestException('Avatar file is required');
+    }
+
+    if (file.size > MAX_AVATAR_SIZE_BYTES) {
+      throw new BadRequestException(
+        `Avatar must not exceed ${MAX_AVATAR_SIZE_BYTES / 1024} KB`,
+      );
+    }
+
+    if (
+      !ALLOWED_AVATAR_MIME_TYPES.includes(
+        file.mimetype as (typeof ALLOWED_AVATAR_MIME_TYPES)[number],
+      )
+    ) {
+      throw new BadRequestException(
+        'Avatar must be JPEG, PNG, WebP, or GIF image',
+      );
+    }
   }
 }

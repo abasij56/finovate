@@ -1,11 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { toPersianDigits } from "../types";
+import PnlEntries from "./PnlEntries";
+import BsEntries from "./BsEntries";
+import { PnlEntry } from "../lib/api/pnl.types";
+import { useAuth } from "../context/AuthContext";
+import { Building2 } from "lucide-react";
 
 interface FinancialData {
   revenue: number;
   cogs: number;
-  sga: number;
-  depreciation: number;
   taxRate: number;
   receivables: number;
   inventory: number;
@@ -26,14 +29,14 @@ interface BenchmarkItem {
 }
 
 const DataEntry: React.FC = () => {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<
     "pnl" | "bs" | "assumptions" | "industry"
   >("pnl");
+  const [latestPnl, setLatestPnl] = useState<PnlEntry | null>(null);
   const [data, setData] = useState<FinancialData>({
     revenue: 4520000,
     cogs: 2850000,
-    sga: 420000,
-    depreciation: 150000,
     taxRate: 25,
     receivables: 1250000,
     inventory: 850000,
@@ -97,8 +100,11 @@ const DataEntry: React.FC = () => {
 
   const formatNum = (num: number) => new Intl.NumberFormat("fa-IR").format(num);
 
-  const ebit = data.revenue - data.cogs - data.sga;
-  const nopat = ebit * (1 - data.taxRate / 100);
+  const ebit = latestPnl
+    ? latestPnl.opProfit
+    : data.revenue - data.cogs;
+  const taxRate = latestPnl?.taxRate ?? data.taxRate;
+  const nopat = ebit * (1 - taxRate / 100);
   const investedCapital =
     data.fixedAssets + (data.receivables + data.inventory - data.revenue * 0.1);
 
@@ -122,6 +128,26 @@ const DataEntry: React.FC = () => {
           </button>
         </div>
       </header>
+
+      {user?.activeIndustryName ? (
+        <div className="flex items-center gap-3 rounded-2xl border border-blue-100 bg-blue-50 px-5 py-4">
+          <Building2 size={20} className="text-blue-600 shrink-0" />
+          <p className="text-sm text-blue-900">
+            <span className="font-bold">صنعت فعال:</span>{" "}
+            {user.activeIndustryName}
+            <span className="text-blue-700/80 mr-2">
+              — داده‌های این بخش بر اساس صنعت انتخاب‌شده نمایش داده می‌شوند.
+            </span>
+          </p>
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4">
+          <p className="text-sm text-amber-800">
+            صنعت فعال تعیین نشده است. از منوی «پروفایل کاربر» یک صنعت انتخاب
+            کنید.
+          </p>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-3 space-y-4">
@@ -186,94 +212,10 @@ const DataEntry: React.FC = () => {
 
         <div className="lg:col-span-9 bg-white rounded-[2.5rem] shadow-sm border border-slate-100 p-10 min-h-[600px]">
           {activeTab === "pnl" && (
-            <div className="space-y-8 animate-in fade-in slide-in-from-left-4">
-              <SectionHeader
-                title="اقلام صورت سود و زیان"
-                subtitle="ورود داده‌های عملکردی دوره ۱۲ ماهه اخیر"
-              />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
-                <InputField
-                  label="درآمد عملیاتی (فروش خالص)"
-                  value={data.revenue}
-                  onChange={(v) => handleInputChange("revenue", v)}
-                  unit="میلیون ریال"
-                />
-                <InputField
-                  label="بهای تمام شده کالای فروش رفته"
-                  value={data.cogs}
-                  onChange={(v) => handleInputChange("cogs", v)}
-                  unit="میلیون ریال"
-                  color="text-rose-600"
-                />
-                <InputField
-                  label="هزینه‌های عمومی، اداری و فروش"
-                  value={data.sga}
-                  onChange={(v) => handleInputChange("sga", v)}
-                  unit="میلیون ریال"
-                />
-                <InputField
-                  label="هزینه استهلاک دوره"
-                  value={data.depreciation}
-                  onChange={(v) => handleInputChange("depreciation", v)}
-                  unit="میلیون ریال"
-                />
-                <InputField
-                  label="نرخ موثر مالیات"
-                  value={data.taxRate}
-                  onChange={(v) => handleInputChange("taxRate", v)}
-                  unit="٪"
-                />
-              </div>
-            </div>
+            <PnlEntries onLatestChange={setLatestPnl} />
           )}
 
-          {activeTab === "bs" && (
-            <div className="space-y-8 animate-in fade-in slide-in-from-left-4">
-              <SectionHeader
-                title="اقلام ترازنامه‌ای"
-                subtitle="وضعیت دارایی‌ها و بدهی‌ها در مقطع گزارشگری"
-              />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
-                <InputField
-                  label="حساب‌ها و اسناد دریافتنی"
-                  value={data.receivables}
-                  onChange={(v) => handleInputChange("receivables", v)}
-                  unit="میلیون ریال"
-                />
-                <InputField
-                  label="موجودی کالا و مواد"
-                  value={data.inventory}
-                  onChange={(v) => handleInputChange("inventory", v)}
-                  unit="میلیون ریال"
-                />
-                <InputField
-                  label="خالص دارایی‌های ثابت"
-                  value={data.fixedAssets}
-                  onChange={(v) => handleInputChange("fixedAssets", v)}
-                  unit="میلیون ریال"
-                />
-                <div className="md:col-span-2 h-4"></div>
-                <InputField
-                  label="تسهیلات میان‌مدت و بلندمدت"
-                  value={data.longTermDebt}
-                  onChange={(v) => handleInputChange("longTermDebt", v)}
-                  unit="میلیون ریال"
-                />
-                <InputField
-                  label="حقوق صاحبان سهام"
-                  value={data.equity}
-                  onChange={(v) => handleInputChange("equity", v)}
-                  unit="میلیون ریال"
-                />
-                <InputField
-                  label="میانگین نرخ سود تسهیلات"
-                  value={data.costOfDebt}
-                  onChange={(v) => handleInputChange("costOfDebt", v)}
-                  unit="٪"
-                />
-              </div>
-            </div>
-          )}
+          {activeTab === "bs" && <BsEntries />}
 
           {activeTab === "assumptions" && (
             <div className="space-y-8 animate-in fade-in slide-in-from-left-4">

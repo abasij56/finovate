@@ -9,6 +9,7 @@ import {
   AuthenticatedUser,
   JwtPayload,
 } from '../../common/types';
+import { mapUserToAuthenticated, userProfileInclude } from '../../users/user.mapper';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -29,20 +30,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   async validate(payload: JwtPayload): Promise<AuthenticatedUser> {
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      include: { role: true },
+      include: userProfileInclude,
     });
 
     if (!user || !user.isActive) {
       throw new UnauthorizedException('Invalid or inactive user');
     }
 
-    return {
-      id: user.id,
-      email: user.email,
-      fullName: user.fullName,
-      title: user.title,
-      department: user.department,
-      role: user.role.name,
-    };
+    return mapUserToAuthenticated(user);
   }
 }

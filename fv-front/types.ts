@@ -29,13 +29,16 @@ export enum Page {
   Modeling = "MODELING",
   MasterBudget = "MASTER_BUDGET",
   AiStrategic = "AI_STRATEGIC",
+  FinancialAnalysis = "FINANCIAL_ANALYSIS",
   UserAccount = "USER_ACCOUNT",
+  UserProfile = "USER_PROFILE",
 }
 
 export enum UserType {
   None = "NONE",
   Corporate = "CORPORATE",
   Individual = "INDIVIDUAL",
+  Admin = "ADMIN",
 }
 
 export const toPersianDigits = (n: number | string): string => {

@@ -13,6 +13,10 @@ export interface AuthUser {
   title: string;
   department: string;
   role: UserRole;
+  hasAvatar: boolean;
+  activeIndustryId: string | null;
+  activeIndustryName: string | null;
+  industries: { id: string; name: string }[];
 }
 
 export interface LoginPayload {

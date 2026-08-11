@@ -10,6 +10,7 @@ import { RoleName } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
 import { AuthenticatedUser, JwtPayload } from '../common/types';
 import { LoginDto } from './dto/login.dto';
+import { mapUserToAuthenticated, userProfileInclude } from '../users/user.mapper';
 
 @Injectable()
 export class AuthService {
@@ -22,7 +23,7 @@ export class AuthService {
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email.toLowerCase() },
-      include: { role: true },
+      include: userProfileInclude,
     });
 
     if (!user || !user.isActive) {
@@ -44,7 +45,7 @@ export class AuthService {
 
     const tokens = await this.generateTokens(user.id, user.email, user.role.name);
     return {
-      user: this.toAuthenticatedUser(user),
+      user: mapUserToAuthenticated(user),
       ...tokens,
     };
   }
@@ -60,7 +61,7 @@ export class AuthService {
 
       const user = await this.prisma.user.findUnique({
         where: { id: payload.sub },
-        include: { role: true },
+        include: userProfileInclude,
       });
 
       if (!user || !user.isActive) {
@@ -69,7 +70,7 @@ export class AuthService {
 
       const tokens = await this.generateTokens(user.id, user.email, user.role.name);
       return {
-        user: this.toAuthenticatedUser(user),
+        user: mapUserToAuthenticated(user),
         ...tokens,
       };
     } catch {
@@ -80,14 +81,14 @@ export class AuthService {
   async getMe(userId: string): Promise<AuthenticatedUser> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      include: { role: true },
+      include: userProfileInclude,
     });
 
     if (!user || !user.isActive) {
       throw new UnauthorizedException('User not found');
     }
 
-    return this.toAuthenticatedUser(user);
+    return mapUserToAuthenticated(user);
   }
 
   private async generateTokens(userId: string, email: string, role: RoleName) {
@@ -107,21 +108,4 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  private toAuthenticatedUser(user: {
-    id: string;
-    email: string;
-    fullName: string;
-    title: string;
-    department: string;
-    role: { name: RoleName };
-  }): AuthenticatedUser {
-    return {
-      id: user.id,
-      email: user.email,
-      fullName: user.fullName,
-      title: user.title,
-      department: user.department,
-      role: user.role.name,
-    };
-  }
 }

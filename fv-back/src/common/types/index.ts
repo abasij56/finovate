@@ -18,6 +18,10 @@ export interface AuthenticatedUser {
   title: string;
   department: string;
   role: RoleName;
+  hasAvatar: boolean;
+  activeIndustryId: string | null;
+  activeIndustryName: string | null;
+  industries: { id: string; name: string }[];
 }
 
 export interface ApiResponse<T> {

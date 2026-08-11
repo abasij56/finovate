@@ -7,6 +7,12 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { AiModule } from './ai/ai.module';
 import { HealthModule } from './health/health.module';
+import { PnlModule } from './pnl/pnl.module';
+import { BalanceSheetModule } from './balance-sheet/balance-sheet.module';
+import { IndustriesModule } from './industries/industries.module';
+import { FiscalYearsModule } from './fiscal-years/fiscal-years.module';
+import { IndustryYearConstantsModule } from './industry-year-constants/industry-year-constants.module';
+import { FinancialAnalysisModule } from './financial-analysis/financial-analysis.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
@@ -26,6 +32,12 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
     UsersModule,
     AiModule,
     HealthModule,
+    PnlModule,
+    BalanceSheetModule,
+    IndustriesModule,
+    FiscalYearsModule,
+    IndustryYearConstantsModule,
+    FinancialAnalysisModule,
   ],
   providers: [
     {

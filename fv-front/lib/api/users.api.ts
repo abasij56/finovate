@@ -1,9 +1,11 @@
-import { apiRequest } from './client';
+import { apiRequest, apiUploadForm } from './client';
 import {
   AuthUser,
   UpdateUserPayload,
   ChangePasswordPayload,
 } from './types';
+
+export const MAX_AVATAR_SIZE_BYTES = 50 * 1024;
 
 export const usersApi = {
   getMe() {
@@ -21,6 +23,23 @@ export const usersApi = {
     return apiRequest<{ updated: boolean }>('/users/me/password', {
       method: 'PATCH',
       body: JSON.stringify(payload),
+    });
+  },
+
+  uploadAvatar(file: File) {
+    const formData = new FormData();
+    formData.append('avatar', file);
+    return apiUploadForm<AuthUser>('/users/me/avatar', formData);
+  },
+
+  deleteAvatar() {
+    return apiRequest<AuthUser>('/users/me/avatar', { method: 'DELETE' });
+  },
+
+  setActiveIndustry(industryId: string) {
+    return apiRequest<AuthUser>('/users/me/active-industry', {
+      method: 'PATCH',
+      body: JSON.stringify({ industryId }),
     });
   },
 };

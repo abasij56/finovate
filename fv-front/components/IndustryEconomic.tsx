@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import SearchableSelect from "./SearchableSelect";
 import {
   BarChart,
   Bar,
@@ -28,8 +29,18 @@ const returnData = [
   { name: "خودرو", roe: -5, roa: -2 },
 ];
 
+const industryOptions = [
+  { value: "petrochemical", label: "صنعت پتروشیمی" },
+  { value: "metals", label: "صنعت فلزات اساسی" },
+  { value: "pharma", label: "صنعت دارویی" },
+  { value: "cement", label: "صنعت سیمان" },
+];
+
 const IndustryEconomic: React.FC = () => {
   const [activeTab, setActiveTab] = useState("performance");
+  const [selectedIndustry, setSelectedIndustry] = useState(
+    industryOptions[0].value,
+  );
 
   const tabs = [
     { id: "performance", label: "کارنامه صنعت و فروش" },
@@ -51,12 +62,14 @@ const IndustryEconomic: React.FC = () => {
         </div>
 
         {/* Industry Selector */}
-        <select className="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-blue-500 min-w-48">
-          <option>صنعت پتروشیمی</option>
-          <option>صنعت فلزات اساسی</option>
-          <option>صنعت دارویی</option>
-          <option>صنعت سیمان</option>
-        </select>
+        <SearchableSelect
+          value={selectedIndustry}
+          onChange={setSelectedIndustry}
+          options={industryOptions}
+          variant="inline"
+          allowEmpty={false}
+          placeholder="انتخاب صنعت"
+        />
       </div>
 
       {/* Tabs */}

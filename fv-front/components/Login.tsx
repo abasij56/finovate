@@ -24,6 +24,7 @@ const Login: React.FC<LoginProps> = ({ userType, onBack }) => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const isCorporate = userType === UserType.Corporate;
+  const isAdmin = userType === UserType.Admin;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,9 +67,11 @@ const Login: React.FC<LoginProps> = ({ userType, onBack }) => {
               {isLogin ? "ورود به سامانه" : "ثبت نام در سامانه"}
             </h2>
             <p className="text-slate-500">
-              {isCorporate
-                ? "ویژه سازمان‌ها و شرکت‌های سرمایه‌گذاری"
-                : "ویژه اشخاص و مدیریت ثروت فردی"}
+              {isAdmin
+                ? "ورود مدیران سامانه"
+                : isCorporate
+                  ? "ویژه سازمان‌ها و شرکت‌های سرمایه‌گذاری"
+                  : "ویژه اشخاص و مدیریت ثروت فردی"}
             </p>
           </div>
 
@@ -164,9 +167,11 @@ const Login: React.FC<LoginProps> = ({ userType, onBack }) => {
               type="submit"
               disabled={loading}
               className={`w-full py-3.5 rounded-xl text-white font-bold text-lg flex items-center justify-center gap-2 transition-all transform hover:translate-y-[-1px] hover:shadow-lg disabled:opacity-60 disabled:transform-none ${
-                isCorporate
-                  ? "bg-blue-600 hover:bg-blue-700 shadow-blue-500/30"
-                  : "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/30"
+                isAdmin
+                  ? "bg-amber-600 hover:bg-amber-700 shadow-amber-500/30"
+                  : isCorporate
+                    ? "bg-blue-600 hover:bg-blue-700 shadow-blue-500/30"
+                    : "bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/30"
               }`}
             >
               {loading
@@ -198,9 +203,11 @@ const Login: React.FC<LoginProps> = ({ userType, onBack }) => {
 
       <div
         className={`hidden lg:flex w-1/2 relative overflow-hidden flex-col justify-between p-12 ${
-          isCorporate
-            ? "bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900"
-            : "bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900"
+          isAdmin
+            ? "bg-gradient-to-br from-stone-900 via-amber-900 to-stone-900"
+            : isCorporate
+              ? "bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900"
+              : "bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900"
         }`}
       >
         <div className="absolute inset-0 opacity-20">
@@ -229,12 +236,12 @@ const Login: React.FC<LoginProps> = ({ userType, onBack }) => {
 
         <div
           className={`absolute top-20 right-20 w-64 h-64 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-blob ${
-            isCorporate ? "bg-blue-500" : "bg-indigo-500"
+            isAdmin ? "bg-amber-500" : isCorporate ? "bg-blue-500" : "bg-indigo-500"
           }`}
         ></div>
         <div
           className={`absolute bottom-20 left-20 w-64 h-64 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-blob animation-delay-2000 ${
-            isCorporate ? "bg-cyan-500" : "bg-purple-500"
+            isAdmin ? "bg-orange-500" : isCorporate ? "bg-cyan-500" : "bg-purple-500"
           }`}
         ></div>
 
@@ -249,22 +256,28 @@ const Login: React.FC<LoginProps> = ({ userType, onBack }) => {
 
         <div className="relative z-10 max-w-lg">
           <h2 className="text-4xl lg:text-5xl font-black text-white leading-tight mb-6 whitespace-pre-line">
-            {isCorporate
-              ? "هوشمندی مالی،\nخلق ارزش پایدار"
-              : "مدیریت هوشمند ثروت،\nآینده‌ای روشن"}
+            {isAdmin
+              ? "مدیریت سامانه،\nکنترل متمرکز"
+              : isCorporate
+                ? "هوشمندی مالی،\nخلق ارزش پایدار"
+                : "مدیریت هوشمند ثروت،\nآینده‌ای روشن"}
           </h2>
           <p className="text-lg text-blue-100/80 leading-relaxed font-light mb-8">
-            {isCorporate
-              ? "پلتفرم جامع مدیریت مالی، برنامه‌ریزی استراتژیک و گزارشگری مبتنی بر هوش مصنوعی برای سازمان‌های پیشرو."
-              : "بینش عمیق بر دارایی‌ها، تحلیل دقیق سرمایه‌گذاری‌ها و مسیر اختصاصی رشد ثروت فردی شما."}
+            {isAdmin
+              ? "پنل اختصاصی مدیران برای مدیریت کاربران، تنظیمات و نظارت بر سامانه."
+              : isCorporate
+                ? "پلتفرم جامع مدیریت مالی، برنامه‌ریزی استراتژیک و گزارشگری مبتنی بر هوش مصنوعی برای سازمان‌های پیشرو."
+                : "بینش عمیق بر دارایی‌ها، تحلیل دقیق سرمایه‌گذاری‌ها و مسیر اختصاصی رشد ثروت فردی شما."}
           </p>
         </div>
 
         <div className="relative z-10">
           <p className="text-sm text-white/50">
-            {isCorporate
-              ? "مورد اعتماد بیش از ۱۰۰۰ مدیر مالی و استراتژیست ارشد در سراسر کشور"
-              : "همراه بیش از هزاران سرمایه‌گذار موفق در مدیریت دارایی"}
+            {isAdmin
+              ? "دسترسی محدود به کاربران با نقش مدیر سامانه"
+              : isCorporate
+                ? "مورد اعتماد بیش از ۱۰۰۰ مدیر مالی و استراتژیست ارشد در سراسر کشور"
+                : "همراه بیش از هزاران سرمایه‌گذار موفق در مدیریت دارایی"}
           </p>
         </div>
       </div>

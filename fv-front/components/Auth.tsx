@@ -98,6 +98,26 @@ const Auth: React.FC<AuthProps> = ({ setUserType }) => {
                 سرمایه‌گذاری‌ها.
               </p>
             </button>
+
+            <button
+              onClick={() => setUserType(UserType.Admin)}
+              className="w-full group bg-white border-2 border-slate-100 hover:border-amber-500 rounded-2xl p-6 text-right transition-all duration-300 hover:shadow-xl hover:shadow-amber-500/10"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-2xl group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                  🛡️
+                </div>
+                <span className="text-slate-300 group-hover:text-amber-500 transition-colors">
+                  ←
+                </span>
+              </div>
+              <h3 className="text-lg font-bold text-slate-800 mb-1">
+                مدیریت سامانه (Admin)
+              </h3>
+              <p className="text-sm text-slate-500 leading-relaxed">
+                ورود مدیران سامانه برای مدیریت کاربران و تنظیمات پلتفرم.
+              </p>
+            </button>
           </div>
         </div>
       </div>

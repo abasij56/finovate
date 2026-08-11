@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Page, UserType } from "./types";
 import Sidebar from "./components/Sidebar";
 import Auth from "./components/Auth";
@@ -10,14 +10,24 @@ import IndustryComparison from "./components/IndustryComparison";
 import Modeling from "./components/Simulation";
 import MasterBudget from "./components/MasterBudget";
 import AiStrategic from "./components/AiStrategic";
+import FinancialAnalysis from "./components/FinancialAnalysis";
 import UserAccount from "./components/UserAccount";
+import UserProfile from "./components/UserProfile";
+import UserAvatar from "./components/UserAvatar";
+import AdminPanel from "./components/AdminPanel";
 import { Search, Bell } from "lucide-react";
-import { useAuth } from "./context/AuthContext";
+import { useAuth, userTypeFromRole } from "./context/AuthContext";
 
 const App: React.FC = () => {
-  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, logout, avatarVersion } = useAuth();
   const [userType, setUserType] = useState<UserType>(UserType.None);
   const [currentPage, setCurrentPage] = useState<Page>(Page.MacroEconomic);
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated && user && userType === UserType.None) {
+      setUserType(userTypeFromRole(user.role));
+    }
+  }, [isLoading, isAuthenticated, user, userType]);
 
   const handleSetUserType = async (type: UserType) => {
     if (type === UserType.None) {
@@ -44,14 +54,12 @@ const App: React.FC = () => {
     );
   }
 
-  const isAdminOnCorporate =
-    user?.role === "ADMIN" && userType === UserType.Corporate;
   const roleMatchesType =
-    (userType === UserType.Corporate &&
-      (user?.role === "CORPORATE" || user?.role === "ADMIN")) ||
+    (userType === UserType.Admin && user?.role === "ADMIN") ||
+    (userType === UserType.Corporate && user?.role === "CORPORATE") ||
     (userType === UserType.Individual && user?.role === "INDIVIDUAL");
 
-  if (!roleMatchesType && !isAdminOnCorporate) {
+  if (!roleMatchesType) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
         <div className="text-center max-w-md">
@@ -67,6 +75,10 @@ const App: React.FC = () => {
         </div>
       </div>
     );
+  }
+
+  if (userType === UserType.Admin) {
+    return <AdminPanel />;
   }
 
   if (userType === UserType.Individual) {
@@ -111,8 +123,16 @@ const App: React.FC = () => {
         return <MasterBudget />;
       case Page.AiStrategic:
         return <AiStrategic />;
+      case Page.FinancialAnalysis:
+        return <FinancialAnalysis />;
       case Page.UserAccount:
         return <UserAccount />;
+      case Page.UserProfile:
+        return (
+          <UserProfile
+            onNavigateToDataEntry={() => setCurrentPage(Page.DataEntry)}
+          />
+        );
       default:
         return <MacroEconomic />;
     }
@@ -162,10 +182,11 @@ const App: React.FC = () => {
                   {user?.title} — {user?.department}
                 </p>
               </div>
-              <img
-                src="https://picsum.photos/40/40"
-                alt="Profile"
-                className="w-10 h-10 rounded-xl border-2 border-slate-100 shadow-sm"
+              <UserAvatar
+                fullName={user?.fullName ?? ""}
+                hasAvatar={user?.hasAvatar}
+                size={40}
+                cacheKey={avatarVersion}
               />
             </button>
           </div>

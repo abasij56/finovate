@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { User, Lock, Save, ArrowRight } from "lucide-react";
+import { User, Lock, Save, ArrowRight, ImagePlus, Trash2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { usersApi } from "../lib/api/users.api";
+import { usersApi, MAX_AVATAR_SIZE_BYTES } from "../lib/api/users.api";
 import { ApiError } from "../lib/api/types";
+import UserAvatar from "./UserAvatar";
 
 const UserAccount: React.FC = () => {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, bumpAvatarVersion, avatarVersion } = useAuth();
   const [fullName, setFullName] = useState(user?.fullName ?? "");
   const [title, setTitle] = useState(user?.title ?? "");
   const [department, setDepartment] = useState(user?.department ?? "");
@@ -18,6 +19,9 @@ const UserAccount: React.FC = () => {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
+  const [avatarMessage, setAvatarMessage] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -70,6 +74,57 @@ const UserAccount: React.FC = () => {
     }
   };
 
+  const handleAvatarSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setAvatarError(null);
+    setAvatarMessage(null);
+
+    if (file.size > MAX_AVATAR_SIZE_BYTES) {
+      setAvatarError("حجم تصویر نباید بیشتر از ۵۰ کیلوبایت باشد.");
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      setAvatarError("فقط فایل تصویری مجاز است.");
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      await usersApi.uploadAvatar(file);
+      await refreshUser();
+      bumpAvatarVersion();
+      setAvatarMessage("آواتار با موفقیت ذخیره شد.");
+    } catch (err) {
+      setAvatarError(
+        err instanceof ApiError ? err.message : "خطا در آپلود آواتار",
+      );
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleAvatarRemove = async () => {
+    setAvatarError(null);
+    setAvatarMessage(null);
+    setUploadingAvatar(true);
+    try {
+      await usersApi.deleteAvatar();
+      await refreshUser();
+      bumpAvatarVersion();
+      setAvatarMessage("آواتار حذف شد.");
+    } catch (err) {
+      setAvatarError(
+        err instanceof ApiError ? err.message : "خطا در حذف آواتار",
+      );
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
   return (
     <div className="max-w-3xl mx-auto space-y-8 animate-fade-in">
       <div>
@@ -79,6 +134,57 @@ const UserAccount: React.FC = () => {
         <p className="text-slate-500 text-sm">
           مدیریت اطلاعات حساب و تغییر رمز عبور
         </p>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-100 p-8 shadow-sm space-y-5">
+        <div className="flex items-center gap-2 text-slate-800 font-bold mb-2">
+          <ImagePlus size={18} />
+          <span>آواتار</span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-6">
+          <UserAvatar
+            fullName={user.fullName}
+            hasAvatar={user.hasAvatar}
+            size={80}
+            cacheKey={avatarVersion}
+          />
+          <div className="space-y-3">
+            <p className="text-sm text-slate-500">
+              تصویر پروفایل (حداکثر ۵۰ کیلوبایت — JPEG، PNG، WebP یا GIF)
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <label className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm cursor-pointer transition-colors disabled:opacity-60">
+                <ImagePlus size={16} />
+                {uploadingAvatar ? "در حال آپلود..." : "انتخاب تصویر"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="hidden"
+                  disabled={uploadingAvatar}
+                  onChange={(e) => void handleAvatarSelect(e)}
+                />
+              </label>
+              {user.hasAvatar && (
+                <button
+                  type="button"
+                  onClick={() => void handleAvatarRemove()}
+                  disabled={uploadingAvatar}
+                  className="inline-flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-600 px-4 py-2.5 rounded-xl font-bold text-sm transition-colors disabled:opacity-60"
+                >
+                  <Trash2 size={16} />
+                  حذف آواتار
+                </button>
+              )}
+            </div>
+            {avatarError && (
+              <p className="text-sm text-rose-600">{avatarError}</p>
+            )}
+            {avatarMessage && (
+              <p className="text-sm text-emerald-600">{avatarMessage}</p>
+            )}
+          </div>
+        </div>
       </div>
 
       <form
