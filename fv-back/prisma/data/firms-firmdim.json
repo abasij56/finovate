@@ -1,0 +1,1010 @@
+[
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-1",
+    "symbol": "ساروج",
+    "name": "بین المللی ساروج بوشهر"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-2",
+    "symbol": "سآبیک",
+    "name": "سیمان آبیک"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-3",
+    "symbol": "ساربیل",
+    "name": "سیمان آرتا اردبیل"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-4",
+    "symbol": "اردستان",
+    "name": "سیمان اردستان"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-5",
+    "symbol": "سیلام",
+    "name": "سیمان‌ ایلام‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-6",
+    "symbol": "سباقر",
+    "name": "سیمان باقران"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-7",
+    "symbol": "سبجنو",
+    "name": "سیمان‌ بجنورد"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-8",
+    "symbol": "سبهان",
+    "name": "سیمان‌ بهبهان‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-9",
+    "symbol": "ستران",
+    "name": "سیمان‌ تهران‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-10",
+    "symbol": "سخزر",
+    "name": "سیمان‌ خزر"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-11",
+    "symbol": "سخوز",
+    "name": "سیمان خوزستان"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-12",
+    "symbol": "ساراب",
+    "name": "سیمان‌ داراب‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-13",
+    "symbol": "سدور",
+    "name": "سیمان‌ دورود"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-14",
+    "symbol": "ساوه",
+    "name": "سیمان ساوه"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-15",
+    "symbol": "سفید",
+    "name": "سیمان سفید شرق"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-16",
+    "symbol": "سنیر",
+    "name": "سیمان‌ سفید نی‌ریز"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-17",
+    "symbol": "سشرق",
+    "name": "سیمان‌ شرق‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-18",
+    "symbol": "سشمال",
+    "name": "سیمان‌ شمال‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-19",
+    "symbol": "سصوفی",
+    "name": "سیمان‌ صوفیان‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-20",
+    "symbol": "سفانو",
+    "name": "سیمان فارس نو"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-21",
+    "symbol": "سقاین",
+    "name": "سیمان‌ قائن‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-22",
+    "symbol": "سکارون",
+    "name": "سیمان کارون"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-23",
+    "symbol": "سکرد",
+    "name": "سیمان کردستان"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-24",
+    "symbol": "سکرما",
+    "name": "سیمان‌ کرمان‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-25",
+    "symbol": "سبزوا",
+    "name": "سیمان لار سبزوار"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-26",
+    "symbol": "سخواف",
+    "name": "سیمان مجد خواف"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-27",
+    "symbol": "سمتاز",
+    "name": "سیمان ممتازان کرمان"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-28",
+    "symbol": "ساروم",
+    "name": "سیمان‌ارومیه‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-29",
+    "symbol": "سصفها",
+    "name": "سیمان‌اصفهان‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-30",
+    "symbol": "سخاش",
+    "name": "سیمان‌خاش‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-31",
+    "symbol": "سپاها",
+    "name": "سیمان‌سپاهان‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-32",
+    "symbol": "سرود",
+    "name": "سیمان‌شاهرود"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-33",
+    "symbol": "سغرب",
+    "name": "سیمان‌غرب‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-34",
+    "symbol": "سفار",
+    "name": "سیمان‌فارس‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-35",
+    "symbol": "سمازن",
+    "name": "سیمان‌مازندران‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-36",
+    "symbol": "سهرمز",
+    "name": "سیمان‌هرمزگان‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-37",
+    "symbol": "سهگمت",
+    "name": "سیمان‌هگمتان‌"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-38",
+    "symbol": "سلار",
+    "name": "شرکت سیمان لارستان"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-39",
+    "symbol": "سدشت",
+    "name": "صنایع سیمان دشتستان"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-40",
+    "symbol": "سناوند",
+    "name": "صنایع سیمان نهاوند"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-41",
+    "symbol": "سمهریز",
+    "name": "صنعتی معدنی سیمان تجارت مهریز"
+  },
+  {
+    "indCode": "I-1",
+    "firmCode": "Sim-42",
+    "symbol": "سجام",
+    "name": "مجتمع سیمان غرب آسیا"
+  },
+  {
+    "indCode": "I-2",
+    "firmCode": "Nitro-1",
+    "symbol": "شاروم",
+    "name": "پتروشیمی ارومیه"
+  },
+  {
+    "indCode": "I-2",
+    "firmCode": "Nitro-2",
+    "symbol": "شپدیس",
+    "name": "پتروشیمی پردیس"
+  },
+  {
+    "indCode": "I-2",
+    "firmCode": "Nitro-3",
+    "symbol": "خراسان",
+    "name": "پتروشیمی خراسان"
+  },
+  {
+    "indCode": "I-2",
+    "firmCode": "Nitro-4",
+    "symbol": "شیراز",
+    "name": "پتروشیمی‌شیراز"
+  },
+  {
+    "indCode": "I-2",
+    "firmCode": "Nitro-5",
+    "symbol": "کرماشا",
+    "name": "صنایع پتروشیمی کرمانشاه"
+  },
+  {
+    "indCode": "I-2",
+    "firmCode": "Nitro-6",
+    "symbol": "شلرد",
+    "name": "کود شیمیایی اوره لردگان"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-1",
+    "symbol": "شپترو",
+    "name": "پتروشیمی آبادان"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-2",
+    "symbol": "شارپیلن",
+    "name": "پتروشیمی ارغوان گسترایلام"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-3",
+    "symbol": "قطران",
+    "name": "پالایش قطران ذغالسنگ"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-4",
+    "symbol": "شیمی بافت",
+    "name": "پتروشیمی شیمی بافت"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-5",
+    "symbol": "شنامی",
+    "name": "رسام پلیمر نامی"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-6",
+    "symbol": "بهداش",
+    "name": "شیمیایی بهداش"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-7",
+    "symbol": "داراب",
+    "name": "پتروشیمی داراب"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-8",
+    "symbol": "فسا",
+    "name": "پتروشیمی فسا"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-9",
+    "symbol": "جهرم",
+    "name": "پتروشیمی جهرم"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-10",
+    "symbol": "شلعاب",
+    "name": "لعابیران‌"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-11",
+    "symbol": "شستان",
+    "name": "پتروشیمی شهید رئیسی گلستان"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-12",
+    "symbol": "کازرو",
+    "name": "پتروشیمی کازرون"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-13",
+    "symbol": "ممسنی",
+    "name": "پتروشیمی ممسنی"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-14",
+    "symbol": "شفام",
+    "name": "تولیدی و صنعتی گوهرفام"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-15",
+    "symbol": "شملی",
+    "name": "ملی شیمی کشاورز"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-16",
+    "symbol": "شرنگی",
+    "name": "شیمیایی رنگین"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-17",
+    "symbol": "شتوکا",
+    "name": "توکا رنگ فولاد سپاهان"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-18",
+    "symbol": "شسینا",
+    "name": "صنایع‌شیمیایی‌سینا"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-19",
+    "symbol": "زنجان",
+    "name": "صنایع کشاورزی وکود زنجان"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-20",
+    "symbol": "دهدشت",
+    "name": "صنایع پتروشیمی دهدشت"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-21",
+    "symbol": "شفارا",
+    "name": "پتروشیمی فارابی"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-22",
+    "symbol": "شفارس",
+    "name": "صنایع‌ شیمیایی‌ فارس‌"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-23",
+    "symbol": "شصدف",
+    "name": "صنعتی دوده فام"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-24",
+    "symbol": "شدوص",
+    "name": "دوده‌ صنعتی‌ پارس‌"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-25",
+    "symbol": "شصفها",
+    "name": "پتروشیمی‌ اصفهان‌"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-26",
+    "symbol": "شمواد",
+    "name": "تولید مواداولیه الیاف مصنوعی"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-27",
+    "symbol": "شگستر",
+    "name": "گسترش سوخت سبززاگرس(سهامی عام)"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-28",
+    "symbol": "شغدیر",
+    "name": "پتروشیمی غدیر"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-29",
+    "symbol": "شکربن",
+    "name": "کربن‌ ایران‌"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-30",
+    "symbol": "شکلر",
+    "name": "نیروکلر"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-31",
+    "symbol": "کلر",
+    "name": "کلر پارس"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-32",
+    "symbol": "شگامرن",
+    "name": "مجتمع پترو صنعت گامرون"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-33",
+    "symbol": "شکام",
+    "name": "صنایع شیمیایی کیمیاگران امروز"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-34",
+    "symbol": "شپلی",
+    "name": "پلی اکریل ایران"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-35",
+    "symbol": "شاملا",
+    "name": "معدنی‌ املاح‌  ایران‌"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-36",
+    "symbol": "شبصیر",
+    "name": "تولیدات پتروشیمی قائد بصیر"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-37",
+    "symbol": "شفن",
+    "name": "پتروشیمی فناوران"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-38",
+    "symbol": "شاراک",
+    "name": "پتروشیمی شازند"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-39",
+    "symbol": "زاگرس",
+    "name": "پتروشیمی زاگرس"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-40",
+    "symbol": "شگویا",
+    "name": "پتروشیمی تندگویان"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-41",
+    "symbol": "شیران",
+    "name": "س. صنایع‌شیمیایی‌ایران"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-42",
+    "symbol": "جم پیلن",
+    "name": "پتروشیمی جم پیلن"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-43",
+    "symbol": "بوعلی",
+    "name": "پتروشیمی بوعلی سینا"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-44",
+    "symbol": "شکبیر",
+    "name": "پتروشیمی امیرکبیر"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-45",
+    "symbol": "شخارک",
+    "name": "پتروشیمی‌ خارک‌"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-46",
+    "symbol": "جم",
+    "name": "پتروشیمی جم"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-47",
+    "symbol": "شجم",
+    "name": "صنایع پتروشیمی تخت جمشید"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-48",
+    "symbol": "نوری",
+    "name": "پتروشیمی نوری"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-49",
+    "symbol": "پارس",
+    "name": "پتروشیمی پارس"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-50",
+    "symbol": "آریا",
+    "name": "پلیمر آریا ساسول"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-51",
+    "symbol": "مارون",
+    "name": "پتروشیمی مارون"
+  },
+  {
+    "indCode": "I-3",
+    "firmCode": "Petro-52",
+    "symbol": "اروند",
+    "name": "پتروشیمی اروند"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-1",
+    "symbol": "احیا",
+    "name": "احیا استیل فولاد بافت"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-2",
+    "symbol": "فهامون",
+    "name": "آلیاژ گستر هامون"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-3",
+    "symbol": "فغدیر",
+    "name": "آهن و فولاد غدیر ایرانیان"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-4",
+    "symbol": "فسبزوار",
+    "name": "پارس فولاد سبزوار"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-5",
+    "symbol": "کویر",
+    "name": "تولیدی فولاد سپید فراب کویر"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-6",
+    "symbol": "فجهان",
+    "name": "جهان فولاد سیرجان"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-7",
+    "symbol": "ذوب",
+    "name": "ذوب آهن اصفهان"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-8",
+    "symbol": "فپنتا",
+    "name": "سپنتا"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-9",
+    "symbol": "ارفع",
+    "name": "شرکت آهن و فولاد ارفع"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-10",
+    "symbol": "فصبا",
+    "name": "صبا فولاد خلیج فارس"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-11",
+    "symbol": "فروژ",
+    "name": "صنایع فروآلیاژ ایران"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-12",
+    "symbol": "فولای",
+    "name": "صنایع فولاد آلیاژی یزد"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-13",
+    "symbol": "فپردیس",
+    "name": "صنعت تجارت پردیس آذربایجان"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-14",
+    "symbol": "فطلوع",
+    "name": "طلوع فولاد پارس"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-15",
+    "symbol": "فسازان",
+    "name": "غلتک سازان سپاهان"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-16",
+    "symbol": "فروسیل",
+    "name": "فروسیلیسیم خمین"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-17",
+    "symbol": "فسیکو",
+    "name": "فروسیلیس غرب پارس"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-18",
+    "symbol": "فروس",
+    "name": "فروسیلیس‌ ایران‌"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-19",
+    "symbol": "فافزا",
+    "name": "فولاد افزا سپاهان"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-20",
+    "symbol": "فولاژ",
+    "name": "فولاد آلیاژی ایران"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-21",
+    "symbol": "فجر",
+    "name": "فولاد امیرکبیرکاشان"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-22",
+    "symbol": "فتوان",
+    "name": "فولاد توان آور آسیا"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-23",
+    "symbol": "فخاس",
+    "name": "فولاد خراسان"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-24",
+    "symbol": "فخوز",
+    "name": "فولاد  خوزستان"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-25",
+    "symbol": "سیسکو",
+    "name": "فولاد سیرجان ایرانیان"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-26",
+    "symbol": "فرود",
+    "name": "فولاد شاهرود"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-27",
+    "symbol": "کاوه",
+    "name": "فولاد کاوه جنوب کیش"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-28",
+    "symbol": "فوکا",
+    "name": "فولاد کاویان"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-29",
+    "symbol": "هرمز",
+    "name": "فولاد هرمزگان جنوب"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-30",
+    "symbol": "فولاد",
+    "name": "فولاد مبارکه اصفهان"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-31",
+    "symbol": "درپاد",
+    "name": "گروه صنعتی درپاد تبریز"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-32",
+    "symbol": "فسپا",
+    "name": "گروه‌صنعتی‌سپاهان‌"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-33",
+    "symbol": "فسدید",
+    "name": "لوله‌وتجهیزات‌ سدید"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-34",
+    "symbol": "فلوله",
+    "name": "لوله‌وماشین‌سازی‌ایران‌"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-35",
+    "symbol": "فماک",
+    "name": "ماداکتو استیل کرد"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-36",
+    "symbol": "فبیستون",
+    "name": "مجتمع ذوب آهن بیستون"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-37",
+    "symbol": "بیمیسکو",
+    "name": "معدنی و صنعت آهن و فولاد بافق"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-38",
+    "symbol": "فنورد",
+    "name": "نوردوقطعات‌ فولادی‌"
+  },
+  {
+    "indCode": "I-4",
+    "firmCode": "Steel-39",
+    "symbol": "فاهواز",
+    "name": "نورد و لوله اهواز"
+  },
+  {
+    "indCode": "I-5",
+    "firmCode": "KaniFelezi-1",
+    "symbol": "کاما",
+    "name": "باما"
+  },
+  {
+    "indCode": "I-5",
+    "firmCode": "KaniFelezi-2",
+    "symbol": "فزر",
+    "name": "پویا زرکان آق دره"
+  },
+  {
+    "indCode": "I-5",
+    "firmCode": "KaniFelezi-3",
+    "symbol": "کرومیت",
+    "name": "توسعه معادن کرومیت کاوندگان"
+  },
+  {
+    "indCode": "I-5",
+    "firmCode": "KaniFelezi-4",
+    "symbol": "کنور",
+    "name": "توسعه معدنی و صنعتی صبانور"
+  },
+  {
+    "indCode": "I-5",
+    "firmCode": "KaniFelezi-5",
+    "symbol": "تکنار",
+    "name": "مجتمع معادن مس تکنار"
+  },
+  {
+    "indCode": "I-5",
+    "firmCode": "KaniFelezi-6",
+    "symbol": "کبافق",
+    "name": "معادن‌ بافق‌"
+  },
+  {
+    "indCode": "I-5",
+    "firmCode": "KaniFelezi-7",
+    "symbol": "کمنگنز",
+    "name": "معادن‌منگنزایران‌"
+  },
+  {
+    "indCode": "I-5",
+    "firmCode": "KaniFelezi-8",
+    "symbol": "کدما",
+    "name": "معدنی‌ دماوند"
+  },
+  {
+    "indCode": "I-5",
+    "firmCode": "KaniFelezi-9",
+    "symbol": "کگل",
+    "name": "معدنی و صنعتی گل گهر"
+  },
+  {
+    "indCode": "I-5",
+    "firmCode": "KaniFelezi-10",
+    "symbol": "کگهر",
+    "name": "معدنی و صنعتی گهرزمین"
+  },
+  {
+    "indCode": "I-5",
+    "firmCode": "KaniFelezi-11",
+    "symbol": "کچاد",
+    "name": "معدنی‌وصنعتی‌چادرملو"
+  },
+  {
+    "indCode": "I-6",
+    "firmCode": "Kani-1",
+    "symbol": "ساذری",
+    "name": "آذریت‌"
+  },
+  {
+    "indCode": "I-6",
+    "firmCode": "Kani-2",
+    "symbol": "کایتا",
+    "name": "ایتالران‌"
+  },
+  {
+    "indCode": "I-6",
+    "firmCode": "Kani-3",
+    "symbol": "کمرجان",
+    "name": "بازرگانی و تولیدی مرجان کار"
+  },
+  {
+    "indCode": "I-6",
+    "firmCode": "Kani-4",
+    "symbol": "کسرام",
+    "name": "پارس‌ سرام‌"
+  },
+  {
+    "indCode": "I-6",
+    "firmCode": "Kani-5",
+    "symbol": "کباده",
+    "name": "تولید خاک نسوزاستقلال آباده"
+  },
+  {
+    "indCode": "I-6",
+    "firmCode": "Kani-6",
+    "symbol": "سفاسی",
+    "name": "شرکت فارسیت اهواز"
+  },
+  {
+    "indCode": "I-6",
+    "firmCode": "Kani-7",
+    "symbol": "کهمدا",
+    "name": "شیشه‌ همدان‌"
+  },
+  {
+    "indCode": "I-6",
+    "firmCode": "Kani-8",
+    "symbol": "کگاز",
+    "name": "شیشه‌ و گاز"
+  },
+  {
+    "indCode": "I-6",
+    "firmCode": "Kani-9",
+    "symbol": "کفرا",
+    "name": "فراورده‌ های‌ نسوزایران‌"
+  },
+  {
+    "indCode": "I-6",
+    "firmCode": "Kani-10",
+    "symbol": "کرازی",
+    "name": "کارخانجات‌تولیدی‌شیشه‌رازی‌"
+  },
+  {
+    "indCode": "I-7",
+    "firmCode": "Khodro-1",
+    "symbol": "خاور",
+    "name": "ایران خودرو دیزل"
+  },
+  {
+    "indCode": "I-7",
+    "firmCode": "Khodro-2",
+    "symbol": "خودرو",
+    "name": "ایران‌ خودرو"
+  },
+  {
+    "indCode": "I-7",
+    "firmCode": "Khodro-3",
+    "symbol": "خدیزل",
+    "name": "بهمن  دیزل"
+  },
+  {
+    "indCode": "I-7",
+    "firmCode": "Khodro-4",
+    "symbol": "بهمن",
+    "name": "بهمن موتور"
+  },
+  {
+    "indCode": "I-7",
+    "firmCode": "Khodro-5",
+    "symbol": "خپارس",
+    "name": "پارس خودرو"
+  },
+  {
+    "indCode": "I-7",
+    "firmCode": "Khodro-6",
+    "symbol": "خزامیا",
+    "name": "زامیاد"
+  },
+  {
+    "indCode": "I-7",
+    "firmCode": "Khodro-7",
+    "symbol": "خکاوه",
+    "name": "سایپا دیزل"
+  },
+  {
+    "indCode": "I-7",
+    "firmCode": "Khodro-8",
+    "symbol": "خساپا",
+    "name": "سایپا"
+  }
+]

@@ -7,6 +7,8 @@ import {
   IsInt,
   Min,
   Max,
+  IsDateString,
+  IsNumber,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -29,6 +31,29 @@ export class CreateFiscalYearDto {
   @Min(1900)
   @Max(2200)
   gregorianYear!: number;
+
+  @ApiProperty({
+    example: '2026-03-20',
+    description: 'Full Gregorian date (Excel DateCode)',
+  })
+  @IsDateString()
+  gregorianDate!: string;
+
+  @ApiPropertyOptional({
+    example: 0.345,
+    description: 'Excel Rates.RiskFreeRate (decimal fraction)',
+  })
+  @IsOptional()
+  @IsNumber()
+  riskFreeRate?: number | null;
+
+  @ApiPropertyOptional({
+    example: 0.5,
+    description: 'Excel Rates.Inflation (decimal fraction)',
+  })
+  @IsOptional()
+  @IsNumber()
+  inflationRate?: number | null;
 }
 
 export class UpdateFiscalYearDto {
@@ -52,6 +77,21 @@ export class UpdateFiscalYearDto {
   @Min(1900)
   @Max(2200)
   gregorianYear?: number;
+
+  @ApiPropertyOptional({ example: '2026-03-20' })
+  @IsOptional()
+  @IsDateString()
+  gregorianDate?: string;
+
+  @ApiPropertyOptional({ example: 0.345 })
+  @IsOptional()
+  @IsNumber()
+  riskFreeRate?: number | null;
+
+  @ApiPropertyOptional({ example: 0.5 })
+  @IsOptional()
+  @IsNumber()
+  inflationRate?: number | null;
 }
 
 export class ListFiscalYearsQueryDto {
@@ -61,11 +101,34 @@ export class ListFiscalYearsQueryDto {
   search?: string;
 
   @ApiPropertyOptional({
-    enum: ['title', 'shamsiYear', 'gregorianYear', 'createdAt'],
+    enum: [
+      'title',
+      'shamsiYear',
+      'gregorianYear',
+      'gregorianDate',
+      'riskFreeRate',
+      'inflationRate',
+      'createdAt',
+    ],
   })
   @IsOptional()
-  @IsIn(['title', 'shamsiYear', 'gregorianYear', 'createdAt'])
-  sortBy?: 'title' | 'shamsiYear' | 'gregorianYear' | 'createdAt';
+  @IsIn([
+    'title',
+    'shamsiYear',
+    'gregorianYear',
+    'gregorianDate',
+    'riskFreeRate',
+    'inflationRate',
+    'createdAt',
+  ])
+  sortBy?:
+    | 'title'
+    | 'shamsiYear'
+    | 'gregorianYear'
+    | 'gregorianDate'
+    | 'riskFreeRate'
+    | 'inflationRate'
+    | 'createdAt';
 
   @ApiPropertyOptional({ enum: ['asc', 'desc'] })
   @IsOptional()

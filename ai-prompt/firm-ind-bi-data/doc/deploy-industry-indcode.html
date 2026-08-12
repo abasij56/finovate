@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deploy note — Industry.indCode</title>
+  <style>
+    body { font-family: "Segoe UI", Tahoma, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.7; color: #1c1917; background: #fafaf9; }
+    h1 { font-size: 1.35rem; }
+    code { background: #f5f5f4; padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+    pre { background: #1c1917; color: #fafaf9; padding: 1rem; border-radius: 10px; overflow-x: auto; direction: ltr; text-align: left; }
+    .ok { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.85rem 1rem; border-radius: 10px; }
+    ol { padding-right: 1.2rem; }
+  </style>
+</head>
+<body>
+  <h1>یادداشت دیپلوی امن — فیلد <code>Industry.indCode</code></h1>
+  <p class="ok">این migration فقط ستون اضافه می‌کند و دیتای موجود را حذف/بازنویسی نمی‌کند. ردیف‌های قبلی <code>indCode = NULL</code> می‌مانند.</p>
+
+  <h2>روی لوکال (انجام شده با migrate)</h2>
+  <pre>cd fv-back
+npx prisma migrate deploy
+npx prisma generate</pre>
+
+  <h2>روی لایو (دستی، وقتی آماده بودی)</h2>
+  <ol>
+    <li>بک‌آپ دیتابیس لایو بگیر.</li>
+    <li>کد جدید را دیپلوی کن.</li>
+    <li>روی سرور لایو: <code>npx prisma migrate deploy</code> (فقط migrationهای اعمال‌نشده؛ این یکی additive است).</li>
+    <li>در پنل ادمین، برای هر صنعت موجود <code>IndCode</code> را پر کن (مثل <code>I-1</code> مطابق اکسل).</li>
+  </ol>
+
+  <h2>Migration مربوطه</h2>
+  <p><code>fv-back/prisma/migrations/20260811120000_add_industry_ind_code/migration.sql</code></p>
+  <ul>
+    <li><code>ADD COLUMN "indCode" TEXT</code> — nullable</li>
+    <li>UNIQUE روی <code>indCode</code> (چند NULL در Postgres مجاز است)</li>
+  </ul>
+</body>
+</html>

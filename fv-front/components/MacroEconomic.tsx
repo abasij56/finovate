@@ -1,18 +1,6 @@
-import React from "react";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
-  Legend,
-} from "recharts";
+import React, { useMemo } from "react";
+import type { EChartsOption } from "echarts";
+import { EChart } from "./charts/EChart";
 
 const macroData = [
   { year: "1398", inflation: 41.2, liquidity: 2472, usd: 12900, gold: 460 },
@@ -37,7 +25,223 @@ const boursData = [
   { month: "شهریور", index: 2120000 },
 ];
 
+const tooltipStyle = {
+  borderRadius: 16,
+  borderWidth: 0,
+  extraCssText: "box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);",
+};
+
 const MacroEconomic: React.FC = () => {
+  const liquidityInflationOption = useMemo<EChartsOption>(
+    () => ({
+      grid: { left: 40, right: 40, top: 40, bottom: 30 },
+      tooltip: { trigger: "axis", ...tooltipStyle },
+      legend: { data: ["نقدینگی (همت)", "تورم (%)"] },
+      xAxis: {
+        type: "category",
+        data: macroData.map((d) => d.year),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b", fontSize: 12 },
+      },
+      yAxis: [
+        {
+          type: "value",
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { color: "#64748b", fontSize: 12 },
+          splitLine: { lineStyle: { color: "#f1f5f9", type: "dashed" } },
+        },
+        {
+          type: "value",
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { color: "#64748b", fontSize: 12 },
+          splitLine: { show: false },
+        },
+      ],
+      series: [
+        {
+          name: "نقدینگی (همت)",
+          type: "line",
+          yAxisIndex: 0,
+          smooth: true,
+          symbol: "none",
+          data: macroData.map((d) => d.liquidity),
+          lineStyle: { color: "#3b82f6", width: 3 },
+          areaStyle: {
+            color: {
+              type: "linear",
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
+              colorStops: [
+                { offset: 0.05, color: "rgba(59, 130, 246, 0.3)" },
+                { offset: 0.95, color: "rgba(59, 130, 246, 0)" },
+              ],
+            },
+          },
+        },
+        {
+          name: "تورم (%)",
+          type: "line",
+          yAxisIndex: 1,
+          smooth: true,
+          data: macroData.map((d) => d.inflation),
+          lineStyle: { color: "#ef4444", width: 3 },
+          itemStyle: { color: "#ef4444" },
+          symbolSize: 8,
+        },
+      ],
+    }),
+    [],
+  );
+
+  const usdGoldOption = useMemo<EChartsOption>(
+    () => ({
+      grid: { left: 40, right: 40, top: 40, bottom: 30 },
+      tooltip: { trigger: "axis", ...tooltipStyle },
+      legend: { data: ["دلار (تومان)", "طلا (هزار تومان)"] },
+      xAxis: {
+        type: "category",
+        data: macroData.map((d) => d.year),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b", fontSize: 12 },
+      },
+      yAxis: [
+        {
+          type: "value",
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { color: "#64748b", fontSize: 12 },
+          splitLine: { lineStyle: { color: "#f1f5f9", type: "dashed" } },
+        },
+        {
+          type: "value",
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { color: "#64748b", fontSize: 12 },
+          splitLine: { show: false },
+        },
+      ],
+      series: [
+        {
+          name: "دلار (تومان)",
+          type: "line",
+          yAxisIndex: 0,
+          smooth: true,
+          symbol: "none",
+          showSymbol: false,
+          data: macroData.map((d) => d.usd),
+          lineStyle: { color: "#10b981", width: 3 },
+          itemStyle: { color: "#10b981" },
+        },
+        {
+          name: "طلا (هزار تومان)",
+          type: "line",
+          yAxisIndex: 1,
+          smooth: true,
+          symbol: "none",
+          showSymbol: false,
+          data: macroData.map((d) => d.gold),
+          lineStyle: { color: "#f59e0b", width: 3 },
+          itemStyle: { color: "#f59e0b" },
+        },
+      ],
+    }),
+    [],
+  );
+
+  const bourseOption = useMemo<EChartsOption>(() => {
+    const values = boursData.map((d) => d.index);
+    const min = Math.min(...values) - 100000;
+    const max = Math.max(...values) + 100000;
+    return {
+      grid: { left: 50, right: 20, top: 30, bottom: 30 },
+      tooltip: { trigger: "axis", ...tooltipStyle },
+      xAxis: {
+        type: "category",
+        data: boursData.map((d) => d.month),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b", fontSize: 12 },
+      },
+      yAxis: {
+        type: "value",
+        min,
+        max,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: {
+          color: "#64748b",
+          fontSize: 12,
+          formatter: (val: number) => (val / 1000000).toFixed(1) + "M",
+        },
+        splitLine: { lineStyle: { color: "#f1f5f9", type: "dashed" } },
+      },
+      series: [
+        {
+          name: "شاخص کل",
+          type: "line",
+          smooth: true,
+          symbol: "none",
+          data: values,
+          lineStyle: { color: "#8b5cf6", width: 3 },
+          areaStyle: {
+            color: {
+              type: "linear",
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
+              colorStops: [
+                { offset: 0.05, color: "rgba(139, 92, 246, 0.3)" },
+                { offset: 0.95, color: "rgba(139, 92, 246, 0)" },
+              ],
+            },
+          },
+        },
+      ],
+    };
+  }, []);
+
+  const demographicOption = useMemo<EChartsOption>(
+    () => ({
+      grid: { left: 100, right: 40, top: 20, bottom: 30 },
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "shadow" },
+        ...tooltipStyle,
+      },
+      xAxis: {
+        type: "value",
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b", fontSize: 12 },
+        splitLine: { lineStyle: { color: "#f1f5f9", type: "dashed" } },
+      },
+      yAxis: {
+        type: "category",
+        data: demographicData.map((d) => d.label),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#334155", fontSize: 12, fontWeight: 500 },
+      },
+      series: [
+        {
+          name: "درصد از کل",
+          type: "bar",
+          data: demographicData.map((d) => d.percentage),
+          barWidth: 32,
+          itemStyle: { color: "#3b82f6", borderRadius: [0, 8, 8, 0] },
+        },
+      ],
+    }),
+    [],
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-end mb-8">
@@ -145,83 +349,7 @@ const MacroEconomic: React.FC = () => {
               مقایسه حجم نقدینگی (هزار میلیارد تومان) و نرخ تورم (درصد)
             </p>
           </div>
-          <div className="h-72 w-full" dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={macroData}
-                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient
-                    id="colorLiquidity"
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
-                  >
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="#f1f5f9"
-                />
-                <XAxis
-                  dataKey="year"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: "#64748b" }}
-                />
-                <YAxis
-                  yAxisId="left"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: "#64748b" }}
-                />
-                <YAxis
-                  yAxisId="right"
-                  orientation="right"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: "#64748b" }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: "16px",
-                    border: "none",
-                    boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
-                  }}
-                  labelStyle={{
-                    fontWeight: "bold",
-                    color: "#1e293b",
-                    marginBottom: "8px",
-                  }}
-                />
-                <Legend />
-                <Area
-                  yAxisId="left"
-                  type="monotone"
-                  dataKey="liquidity"
-                  name="نقدینگی (همت)"
-                  stroke="#3b82f6"
-                  strokeWidth={3}
-                  fillOpacity={1}
-                  fill="url(#colorLiquidity)"
-                />
-                <Line
-                  yAxisId="right"
-                  type="monotone"
-                  dataKey="inflation"
-                  name="تورم (%)"
-                  stroke="#ef4444"
-                  strokeWidth={3}
-                  dot={{ r: 4, strokeWidth: 2 }}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+          <EChart option={liquidityInflationOption} height={288} />
         </div>
 
         {/* Currency & Gold */}
@@ -234,67 +362,7 @@ const MacroEconomic: React.FC = () => {
               تغییرات قیمت در ۵ سال اخیر
             </p>
           </div>
-          <div className="h-72 w-full" dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart
-                data={macroData}
-                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="#f1f5f9"
-                />
-                <XAxis
-                  dataKey="year"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: "#64748b" }}
-                />
-                <YAxis
-                  yAxisId="left"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: "#64748b" }}
-                />
-                <YAxis
-                  yAxisId="right"
-                  orientation="right"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: "#64748b" }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: "16px",
-                    border: "none",
-                    boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
-                  }}
-                />
-                <Legend />
-                <Line
-                  yAxisId="left"
-                  type="monotone"
-                  dataKey="usd"
-                  name="دلار (تومان)"
-                  stroke="#10b981"
-                  strokeWidth={3}
-                  dot={false}
-                  activeDot={{ r: 6 }}
-                />
-                <Line
-                  yAxisId="right"
-                  type="monotone"
-                  dataKey="gold"
-                  name="طلا (هزار تومان)"
-                  stroke="#f59e0b"
-                  strokeWidth={3}
-                  dot={false}
-                  activeDot={{ r: 6 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <EChart option={usdGoldOption} height={288} />
         </div>
 
         {/* Bourse Index */}
@@ -307,55 +375,7 @@ const MacroEconomic: React.FC = () => {
               روند شاخص کل بورس اوراق بهادار تهران
             </p>
           </div>
-          <div className="h-72 w-full" dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={boursData}
-                margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient id="colorBourse" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="#f1f5f9"
-                />
-                <XAxis
-                  dataKey="month"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: "#64748b" }}
-                />
-                <YAxis
-                  domain={["dataMin - 100000", "dataMax + 100000"]}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: "#64748b" }}
-                  tickFormatter={(val) => (val / 1000000).toFixed(1) + "M"}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: "16px",
-                    border: "none",
-                    boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="index"
-                  name="شاخص کل"
-                  stroke="#8b5cf6"
-                  strokeWidth={3}
-                  fillOpacity={1}
-                  fill="url(#colorBourse)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+          <EChart option={bourseOption} height={288} />
         </div>
 
         {/* Demographics / Capital Assets (Using Bar for Demographics as example) */}
@@ -368,49 +388,7 @@ const MacroEconomic: React.FC = () => {
               تاثیر بر عرضه نیروی کار و تقاضای مصرفی (درصد)
             </p>
           </div>
-          <div className="h-72 w-full" dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={demographicData}
-                layout="vertical"
-                margin={{ top: 10, right: 30, left: 40, bottom: 0 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  horizontal={false}
-                  stroke="#f1f5f9"
-                />
-                <XAxis
-                  type="number"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: "#64748b" }}
-                />
-                <YAxis
-                  dataKey="label"
-                  type="category"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: "#334155", fontWeight: 500 }}
-                />
-                <Tooltip
-                  cursor={{ fill: "#f8fafc" }}
-                  contentStyle={{
-                    borderRadius: "16px",
-                    border: "none",
-                    boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
-                  }}
-                />
-                <Bar
-                  dataKey="percentage"
-                  name="درصد از کل"
-                  fill="#3b82f6"
-                  radius={[0, 8, 8, 0]}
-                  barSize={32}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <EChart option={demographicOption} height={288} />
         </div>
       </div>
     </div>

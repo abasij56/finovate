@@ -1,4 +1,5 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Search } from "lucide-react";
 
 /** بیش از این تعداد، فیلد جستجو نمایش داده می‌شود */
@@ -89,6 +90,9 @@ interface ComboboxProps extends SearchableSelectProps {
   showSearch: boolean;
 }
 
+const DROPDOWN_MAX_HEIGHT = 224; // max-h-56
+const DROPDOWN_GAP = 4;
+
 const SearchableSelectCombobox: React.FC<ComboboxProps> = ({
   id,
   value,
@@ -105,7 +109,10 @@ const SearchableSelectCombobox: React.FC<ComboboxProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const emptyText = emptyLabel ?? placeholder ?? "انتخاب کنید";
@@ -117,18 +124,62 @@ const SearchableSelectCombobox: React.FC<ComboboxProps> = ({
     return options.filter((o) => o.label.toLowerCase().includes(q));
   }, [options, query, showSearch]);
 
+  const updateMenuPosition = () => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+
+    const rect = trigger.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom - DROPDOWN_GAP;
+    const spaceAbove = rect.top - DROPDOWN_GAP;
+    const openUpward =
+      spaceBelow < Math.min(DROPDOWN_MAX_HEIGHT, 160) && spaceAbove > spaceBelow;
+    const maxHeight = Math.min(
+      DROPDOWN_MAX_HEIGHT,
+      Math.max(120, openUpward ? spaceAbove : spaceBelow),
+    );
+
+    setMenuStyle({
+      position: "fixed",
+      left: rect.left,
+      width: rect.width,
+      zIndex: 80,
+      maxHeight,
+      ...(openUpward
+        ? { bottom: window.innerHeight - rect.top + DROPDOWN_GAP }
+        : { top: rect.bottom + DROPDOWN_GAP }),
+    });
+  };
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updateMenuPosition();
+  }, [open, filteredOptions.length, showSearch]);
+
   useEffect(() => {
     if (!open) return;
 
     const handlePointerDown = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-        setQuery("");
+      const target = event.target as Node;
+      if (
+        containerRef.current?.contains(target) ||
+        menuRef.current?.contains(target)
+      ) {
+        return;
       }
+      setOpen(false);
+      setQuery("");
     };
 
+    const handleReposition = () => updateMenuPosition();
+
     document.addEventListener("mousedown", handlePointerDown);
-    return () => document.removeEventListener("mousedown", handlePointerDown);
+    window.addEventListener("resize", handleReposition);
+    window.addEventListener("scroll", handleReposition, true);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("resize", handleReposition);
+      window.removeEventListener("scroll", handleReposition, true);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -145,36 +196,15 @@ const SearchableSelectCombobox: React.FC<ComboboxProps> = ({
 
   const displayValue = selectedLabel ?? emptyText;
 
-  return (
-    <div ref={containerRef} className={`relative ${className}`.trim()}>
-      <button
-        id={id}
-        type="button"
-        disabled={disabled}
-        onClick={() => setOpen((prev) => !prev)}
-        className={`${variantTriggerClass[variant]} flex items-center justify-between gap-2 text-right disabled:opacity-60 disabled:cursor-not-allowed`}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-      >
-        <span
-          className={
-            selectedLabel
-              ? variantSelectedTextClass[variant]
-              : variantPlaceholderTextClass[variant]
-          }
+  const menu = open
+    ? createPortal(
+        <div
+          ref={menuRef}
+          style={menuStyle}
+          className="rounded-xl border border-stone-200 bg-white shadow-lg overflow-hidden flex flex-col"
         >
-          {displayValue}
-        </span>
-        <ChevronDown
-          size={16}
-          className={`shrink-0 text-stone-400 transition-transform ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-
-      {open && (
-        <div className="absolute z-50 mt-1 w-full rounded-xl border border-stone-200 bg-white shadow-lg overflow-hidden">
           {showSearch && (
-            <div className="p-2 border-b border-stone-100">
+            <div className="p-2 border-b border-stone-100 shrink-0">
               <div className="relative">
                 <Search
                   size={14}
@@ -194,7 +224,7 @@ const SearchableSelectCombobox: React.FC<ComboboxProps> = ({
 
           <ul
             role="listbox"
-            className="max-h-56 overflow-y-auto py-1 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:bg-stone-200 [&::-webkit-scrollbar-thumb]:rounded-full"
+            className="overflow-y-auto py-1 flex-1 min-h-0 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:bg-stone-200 [&::-webkit-scrollbar-thumb]:rounded-full"
           >
             {allowEmpty && (
               <li>
@@ -233,8 +263,39 @@ const SearchableSelectCombobox: React.FC<ComboboxProps> = ({
               ))
             )}
           </ul>
-        </div>
-      )}
+        </div>,
+        document.body,
+      )
+    : null;
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`.trim()}>
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        disabled={disabled}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`${variantTriggerClass[variant]} flex items-center justify-between gap-2 text-right disabled:opacity-60 disabled:cursor-not-allowed`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+      >
+        <span
+          className={
+            selectedLabel
+              ? variantSelectedTextClass[variant]
+              : variantPlaceholderTextClass[variant]
+          }
+        >
+          {displayValue}
+        </span>
+        <ChevronDown
+          size={16}
+          className={`shrink-0 text-stone-400 transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {menu}
     </div>
   );
 };

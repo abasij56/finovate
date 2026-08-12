@@ -1,0 +1,212 @@
+[
+  {
+    "dateCode": 46101,
+    "gregorianDate": "2026-03-20",
+    "indCode": "I-1",
+    "leveredBeta": 0.8260280587
+  },
+  {
+    "dateCode": 45736,
+    "gregorianDate": "2025-03-20",
+    "indCode": "I-1",
+    "leveredBeta": 0.6003007669
+  },
+  {
+    "dateCode": 45371,
+    "gregorianDate": "2024-03-20",
+    "indCode": "I-1",
+    "leveredBeta": 0.6321083647
+  },
+  {
+    "dateCode": 45005,
+    "gregorianDate": "2023-03-20",
+    "indCode": "I-1",
+    "leveredBeta": 0.6064100841
+  },
+  {
+    "dateCode": 44640,
+    "gregorianDate": "2022-03-20",
+    "indCode": "I-1",
+    "leveredBeta": 0.6086194653
+  },
+  {
+    "dateCode": 46101,
+    "gregorianDate": "2026-03-20",
+    "indCode": "I-2",
+    "leveredBeta": 0.8085613717
+  },
+  {
+    "dateCode": 45736,
+    "gregorianDate": "2025-03-20",
+    "indCode": "I-2",
+    "leveredBeta": 0.8230639889
+  },
+  {
+    "dateCode": 45371,
+    "gregorianDate": "2024-03-20",
+    "indCode": "I-2",
+    "leveredBeta": 0.8675556134
+  },
+  {
+    "dateCode": 45005,
+    "gregorianDate": "2023-03-20",
+    "indCode": "I-2",
+    "leveredBeta": 0.9009850718
+  },
+  {
+    "dateCode": 44640,
+    "gregorianDate": "2022-03-20",
+    "indCode": "I-2",
+    "leveredBeta": 0.937422244
+  },
+  {
+    "dateCode": 46101,
+    "gregorianDate": "2026-03-20",
+    "indCode": "I-3",
+    "leveredBeta": 0.9245068696
+  },
+  {
+    "dateCode": 45736,
+    "gregorianDate": "2025-03-20",
+    "indCode": "I-3",
+    "leveredBeta": 0.7281464682
+  },
+  {
+    "dateCode": 45371,
+    "gregorianDate": "2024-03-20",
+    "indCode": "I-3",
+    "leveredBeta": 0.7476963423
+  },
+  {
+    "dateCode": 45005,
+    "gregorianDate": "2023-03-20",
+    "indCode": "I-3",
+    "leveredBeta": 0.7589190988
+  },
+  {
+    "dateCode": 44640,
+    "gregorianDate": "2022-03-20",
+    "indCode": "I-3",
+    "leveredBeta": 0.7440441981
+  },
+  {
+    "dateCode": 46101,
+    "gregorianDate": "2026-03-20",
+    "indCode": "I-4",
+    "leveredBeta": 1.0828280253
+  },
+  {
+    "dateCode": 45736,
+    "gregorianDate": "2025-03-20",
+    "indCode": "I-4",
+    "leveredBeta": 1.0735079104
+  },
+  {
+    "dateCode": 45371,
+    "gregorianDate": "2024-03-20",
+    "indCode": "I-4",
+    "leveredBeta": 1.0568519979
+  },
+  {
+    "dateCode": 45005,
+    "gregorianDate": "2023-03-20",
+    "indCode": "I-4",
+    "leveredBeta": 1.060604927
+  },
+  {
+    "dateCode": 44640,
+    "gregorianDate": "2022-03-20",
+    "indCode": "I-4",
+    "leveredBeta": 1.0322192292
+  },
+  {
+    "dateCode": 46101,
+    "gregorianDate": "2026-03-20",
+    "indCode": "I-5",
+    "leveredBeta": 0.9319037749
+  },
+  {
+    "dateCode": 45736,
+    "gregorianDate": "2025-03-20",
+    "indCode": "I-5",
+    "leveredBeta": 0.9996593904
+  },
+  {
+    "dateCode": 45371,
+    "gregorianDate": "2024-03-20",
+    "indCode": "I-5",
+    "leveredBeta": 0.9863255604
+  },
+  {
+    "dateCode": 45005,
+    "gregorianDate": "2023-03-20",
+    "indCode": "I-5",
+    "leveredBeta": 0.9937150837
+  },
+  {
+    "dateCode": 44640,
+    "gregorianDate": "2022-03-20",
+    "indCode": "I-5",
+    "leveredBeta": 0.9681861597
+  },
+  {
+    "dateCode": 46101,
+    "gregorianDate": "2026-03-20",
+    "indCode": "I-6",
+    "leveredBeta": 0.8269997753
+  },
+  {
+    "dateCode": 45736,
+    "gregorianDate": "2025-03-20",
+    "indCode": "I-6",
+    "leveredBeta": 0.5476636213
+  },
+  {
+    "dateCode": 45371,
+    "gregorianDate": "2024-03-20",
+    "indCode": "I-6",
+    "leveredBeta": 0.6200380701
+  },
+  {
+    "dateCode": 45005,
+    "gregorianDate": "2023-03-20",
+    "indCode": "I-6",
+    "leveredBeta": 0.6239321935
+  },
+  {
+    "dateCode": 44640,
+    "gregorianDate": "2022-03-20",
+    "indCode": "I-6",
+    "leveredBeta": 0.6203854676
+  },
+  {
+    "dateCode": 46101,
+    "gregorianDate": "2026-03-20",
+    "indCode": "I-7",
+    "leveredBeta": 1.1311506508
+  },
+  {
+    "dateCode": 45736,
+    "gregorianDate": "2025-03-20",
+    "indCode": "I-7",
+    "leveredBeta": 1.4860971005
+  },
+  {
+    "dateCode": 45371,
+    "gregorianDate": "2024-03-20",
+    "indCode": "I-7",
+    "leveredBeta": 1.4369498051
+  },
+  {
+    "dateCode": 45005,
+    "gregorianDate": "2023-03-20",
+    "indCode": "I-7",
+    "leveredBeta": 1.3796921026
+  },
+  {
+    "dateCode": 44640,
+    "gregorianDate": "2022-03-20",
+    "indCode": "I-7",
+    "leveredBeta": 1.4197863207
+  }
+]

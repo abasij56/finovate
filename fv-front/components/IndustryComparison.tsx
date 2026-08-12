@@ -1,22 +1,6 @@
-import React, { useState } from "react";
-import {
-  Radar,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ScatterChart,
-  Scatter,
-  ZAxis,
-} from "recharts";
+import React, { useState, useMemo } from "react";
+import type { EChartsOption } from "echarts";
+import { EChart } from "./charts/EChart";
 
 const mockComparisons = [
   { metric: "حاشیه سود ناخالص", firm: 24, industry: 28, fullMark: 50 },
@@ -62,6 +46,117 @@ const IndustryComparison: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"radar" | "ge" | "benchmarks">(
     "radar",
   );
+
+  const radarOption = useMemo<EChartsOption>(
+    () => ({
+      tooltip: {
+        borderRadius: 16,
+        borderWidth: 0,
+        extraCssText: "box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);",
+      },
+      legend: {
+        data: ["شرکت ما", "میانگین صنعت"],
+        bottom: 0,
+      },
+      radar: {
+        indicator: mockComparisons.map((m) => ({
+          name: m.metric,
+          max: m.fullMark,
+        })),
+        radius: "70%",
+        axisName: {
+          color: "#475569",
+          fontSize: 12,
+          fontWeight: 600,
+        },
+        splitLine: { lineStyle: { color: "#e2e8f0" } },
+        splitArea: { show: false },
+        axisLine: { lineStyle: { color: "#e2e8f0" } },
+      },
+      series: [
+        {
+          type: "radar",
+          data: [
+            {
+              name: "شرکت ما",
+              value: mockComparisons.map((m) => m.firm),
+              lineStyle: { color: "#3b82f6", width: 2 },
+              itemStyle: { color: "#3b82f6" },
+              areaStyle: { color: "rgba(59, 130, 246, 0.5)" },
+            },
+            {
+              name: "میانگین صنعت",
+              value: mockComparisons.map((m) => m.industry),
+              lineStyle: { color: "#94a3b8", type: "dashed" },
+              itemStyle: { color: "#94a3b8" },
+              areaStyle: { color: "rgba(148, 163, 184, 0.3)" },
+            },
+          ],
+        },
+      ],
+    }),
+    [],
+  );
+
+  const geOption = useMemo<EChartsOption>(() => {
+    const zs = geMatrixData.map((d) => d.z);
+    const minZ = Math.min(...zs);
+    const maxZ = Math.max(...zs);
+    const symbolSizeFromZ = (z: number) => {
+      if (maxZ === minZ) return 40;
+      const t = (z - minZ) / (maxZ - minZ);
+      return 20 + t * 36;
+    };
+
+    return {
+      grid: { left: 60, right: 40, top: 40, bottom: 50 },
+      tooltip: {
+        trigger: "item",
+        borderRadius: 16,
+        borderWidth: 0,
+        extraCssText: "box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);",
+        formatter: (params: any) => {
+          const d = params.data;
+          return `${d.name}<br/>توان رقابتی: ${d.value[0]}<br/>جذابیت بازار: ${d.value[1]}`;
+        },
+      },
+      xAxis: {
+        type: "value",
+        name: "توانمندی رقابتی (بالا ← پایین)",
+        nameLocation: "middle",
+        nameGap: 30,
+        nameTextStyle: { color: "#64748b" },
+        min: 0,
+        max: 100,
+        inverse: true,
+        axisLabel: { color: "#64748b" },
+        splitLine: { lineStyle: { color: "#e2e8f0", type: "dashed", opacity: 0.3 } },
+      },
+      yAxis: {
+        type: "value",
+        name: "جذابیت بازار (پایین ← بالا)",
+        nameLocation: "middle",
+        nameGap: 40,
+        nameTextStyle: { color: "#64748b" },
+        min: 0,
+        max: 100,
+        axisLabel: { color: "#64748b" },
+        splitLine: { lineStyle: { color: "#e2e8f0", type: "dashed", opacity: 0.3 } },
+      },
+      series: [
+        {
+          name: "SBU",
+          type: "scatter",
+          data: geMatrixData.map((d) => ({
+            name: d.name,
+            value: [d.competitiveStrength, d.marketAttractiveness, d.z],
+            symbolSize: symbolSizeFromZ(d.z),
+            itemStyle: { color: d.fill },
+          })),
+        },
+      ],
+    };
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -124,51 +219,7 @@ const IndustryComparison: React.FC = () => {
             <h3 className="text-lg font-bold text-slate-800 mb-6">
               نمودار مقایسه‌ای شاخص‌های کلیدی
             </h3>
-            <div className="h-96 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <RadarChart
-                  cx="50%"
-                  cy="50%"
-                  outerRadius="70%"
-                  data={mockComparisons}
-                >
-                  <PolarGrid stroke="#e2e8f0" />
-                  <PolarAngleAxis
-                    dataKey="metric"
-                    tick={{ fill: "#475569", fontSize: 12, fontWeight: 600 }}
-                  />
-                  <PolarRadiusAxis
-                    angle={30}
-                    domain={[0, "auto"]}
-                    tick={{ fill: "#94a3b8", fontSize: 10 }}
-                  />
-                  <Radar
-                    name="شرکت ما"
-                    dataKey="firm"
-                    stroke="#3b82f6"
-                    fill="#3b82f6"
-                    fillOpacity={0.5}
-                    strokeWidth={2}
-                  />
-                  <Radar
-                    name="میانگین صنعت"
-                    dataKey="industry"
-                    stroke="#94a3b8"
-                    fill="#94a3b8"
-                    fillOpacity={0.3}
-                    strokeDasharray="3 3"
-                  />
-                  <Legend />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: "16px",
-                      border: "none",
-                      boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
-                    }}
-                  />
-                </RadarChart>
-              </ResponsiveContainer>
-            </div>
+            <EChart option={radarOption} height={384} />
           </div>
 
           <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-center">
@@ -214,7 +265,7 @@ const IndustryComparison: React.FC = () => {
                 تحلیل جذابیت بازار در برابر توانمندی رقابتی کسب‌وکار
               </p>
             </div>
-            <div className="h-96 w-full relative" dir="ltr">
+            <div className="h-96 w-full relative">
               <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-1 p-[10%] opacity-20 pointer-events-none">
                 <div className="bg-emerald-500 rounded-tl-xl"></div>
                 <div className="bg-emerald-500"></div>
@@ -228,56 +279,7 @@ const IndustryComparison: React.FC = () => {
                 <div className="bg-rose-500"></div>
                 <div className="bg-rose-500 rounded-br-xl"></div>
               </div>
-              <ResponsiveContainer width="100%" height="100%">
-                <ScatterChart
-                  margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                  <XAxis
-                    type="number"
-                    dataKey="competitiveStrength"
-                    name="توان رقابتی"
-                    domain={[0, 100]}
-                    reversed
-                    tick={{ fill: "#64748b" }}
-                    label={{
-                      value: "توانمندی رقابتی (بالا ← پایین)",
-                      position: "insideBottom",
-                      offset: -10,
-                      fill: "#64748b",
-                    }}
-                  />
-                  <YAxis
-                    type="number"
-                    dataKey="marketAttractiveness"
-                    name="جذابیت بازار"
-                    domain={[0, 100]}
-                    tick={{ fill: "#64748b" }}
-                    label={{
-                      value: "جذابیت بازار (پایین ← بالا)",
-                      angle: -90,
-                      position: "insideLeft",
-                      offset: 0,
-                      fill: "#64748b",
-                    }}
-                  />
-                  <ZAxis
-                    type="number"
-                    dataKey="z"
-                    range={[100, 1000]}
-                    name="حجم فروش"
-                  />
-                  <Tooltip
-                    cursor={{ strokeDasharray: "3 3" }}
-                    contentStyle={{
-                      borderRadius: "16px",
-                      border: "none",
-                      boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
-                    }}
-                  />
-                  <Scatter name="SBU" data={geMatrixData} fill="#3b82f6" />
-                </ScatterChart>
-              </ResponsiveContainer>
+              <EChart option={geOption} height={384} className="relative z-10" />
             </div>
           </div>
 

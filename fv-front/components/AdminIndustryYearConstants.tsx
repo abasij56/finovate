@@ -1,12 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import {
-  ArrowUpDown,
-  Layers,
-  Pencil,
-  Plus,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Layers, Plus } from "lucide-react";
 import { industryYearConstantsApi } from "../lib/api/industry-year-constants.api";
 import {
   IndustryYearConstant,
@@ -19,10 +12,20 @@ import { fiscalYearsApi } from "../lib/api/fiscal-years.api";
 import { FiscalYear } from "../lib/api/fiscal-years.types";
 import { ApiError } from "../lib/api/types";
 import { toPersianDigits } from "../types";
+import { SearchableSelect } from "./SearchableSelect";
+import AdminDataTable, {
+  ADMIN_PAGE_SIZE,
+  AdminDeleteButton,
+  AdminEditButton,
+  AdminSortOrder,
+  AdminTableColumn,
+} from "./AdminDataTable";
 import {
-  SearchableSelect,
-  SearchableSelectField,
-} from "./SearchableSelect";
+  AdminFormField,
+  AdminFormGrid,
+  AdminFormSelectField,
+  AdminFormShell,
+} from "./AdminForm";
 
 type SortField =
   | "industryName"
@@ -36,7 +39,6 @@ type SortField =
   | "capitalGainPct"
   | "loanRate"
   | "createdAt";
-type SortOrder = "asc" | "desc";
 type ViewMode = "list" | "form";
 
 interface FormState {
@@ -88,6 +90,9 @@ const formatPercent = (n: number) =>
 
 const AdminIndustryYearConstants: React.FC = () => {
   const [items, setItems] = useState<IndustryYearConstant[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
   const [industries, setIndustries] = useState<Industry[]>([]);
   const [fiscalYears, setFiscalYears] = useState<FiscalYear[]>([]);
   const [loading, setLoading] = useState(true);
@@ -102,7 +107,7 @@ const AdminIndustryYearConstants: React.FC = () => {
   const [filterIndustryId, setFilterIndustryId] = useState("");
   const [filterFiscalYearId, setFilterFiscalYearId] = useState("");
   const [sortBy, setSortBy] = useState<SortField>("shamsiYear");
-  const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
+  const [sortOrder, setSortOrder] = useState<AdminSortOrder>("desc");
 
   const loadLookups = useCallback(async () => {
     const [industriesRes, yearsRes] = await Promise.all([
@@ -123,26 +128,38 @@ const AdminIndustryYearConstants: React.FC = () => {
         fiscalYearId: filterFiscalYearId || undefined,
         sortBy,
         sortOrder,
-        limit: 100,
+        page,
+        limit: ADMIN_PAGE_SIZE,
       });
       setItems(result.items);
+      setTotal(result.total);
+      setTotalPages(Math.max(result.totalPages, 1));
+      if (result.totalPages > 0 && page > result.totalPages) {
+        setPage(result.totalPages);
+      }
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : "خطا در بارگذاری مقادیر ثابت",
       );
       setItems([]);
+      setTotal(0);
+      setTotalPages(1);
     } finally {
       setLoading(false);
     }
-  }, [search, filterIndustryId, filterFiscalYearId, sortBy, sortOrder]);
+  }, [search, filterIndustryId, filterFiscalYearId, sortBy, sortOrder, page]);
 
   useEffect(() => {
     void loadLookups();
   }, [loadLookups]);
 
   useEffect(() => {
-    loadItems();
+    void loadItems();
   }, [loadItems]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, filterIndustryId, filterFiscalYearId, sortBy, sortOrder]);
 
   const industryOptions = industries.map((i) => ({
     value: i.id,
@@ -298,12 +315,13 @@ const AdminIndustryYearConstants: React.FC = () => {
     }
   };
 
-  const toggleSort = (field: SortField) => {
-    if (sortBy === field) {
+  const toggleSort = (field: string) => {
+    const next = field as SortField;
+    if (sortBy === next) {
       setSortOrder((o) => (o === "asc" ? "desc" : "asc"));
     } else {
-      setSortBy(field);
-      setSortOrder(field === "industryName" ? "asc" : "desc");
+      setSortBy(next);
+      setSortOrder(next === "industryName" ? "asc" : "desc");
     }
   };
 
@@ -312,117 +330,179 @@ const AdminIndustryYearConstants: React.FC = () => {
   const defaultSortActive =
     sortBy === "shamsiYear" && sortOrder === "desc";
 
+  const columns: AdminTableColumn<IndustryYearConstant>[] = [
+    {
+      id: "industryName",
+      header: "صنعت",
+      sortable: true,
+      className: "font-bold text-stone-800 whitespace-nowrap",
+      cell: (item) => item.industryName,
+    },
+    {
+      id: "shamsiYear",
+      header: "سال",
+      sortable: true,
+      className: "font-mono text-stone-700",
+      cell: (item) => toPersianDigits(item.shamsiYear),
+    },
+    {
+      id: "evSale",
+      header: "EV/SALE",
+      sortable: true,
+      align: "left",
+      className: "font-mono text-stone-600",
+      cell: (item) => formatRatio(item.evSale),
+    },
+    {
+      id: "evOpProfit",
+      header: "EV/OpProfit",
+      sortable: true,
+      align: "left",
+      className: "font-mono text-stone-600",
+      cell: (item) => formatRatio(item.evOpProfit),
+    },
+    {
+      id: "inflationRate",
+      header: "تورم (٪)",
+      sortable: true,
+      className: "font-mono text-stone-600",
+      cell: (item) => formatPercent(item.inflationRate),
+    },
+    {
+      id: "leveredBeta",
+      header: "Levered Beta",
+      sortable: true,
+      align: "left",
+      className: "font-mono text-stone-600",
+      cell: (item) => formatRatio(item.leveredBeta),
+    },
+    {
+      id: "industryDe",
+      header: "Industry D/E",
+      sortable: true,
+      className: "font-mono text-stone-600",
+      cell: (item) => formatPercent(item.industryDe),
+    },
+    {
+      id: "industryTaxRate",
+      header: "Tax Rate",
+      sortable: true,
+      className: "font-mono text-stone-600",
+      cell: (item) => formatPercent(item.industryTaxRate),
+    },
+    {
+      id: "capitalGainPct",
+      header: "Capital Gain %",
+      sortable: true,
+      className: "font-mono text-stone-600",
+      cell: (item) => formatPercent(item.capitalGainPct),
+    },
+    {
+      id: "loanRate",
+      header: "Loan Rate",
+      sortable: true,
+      className: "font-mono text-stone-600",
+      cell: (item) => formatPercent(item.loanRate),
+    },
+  ];
+
   if (viewMode === "form") {
     return (
-      <div className="space-y-8 animate-in fade-in slide-in-from-left-4">
-        <div className="flex justify-between items-center pb-4 border-b border-stone-100">
-          <div>
-            <h3 className="text-2xl font-black text-stone-800 tracking-tight">
-              {editingId ? "ویرایش مقادیر ثابت" : "ایجاد مقادیر ثابت"}
-            </h3>
-            <p className="text-stone-400 text-sm mt-1">
-              ترکیب صنعت و سال باید یکتا باشد
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={cancelForm}
-            className="p-2 text-stone-400 hover:text-stone-600 rounded-xl hover:bg-stone-100"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6 max-w-3xl">
-          <SearchableSelectField
-            label="صنعت"
-            value={form.industryId}
-            onChange={(v) => setForm((p) => ({ ...p, industryId: v }))}
-            options={industryOptions}
-            placeholder="انتخاب صنعت"
-          />
-          <SearchableSelectField
-            label="سال"
-            value={form.fiscalYearId}
-            onChange={(v) => setForm((p) => ({ ...p, fiscalYearId: v }))}
-            options={fiscalYearOptions}
-            placeholder="انتخاب سال"
-          />
-          <FormField
+      <AdminFormShell
+        title={editingId ? "ویرایش مقادیر ثابت" : "ایجاد مقادیر ثابت"}
+        subtitle="ترکیب صنعت و سال باید یکتا باشد"
+        onClose={cancelForm}
+        onCancel={cancelForm}
+        onSubmit={() => void handleSave()}
+        saving={saving}
+        error={formError}
+        maxWidthClassName="max-w-4xl"
+      >
+        <AdminFormGrid>
+          <AdminFormSelectField label="صنعت">
+            <SearchableSelect
+              value={form.industryId}
+              onChange={(v) => setForm((p) => ({ ...p, industryId: v }))}
+              options={industryOptions}
+              placeholder="انتخاب صنعت"
+              variant="form"
+            />
+          </AdminFormSelectField>
+          <AdminFormSelectField label="سال">
+            <SearchableSelect
+              value={form.fiscalYearId}
+              onChange={(v) => setForm((p) => ({ ...p, fiscalYearId: v }))}
+              options={fiscalYearOptions}
+              placeholder="انتخاب سال"
+              variant="form"
+            />
+          </AdminFormSelectField>
+          <AdminFormField
             label="EV/SALE"
             value={form.evSale}
             onChange={(v) => setForm((p) => ({ ...p, evSale: v }))}
             placeholder="0.8"
+            mono
+            dir="ltr"
           />
-          <FormField
+          <AdminFormField
             label="EV/OpProfit"
             value={form.evOpProfit}
             onChange={(v) => setForm((p) => ({ ...p, evOpProfit: v }))}
             placeholder="9.1"
+            mono
+            dir="ltr"
           />
-          <FormField
+          <AdminFormField
             label="تورم (٪)"
             value={form.inflationRate}
             onChange={(v) => setForm((p) => ({ ...p, inflationRate: v }))}
             placeholder="45"
+            mono
+            dir="ltr"
           />
-          <FormField
+          <AdminFormField
             label="Levered Beta"
             value={form.leveredBeta}
             onChange={(v) => setForm((p) => ({ ...p, leveredBeta: v }))}
             placeholder="1.2"
+            mono
+            dir="ltr"
           />
-          <FormField
+          <AdminFormField
             label="Industry D/E (٪)"
             value={form.industryDe}
             onChange={(v) => setForm((p) => ({ ...p, industryDe: v }))}
             placeholder="85"
+            mono
+            dir="ltr"
           />
-          <FormField
+          <AdminFormField
             label="Industry Tax Rate (٪)"
             value={form.industryTaxRate}
             onChange={(v) => setForm((p) => ({ ...p, industryTaxRate: v }))}
             placeholder="22.5"
+            mono
+            dir="ltr"
           />
-          <FormField
+          <AdminFormField
             label="Capital Gain % (٪)"
             value={form.capitalGainPct}
             onChange={(v) => setForm((p) => ({ ...p, capitalGainPct: v }))}
             placeholder="43.9"
+            mono
+            dir="ltr"
           />
-          <FormField
+          <AdminFormField
             label="Loan Rate (٪)"
             value={form.loanRate}
             onChange={(v) => setForm((p) => ({ ...p, loanRate: v }))}
             placeholder="30"
+            mono
+            dir="ltr"
           />
-        </div>
-
-        {formError && (
-          <p className="text-sm text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-4 py-3">
-            {formError}
-          </p>
-        )}
-
-        <div className="flex justify-end gap-3 pt-4 border-t border-stone-100">
-          <button
-            type="button"
-            onClick={cancelForm}
-            disabled={saving}
-            className="px-6 py-3 rounded-xl font-bold text-sm text-stone-600 hover:bg-stone-100 transition-colors"
-          >
-            انصراف
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleSave()}
-            disabled={saving}
-            className="px-8 py-3 bg-amber-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-amber-200 hover:bg-amber-700 transition-all disabled:opacity-60"
-          >
-            {saving ? "در حال ذخیره..." : "ذخیره"}
-          </button>
-        </div>
-      </div>
+        </AdminFormGrid>
+      </AdminFormShell>
     );
   }
 
@@ -502,22 +582,19 @@ const AdminIndustryYearConstants: React.FC = () => {
         )}
       </div>
 
-      {error && (
-        <p className="text-sm text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-4 py-3">
-          {error}
-        </p>
-      )}
-
-      {loading ? (
-        <p className="text-stone-500 text-center py-16">در حال بارگذاری...</p>
-      ) : items.length === 0 ? (
-        <div className="py-20 text-center bg-stone-50 rounded-3xl border-2 border-dashed border-stone-100">
-          <p className="text-stone-400 font-bold mb-4">
-            {defaultFiltersActive
-              ? "هنوز رکوردی ثبت نشده است."
-              : "رکوردی با این فیلتر یافت نشد."}
-          </p>
-          {defaultFiltersActive && (
+      <AdminDataTable
+        columns={columns}
+        rows={items}
+        rowKey={(item) => item.id}
+        loading={loading}
+        error={error}
+        emptyTitle={
+          defaultFiltersActive
+            ? "هنوز رکوردی ثبت نشده است."
+            : "رکوردی با این فیلتر یافت نشد."
+        }
+        emptyAction={
+          defaultFiltersActive ? (
             <button
               type="button"
               onClick={openCreate}
@@ -525,171 +602,26 @@ const AdminIndustryYearConstants: React.FC = () => {
             >
               اولین رکورد را اضافه کنید
             </button>
-          )}
-        </div>
-      ) : (
-        <div className="overflow-x-auto rounded-2xl border border-stone-100">
-          <table className="w-full text-right min-w-[1120px]">
-            <thead>
-              <tr className="bg-stone-50 text-stone-500 text-xs font-black uppercase tracking-wider border-b border-stone-100">
-                <SortableTh
-                  label="صنعت"
-                  active={sortBy === "industryName"}
-                  order={sortOrder}
-                  onClick={() => toggleSort("industryName")}
-                />
-                <SortableTh
-                  label="سال"
-                  active={sortBy === "shamsiYear"}
-                  order={sortOrder}
-                  onClick={() => toggleSort("shamsiYear")}
-                />
-                <SortableTh
-                  label="EV/SALE"
-                  active={sortBy === "evSale"}
-                  order={sortOrder}
-                  onClick={() => toggleSort("evSale")}
-                />
-                <SortableTh
-                  label="EV/OpProfit"
-                  active={sortBy === "evOpProfit"}
-                  order={sortOrder}
-                  onClick={() => toggleSort("evOpProfit")}
-                />
-                <SortableTh
-                  label="تورم (٪)"
-                  active={sortBy === "inflationRate"}
-                  order={sortOrder}
-                  onClick={() => toggleSort("inflationRate")}
-                />
-                <SortableTh
-                  label="Levered Beta"
-                  active={sortBy === "leveredBeta"}
-                  order={sortOrder}
-                  onClick={() => toggleSort("leveredBeta")}
-                />
-                <SortableTh
-                  label="Industry D/E"
-                  active={sortBy === "industryDe"}
-                  order={sortOrder}
-                  onClick={() => toggleSort("industryDe")}
-                />
-                <SortableTh
-                  label="Industry Tax Rate"
-                  active={sortBy === "industryTaxRate"}
-                  order={sortOrder}
-                  onClick={() => toggleSort("industryTaxRate")}
-                />
-                <SortableTh
-                  label="Capital Gain %"
-                  active={sortBy === "capitalGainPct"}
-                  order={sortOrder}
-                  onClick={() => toggleSort("capitalGainPct")}
-                />
-                <SortableTh
-                  label="Loan Rate"
-                  active={sortBy === "loanRate"}
-                  order={sortOrder}
-                  onClick={() => toggleSort("loanRate")}
-                />
-                <th className="py-4 pl-4 text-center">عملیات</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-50">
-              {items.map((item) => (
-                <tr
-                  key={item.id}
-                  className="group hover:bg-stone-50/80 transition-colors"
-                >
-                  <td className="py-4 pr-4 font-bold text-stone-800">
-                    {item.industryName}
-                  </td>
-                  <td className="py-4 px-4 font-mono text-sm">
-                    {toPersianDigits(item.shamsiYear)}
-                  </td>
-                  <td className="py-4 px-4 font-mono text-sm" dir="ltr">
-                    {formatRatio(item.evSale)}
-                  </td>
-                  <td className="py-4 px-4 font-mono text-sm" dir="ltr">
-                    {formatRatio(item.evOpProfit)}
-                  </td>
-                  <td className="py-4 px-4 font-mono text-sm">
-                    {formatPercent(item.inflationRate)}
-                  </td>
-                  <td className="py-4 px-4 font-mono text-sm" dir="ltr">
-                    {formatRatio(item.leveredBeta)}
-                  </td>
-                  <td className="py-4 px-4 font-mono text-sm">
-                    {formatPercent(item.industryDe)}
-                  </td>
-                  <td className="py-4 px-4 font-mono text-sm">
-                    {formatPercent(item.industryTaxRate)}
-                  </td>
-                  <td className="py-4 px-4 font-mono text-sm">
-                    {formatPercent(item.capitalGainPct)}
-                  </td>
-                  <td className="py-4 px-4 font-mono text-sm">
-                    {formatPercent(item.loanRate)}
-                  </td>
-                  <td className="py-4 pl-4">
-                    <div className="flex justify-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(item)}
-                        className="w-9 h-9 flex items-center justify-center rounded-lg bg-stone-100 text-stone-500 hover:bg-amber-600 hover:text-white transition-all"
-                        title="ویرایش"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDelete(item)}
-                        className="w-9 h-9 flex items-center justify-center rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-600 hover:text-white transition-all"
-                        title="حذف"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+          ) : undefined
+        }
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onSort={toggleSort}
+        page={page}
+        totalPages={totalPages}
+        total={total}
+        onPageChange={setPage}
+        minWidthClassName="min-w-[1180px]"
+        actions={(item) => (
+          <>
+            <AdminEditButton onClick={() => openEdit(item)} />
+            <AdminDeleteButton onClick={() => void handleDelete(item)} />
+          </>
+        )}
+      />
     </div>
   );
 };
-
-const SortableTh = ({
-  label,
-  active,
-  order,
-  onClick,
-}: {
-  label: string;
-  active: boolean;
-  order: SortOrder;
-  onClick: () => void;
-}) => (
-  <th className="py-4 px-4">
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex items-center gap-1 font-black uppercase tracking-wider text-xs transition-colors ${
-        active ? "text-amber-600" : "text-stone-500 hover:text-stone-700"
-      }`}
-    >
-      {label}
-      <ArrowUpDown size={12} className={active ? "opacity-100" : "opacity-40"} />
-      {active && (
-        <span className="text-[10px] normal-case">
-          ({order === "asc" ? "صعودی" : "نزولی"})
-        </span>
-      )}
-    </button>
-  </th>
-);
 
 const FilterField = ({
   id,
@@ -707,33 +639,6 @@ const FilterField = ({
       {label}
     </label>
     {children}
-  </div>
-);
-
-const FormField = ({
-  label,
-  value,
-  onChange,
-  placeholder,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-}) => (
-  <div className="space-y-2">
-    <label className="text-xs font-black text-stone-500 mr-1 uppercase tracking-wider">
-      {label}
-    </label>
-    <input
-      type="text"
-      inputMode="decimal"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      dir="ltr"
-      className="w-full h-11 bg-stone-50 border-2 border-stone-100 rounded-2xl px-5 outline-none focus:ring-4 focus:ring-amber-500/10 focus:border-amber-500 transition-all font-mono font-bold text-stone-900 text-left"
-    />
   </div>
 );
 

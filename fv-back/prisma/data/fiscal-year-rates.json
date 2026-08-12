@@ -1,0 +1,38 @@
+[
+  {
+    "dateCode": 46101,
+    "gregorianDate": "2026-03-20",
+    "riskFreeRate": 0.345,
+    "inflationRate": 0.5
+  },
+  {
+    "dateCode": 45736,
+    "gregorianDate": "2025-03-20",
+    "riskFreeRate": 0.335,
+    "inflationRate": 0.45
+  },
+  {
+    "dateCode": 45371,
+    "gregorianDate": "2024-03-20",
+    "riskFreeRate": 0.33,
+    "inflationRate": 0.43
+  },
+  {
+    "dateCode": 45005,
+    "gregorianDate": "2023-03-20",
+    "riskFreeRate": 0.32,
+    "inflationRate": 0.4
+  },
+  {
+    "dateCode": 44640,
+    "gregorianDate": "2022-03-20",
+    "riskFreeRate": 0.3125,
+    "inflationRate": 0.38
+  },
+  {
+    "dateCode": 44275,
+    "gregorianDate": "2021-03-20",
+    "riskFreeRate": 0.25,
+    "inflationRate": 0.33
+  }
+]

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>مقایسه جداول پایه ادمین با اکسل</title>
+  <style>
+    :root {
+      --bg: #f7f5f2;
+      --card: #ffffff;
+      --ink: #1c1917;
+      --muted: #78716c;
+      --line: #e7e5e4;
+      --accent: #b45309;
+      --ok: #166534;
+      --warn: #a16207;
+      --miss: #b91c1c;
+      --soft: #fffbeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Iran Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    h1 {
+      font-size: 1.6rem;
+      margin: 0 0 0.35rem;
+      font-weight: 800;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 2rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--line);
+    }
+    p { margin: 0.6rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.95rem;
+    }
+    th, td {
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #f5f5f4;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    code, .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.88em;
+      background: #f5f5f4;
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: #dcfce7; color: var(--ok); }
+    .badge-partial { background: #fef3c7; color: var(--warn); }
+    .badge-miss { background: #fee2e2; color: var(--miss); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      margin: 0.75rem 0;
+    }
+    .card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    ul { margin: 0.4rem 0; padding-right: 1.2rem; }
+    li { margin: 0.2rem 0; }
+    pre {
+      background: #1c1917;
+      color: #fafaf9;
+      padding: 1rem 1.1rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      direction: ltr;
+      text-align: left;
+    }
+    .note {
+      background: var(--soft);
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      margin-top: 1.5rem;
+      font-size: 0.95rem;
+    }
+    .note strong { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>مقایسه جداول پایه ادمین با اکسل</h1>
+    <p class="meta">
+      مرجع: <span class="mono">DATA.xlsx</span> در
+      <span class="mono">ai-prompt/firm-ind-bi-data</span>
+      در مقابل مدل‌های ادمین در
+      <span class="mono">fv-back/prisma/schema.prisma</span>
+    </p>
+
+    <h2>نگاشت کلی</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>اکسل (بعد)</th>
+          <th>ادمین فعلی</th>
+          <th>وضعیت</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>IndDim</code></td>
+          <td><code>Industry</code></td>
+          <td><span class="badge badge-partial">هست — ناقص‌تر از اکسل</span></td>
+        </tr>
+        <tr>
+          <td><code>Date</code></td>
+          <td><code>FiscalYear</code></td>
+          <td><span class="badge badge-ok">هست — کامل‌تر از اکسل</span></td>
+        </tr>
+        <tr>
+          <td><code>FirmDim</code></td>
+          <td>—</td>
+          <td><span class="badge badge-miss">نداریم</span></td>
+        </tr>
+        <tr>
+          <td><code>Rates</code></td>
+          <td>بخشی داخل <code>IndustryYearConstant</code></td>
+          <td><span class="badge badge-partial">نیمه‌مچ</span></td>
+        </tr>
+        <tr>
+          <td><code>Beta</code></td>
+          <td><code>IndustryYearConstant.leveredBeta</code></td>
+          <td><span class="badge badge-partial">نیمه‌مچ</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>۱) صنعت</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>اکسل <code>IndDim</code></h3>
+        <ul>
+          <li><code>IndCode</code> (مثل <code>I-1</code> …)</li>
+          <li><code>IndName</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>ادمین <code>Industry</code></h3>
+        <ul>
+          <li><code>id</code> (UUID)</li>
+          <li><code>name</code></li>
+        </ul>
+      </div>
+    </div>
+    <p>کمبود نسبت به اکسل: کد پایدار مثل <code>I-1</code> برای import و اتصال به <code>FirmDim</code> / <code>Beta</code>.</p>
+
+    <h2>۲) سال / تاریخ</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>اکسل <code>Date</code></h3>
+        <ul>
+          <li><code>yaer</code> (سال شمسی)</li>
+          <li><code>DateCode</code> (سریال اکسل، مثل <code>46101</code>)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>ادمین <code>FiscalYear</code></h3>
+        <ul>
+          <li><code>title</code></li>
+          <li><code>shamsiYear</code></li>
+          <li><code>gregorianYear</code></li>
+        </ul>
+      </div>
+    </div>
+    <p>
+      ادمین از نظر معنا غنی‌تر است.
+      <code>DateCode</code> فقط برای سازگاری با اکسل موقع import لازم است؛
+      در مدل نهایی می‌توان با <code>shamsiYear</code> کار کرد.
+    </p>
+
+    <h2>۳) شرکت بورسی</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>اکسل <code>FirmDim</code></h3>
+        <ul>
+          <li><code>IndCode</code></li>
+          <li><code>FrimCode</code> (مثل <code>Sim-1</code> …)</li>
+          <li><code>Symbol</code></li>
+          <li><code>FirmName</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>ادمین</h3>
+        <p>معادل ندارد.</p>
+        <p style="color: var(--muted); font-size: 0.92rem;">
+          نکته: کاربر شرکتی ≠ شرکت بورسی
+        </p>
+      </div>
+    </div>
+
+    <h2>۴) نرخ‌ها و بتا — ساختار متفاوت</h2>
+    <p><strong>اکسل جدا کرده:</strong></p>
+    <table>
+      <thead>
+        <tr>
+          <th>شیت</th>
+          <th>کلید</th>
+          <th>فیلدها</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>Rates</code></td>
+          <td>فقط سال (<code>DateCode</code>)</td>
+          <td><code>RiskFreeRate</code>, <code>Inflation</code></td>
+        </tr>
+        <tr>
+          <td><code>Beta</code></td>
+          <td>سال + صنعت</td>
+          <td><code>Beta</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card">
+      <h3>ادمین: یک جدول ترکیبی <code>IndustryYearConstant</code></h3>
+      <p>کلید: صنعت + سال مالی</p>
+      <ul>
+        <li>از جنس اکسل: <code>inflationRate</code>, <code>leveredBeta</code></li>
+        <li>
+          فراتر از ابعاد اکسل:
+          <code>evSale</code>,
+          <code>evOpProfit</code>,
+          <code>industryDe</code>,
+          <code>industryTaxRate</code>,
+          <code>capitalGainPct</code>,
+          <code>loanRate</code>
+        </li>
+        <li>
+          <code>RiskFreeRate</code> اکسل را جدا نداریم
+          (مگر جایی داخل همین ثابت‌ها/محاسبات فرض شده باشد)
+        </li>
+      </ul>
+      <p>
+        یعنی ادمین «ثابت صنعت-سال» را یکجا جمع کرده؛
+        اکسل نرخ کلان را سالانه و بتا را صنعت-سال جدا کرده.
+      </p>
+    </div>
+
+    <h2>جمع‌بندی ساده</h2>
+    <pre>اکسل:     IndDim + Date + FirmDim + Rates + Beta
+ادمین:    Industry + FiscalYear + IndustryYearConstant
+          ↑موجود      ↑موجود        ↑Rates/Beta مخلوط + فیلدهای بیشتر
+                     FirmDim ❌</pre>
+
+    <div class="note">
+      <strong>ترتیب منطقی برای مچ‌کردن اطلاعات پایه:</strong>
+      <ol>
+        <li>غنی‌کردن <code>Industry</code> (مثلاً <code>code</code>)</li>
+        <li>نگه‌داشتن <code>FiscalYear</code> (اختیاری: نگاشت <code>DateCode</code> فقط برای import)</li>
+        <li>افزودن <code>Firm</code></li>
+        <li>تصمیم برای <code>Rates</code> / <code>Beta</code>: جدا بمانند یا داخل <code>IndustryYearConstant</code> بمانند</li>
+      </ol>
+    </div>
+  </div>
+</body>
+</html>

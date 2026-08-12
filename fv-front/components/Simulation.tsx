@@ -1,14 +1,6 @@
-import React, { useState, useEffect } from "react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+import React, { useState, useEffect, useMemo } from "react";
+import type { EChartsOption } from "echarts";
+import { EChart } from "./charts/EChart";
 import { toPersianDigits } from "../types";
 import { aiApi } from "../lib/api/ai.api";
 
@@ -109,6 +101,45 @@ const Simulation: React.FC = () => {
       setLoadingAi(false);
     }
   };
+
+  const comparisonOption = useMemo<EChartsOption>(
+    () => ({
+      grid: { left: 40, right: 30, top: 40, bottom: 40 },
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "shadow" },
+        borderRadius: 16,
+        borderWidth: 0,
+        extraCssText: "box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.1); padding: 12px;",
+      },
+      xAxis: {
+        type: "category",
+        data: scenarios.map((s) => s.name),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#94a3b8", fontSize: 12, fontWeight: 700 },
+      },
+      yAxis: {
+        type: "value",
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#94a3b8", fontSize: 12, fontWeight: 700 },
+        splitLine: { lineStyle: { color: "#f1f5f9", type: "dashed" } },
+      },
+      series: [
+        {
+          type: "bar",
+          name: "roe",
+          barWidth: 40,
+          data: scenarios.map((s) => ({
+            value: s.roe,
+            itemStyle: { color: s.color, borderRadius: [8, 8, 0, 0] },
+          })),
+        },
+      ],
+    }),
+    [scenarios],
+  );
 
   return (
     <div className="space-y-10 animate-in slide-in-from-right duration-500">
@@ -257,46 +288,7 @@ const Simulation: React.FC = () => {
               </div>
             </div>
 
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={scenarios}
-                  margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="#f1f5f9"
-                  />
-                  <XAxis
-                    dataKey="name"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#94a3b8", fontSize: 12, fontWeight: 700 }}
-                    dy={10}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#94a3b8", fontSize: 12, fontWeight: 700 }}
-                  />
-                  <Tooltip
-                    cursor={{ fill: "#f8fafc" }}
-                    contentStyle={{
-                      borderRadius: "16px",
-                      border: "none",
-                      boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.1)",
-                      padding: "12px",
-                    }}
-                  />
-                  <Bar dataKey="roe" radius={[8, 8, 0, 0]} barSize={40}>
-                    {scenarios.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <EChart option={comparisonOption} height={256} />
           </div>
         </div>
       </div>

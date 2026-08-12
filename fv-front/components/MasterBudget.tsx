@@ -1,17 +1,6 @@
-import React, { useState } from "react";
-import {
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  ComposedChart,
-  Bar,
-  Line,
-  Legend,
-} from "recharts";
+import React, { useState, useMemo } from "react";
+import type { EChartsOption } from "echarts";
+import { EChart } from "./charts/EChart";
 
 const projectedData = [
   { year: "۱۴۰۳", revenue: 5200, costs: 3800, netIncome: 1400, cashFlow: 1200 },
@@ -32,6 +21,12 @@ const projectedData = [
     cashFlow: 3800,
   },
 ];
+
+const tooltipStyle = {
+  borderRadius: 16,
+  borderWidth: 0,
+  extraCssText: "box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);",
+};
 
 const MasterBudget: React.FC = () => {
   const [growthRate, setGrowthRate] = useState(25);
@@ -58,6 +53,99 @@ const MasterBudget: React.FC = () => {
   };
 
   const firmValue = calculateValuation();
+
+  const revenueCostsOption = useMemo<EChartsOption>(
+    () => ({
+      grid: { left: 40, right: 20, top: 40, bottom: 30 },
+      tooltip: { trigger: "axis", ...tooltipStyle },
+      legend: { data: ["درآمد کل", "هزینه‌ها", "سود خالص"] },
+      xAxis: {
+        type: "category",
+        data: projectedData.map((d) => d.year),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b" },
+      },
+      yAxis: {
+        type: "value",
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b" },
+        splitLine: { lineStyle: { color: "#f1f5f9", type: "dashed" } },
+      },
+      series: [
+        {
+          name: "درآمد کل",
+          type: "bar",
+          data: projectedData.map((d) => d.revenue),
+          barWidth: 40,
+          itemStyle: { color: "#3b82f6", borderRadius: [4, 4, 0, 0] },
+        },
+        {
+          name: "هزینه‌ها",
+          type: "bar",
+          data: projectedData.map((d) => d.costs),
+          barWidth: 40,
+          itemStyle: { color: "#94a3b8", borderRadius: [4, 4, 0, 0] },
+        },
+        {
+          name: "سود خالص",
+          type: "line",
+          smooth: true,
+          data: projectedData.map((d) => d.netIncome),
+          lineStyle: { color: "#10b981", width: 3 },
+          itemStyle: { color: "#10b981" },
+          symbolSize: 8,
+        },
+      ],
+    }),
+    [],
+  );
+
+  const cashFlowOption = useMemo<EChartsOption>(
+    () => ({
+      grid: { left: 40, right: 20, top: 30, bottom: 30 },
+      tooltip: { trigger: "axis", ...tooltipStyle },
+      xAxis: {
+        type: "category",
+        data: projectedData.map((d) => d.year),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b" },
+      },
+      yAxis: {
+        type: "value",
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b" },
+        splitLine: { lineStyle: { color: "#f1f5f9", type: "dashed" } },
+      },
+      series: [
+        {
+          name: "جریان نقد آزاد (FCFF)",
+          type: "line",
+          smooth: true,
+          symbol: "none",
+          data: projectedData.map((d) => d.cashFlow),
+          lineStyle: { color: "#10b981", width: 3 },
+          areaStyle: {
+            color: {
+              type: "linear",
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
+              colorStops: [
+                { offset: 0.05, color: "rgba(16, 185, 129, 0.3)" },
+                { offset: 0.95, color: "rgba(16, 185, 129, 0)" },
+              ],
+            },
+          },
+        },
+      ],
+    }),
+    [],
+  );
 
   return (
     <div className="space-y-6">
@@ -164,62 +252,7 @@ const MasterBudget: React.FC = () => {
                 تخمین روند سودآوری شرکت (ارقام به میلیارد تومان)
               </p>
             </div>
-            <div className="h-80 w-full" dir="ltr">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart
-                  data={projectedData}
-                  margin={{ top: 20, right: 10, left: -20, bottom: 0 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="#f1f5f9"
-                  />
-                  <XAxis
-                    dataKey="year"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748b" }}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748b" }}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: "16px",
-                      border: "none",
-                      boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
-                    }}
-                  />
-                  <Legend />
-                  <Bar
-                    dataKey="revenue"
-                    name="درآمد کل"
-                    fill="#3b82f6"
-                    radius={[4, 4, 0, 0]}
-                    barSize={40}
-                  />
-                  <Bar
-                    dataKey="costs"
-                    name="هزینه‌ها"
-                    fill="#94a3b8"
-                    radius={[4, 4, 0, 0]}
-                    barSize={40}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="netIncome"
-                    name="سود خالص"
-                    stroke="#10b981"
-                    strokeWidth={3}
-                    dot={{ r: 4 }}
-                    activeDot={{ r: 6 }}
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
+            <EChart option={revenueCostsOption} height={320} />
           </div>
 
           <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
@@ -231,59 +264,7 @@ const MasterBudget: React.FC = () => {
                 پایه محاسبات ارزش‌گذاری استراتژیک
               </p>
             </div>
-            <div className="h-64 w-full" dir="ltr">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={projectedData}
-                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                >
-                  <defs>
-                    <linearGradient
-                      id="colorCashFlow"
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="#f1f5f9"
-                  />
-                  <XAxis
-                    dataKey="year"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748b" }}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748b" }}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: "16px",
-                      border: "none",
-                      boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="cashFlow"
-                    name="جریان نقد آزاد (FCFF)"
-                    stroke="#10b981"
-                    strokeWidth={3}
-                    fillOpacity={1}
-                    fill="url(#colorCashFlow)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
+            <EChart option={cashFlowOption} height={256} />
           </div>
         </div>
       </div>

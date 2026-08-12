@@ -16,8 +16,28 @@ export interface FiscalYearResponse {
   title: string;
   shamsiYear: number;
   gregorianYear: number;
+  gregorianDate: string | null;
+  riskFreeRate: number | null;
+  inflationRate: number | null;
   createdAt: string;
   updatedAt: string;
+}
+
+function parseDateOnly(value: string): Date {
+  // Store as UTC date-only to avoid timezone day-shift
+  return new Date(`${value.slice(0, 10)}T00:00:00.000Z`);
+}
+
+function formatDateOnly(value: Date | null): string | null {
+  if (!value) return null;
+  return value.toISOString().slice(0, 10);
+}
+
+function toNullableNumber(
+  value: Prisma.Decimal | number | null | undefined,
+): number | null {
+  if (value === null || value === undefined) return null;
+  return Number(value);
 }
 
 @Injectable()
@@ -69,6 +89,11 @@ export class FiscalYearsService {
           title: dto.title.trim(),
           shamsiYear: dto.shamsiYear,
           gregorianYear: dto.gregorianYear,
+          gregorianDate: parseDateOnly(dto.gregorianDate),
+          riskFreeRate:
+            dto.riskFreeRate === undefined ? undefined : dto.riskFreeRate,
+          inflationRate:
+            dto.inflationRate === undefined ? undefined : dto.inflationRate,
         },
       });
       return this.toDto(year);
@@ -88,6 +113,11 @@ export class FiscalYearsService {
     if (dto.title !== undefined) data.title = dto.title.trim();
     if (dto.shamsiYear !== undefined) data.shamsiYear = dto.shamsiYear;
     if (dto.gregorianYear !== undefined) data.gregorianYear = dto.gregorianYear;
+    if (dto.gregorianDate !== undefined) {
+      data.gregorianDate = parseDateOnly(dto.gregorianDate);
+    }
+    if (dto.riskFreeRate !== undefined) data.riskFreeRate = dto.riskFreeRate;
+    if (dto.inflationRate !== undefined) data.inflationRate = dto.inflationRate;
 
     try {
       const year = await this.prisma.fiscalYear.update({
@@ -119,8 +149,8 @@ export class FiscalYearsService {
       if (target.includes('shamsiYear')) {
         throw new ConflictException('Shamsi year already exists');
       }
-      if (target.includes('gregorianYear')) {
-        throw new ConflictException('Gregorian year already exists');
+      if (target.includes('gregorianDate')) {
+        throw new ConflictException('Gregorian date already exists');
       }
       throw new ConflictException('Fiscal year already exists');
     }
@@ -131,6 +161,9 @@ export class FiscalYearsService {
     title: string;
     shamsiYear: number;
     gregorianYear: number;
+    gregorianDate: Date | null;
+    riskFreeRate: Prisma.Decimal | null;
+    inflationRate: Prisma.Decimal | null;
     createdAt: Date;
     updatedAt: Date;
   }): FiscalYearResponse {
@@ -139,6 +172,9 @@ export class FiscalYearsService {
       title: year.title,
       shamsiYear: year.shamsiYear,
       gregorianYear: year.gregorianYear,
+      gregorianDate: formatDateOnly(year.gregorianDate),
+      riskFreeRate: toNullableNumber(year.riskFreeRate),
+      inflationRate: toNullableNumber(year.inflationRate),
       createdAt: year.createdAt.toISOString(),
       updatedAt: year.updatedAt.toISOString(),
     };

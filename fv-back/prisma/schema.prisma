@@ -111,6 +111,8 @@ model PnlEntry {
 
 model Industry {
   id        String   @id @default(uuid())
+  /// Stable Excel/import key (e.g. I-1). Nullable so existing live rows stay valid until filled.
+  indCode   String?  @unique
   name      String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -119,23 +121,36 @@ model Industry {
   userIndustries      UserIndustry[]
   pnlEntries          PnlEntry[]
   balanceSheetEntries BalanceSheetEntry[]
+  firms               Firm[]
 
   @@index([name])
+  @@index([indCode])
   @@map("Industry")
 }
 
 model FiscalYear {
-  id            String   @id @default(uuid())
-  title         String   @unique
-  shamsiYear    Int      @unique
-  gregorianYear Int      @unique
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id            String    @id @default(uuid())
+  title         String    @unique
+  shamsiYear    Int       @unique
+  /// Calendar year helper (not unique — Excel DateCode years can overlap across fiscal rows).
+  gregorianYear Int
+  /// Full Gregorian date matching Excel DateCode (e.g. 2026-03-20). Nullable for existing live rows.
+  gregorianDate DateTime? @db.Date
+  /// Excel Rates.RiskFreeRate (decimal fraction, e.g. 0.345). Matched via gregorianDate / DateCode.
+  riskFreeRate  Decimal?  @db.Decimal(18, 6)
+  /// Excel Rates.Inflation (decimal fraction, e.g. 0.5). Matched via gregorianDate / DateCode.
+  inflationRate Decimal?  @db.Decimal(18, 6)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
   yearConstants IndustryYearConstant[]
+  firmBalanceSheetEntries FirmBalanceSheetEntry[]
+  firmPnlEntries FirmPnlEntry[]
+  firmEquityValues FirmEquityValue[]
 
   @@index([title])
   @@index([shamsiYear])
   @@index([gregorianYear])
+  @@unique([gregorianDate])
   @@map("FiscalYear")
 }
 
@@ -160,4 +175,96 @@ model IndustryYearConstant {
   @@index([industryId])
   @@index([fiscalYearId])
   @@map("IndustryYearConstant")
+}
+
+/// Listed / market firm (Excel FirmDim). Not the same as corporate User account.
+model Firm {
+  id         String   @id @default(uuid())
+  /// Excel FrimCode (e.g. Sim-1) — stable import key
+  firmCode   String   @unique
+  symbol     String   @unique
+  name       String
+  industryId String
+  industry   Industry @relation(fields: [industryId], references: [id], onDelete: Restrict)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  balanceSheetEntries FirmBalanceSheetEntry[]
+  pnlEntries          FirmPnlEntry[]
+  equityValues        FirmEquityValue[]
+
+  @@index([industryId])
+  @@index([name])
+  @@map("Firm")
+}
+
+/// Market balance-sheet lines from Excel BalanceSheet (Firm × year × account hierarchy).
+/// Distinct from corporate-user BalanceSheetEntry.
+model FirmBalanceSheetEntry {
+  id           String     @id @default(uuid())
+  firmId       String
+  firm         Firm       @relation(fields: [firmId], references: [id], onDelete: Cascade)
+  fiscalYearId String
+  fiscalYear   FiscalYear @relation(fields: [fiscalYearId], references: [id], onDelete: Restrict)
+  /// Excel سرفصل
+  accountTitle String
+  /// Excel لایه 1
+  layer1       String
+  /// Excel لایه 2
+  layer2       String
+  /// Excel لایه 3
+  layer3       String
+  /// Excel Bsvalue
+  value        Decimal    @db.Decimal(18, 2)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([firmId, fiscalYearId, accountTitle, layer1, layer2, layer3])
+  @@index([firmId])
+  @@index([fiscalYearId])
+  @@index([accountTitle])
+  @@map("FirmBalanceSheetEntry")
+}
+
+/// Market P&L lines from Excel Profit & Loss (Firm × year × account hierarchy).
+/// Distinct from corporate-user PnlEntry.
+model FirmPnlEntry {
+  id           String     @id @default(uuid())
+  firmId       String
+  firm         Firm       @relation(fields: [firmId], references: [id], onDelete: Cascade)
+  fiscalYearId String
+  fiscalYear   FiscalYear @relation(fields: [fiscalYearId], references: [id], onDelete: Restrict)
+  /// Excel سرفصل
+  accountTitle String
+  /// Excel لایه 1 سود و زیان
+  layer1       String
+  /// Excel لایه 2 سود و زیان
+  layer2       String
+  /// Excel P&Lvalue
+  value        Decimal    @db.Decimal(18, 2)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([firmId, fiscalYearId, accountTitle, layer1, layer2])
+  @@index([firmId])
+  @@index([fiscalYearId])
+  @@index([accountTitle])
+  @@map("FirmPnlEntry")
+}
+
+/// Market equity value from Excel EquityValue (Firm × year).
+model FirmEquityValue {
+  id           String     @id @default(uuid())
+  firmId       String
+  firm         Firm       @relation(fields: [firmId], references: [id], onDelete: Cascade)
+  fiscalYearId String
+  fiscalYear   FiscalYear @relation(fields: [fiscalYearId], references: [id], onDelete: Restrict)
+  /// Excel EquityValue
+  equityValue  Decimal    @db.Decimal(28, 4)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([firmId, fiscalYearId])
+  @@index([firmId])
+  @@index([fiscalYearId])
+  @@map("FirmEquityValue")
 }

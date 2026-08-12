@@ -1,18 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
+import type { EChartsOption } from "echarts";
 import SearchableSelect from "./SearchableSelect";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  Legend,
-  ComposedChart,
-} from "recharts";
+import { EChart } from "./charts/EChart";
 
 const industrySalesData = [
   { quarter: "Q1", sales: 4000, production: 4200, profit: 800 },
@@ -36,6 +25,12 @@ const industryOptions = [
   { value: "cement", label: "صنعت سیمان" },
 ];
 
+const tooltipStyle = {
+  borderRadius: 16,
+  borderWidth: 0,
+  extraCssText: "box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);",
+};
+
 const IndustryEconomic: React.FC = () => {
   const [activeTab, setActiveTab] = useState("performance");
   const [selectedIndustry, setSelectedIndustry] = useState(
@@ -48,6 +43,121 @@ const IndustryEconomic: React.FC = () => {
     { id: "value", label: "بازده و خلق ارزش" },
     { id: "banking", label: "سیستم بانکی" },
   ];
+
+  const salesProductionOption = useMemo<EChartsOption>(
+    () => ({
+      grid: { left: 40, right: 20, top: 40, bottom: 30 },
+      tooltip: { trigger: "axis", ...tooltipStyle },
+      legend: { data: ["تولید (واحد)", "فروش (میلیارد)"] },
+      xAxis: {
+        type: "category",
+        data: industrySalesData.map((d) => d.quarter),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b" },
+      },
+      yAxis: {
+        type: "value",
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b" },
+        splitLine: { lineStyle: { color: "#f1f5f9", type: "dashed" } },
+      },
+      series: [
+        {
+          name: "تولید (واحد)",
+          type: "bar",
+          data: industrySalesData.map((d) => d.production),
+          barWidth: 40,
+          itemStyle: { color: "#94a3b8", borderRadius: [4, 4, 0, 0] },
+        },
+        {
+          name: "فروش (میلیارد)",
+          type: "line",
+          smooth: true,
+          data: industrySalesData.map((d) => d.sales),
+          lineStyle: { color: "#3b82f6", width: 3 },
+          itemStyle: { color: "#3b82f6" },
+          symbolSize: 8,
+        },
+      ],
+    }),
+    [],
+  );
+
+  const profitOption = useMemo<EChartsOption>(
+    () => ({
+      grid: { left: 40, right: 20, top: 40, bottom: 30 },
+      tooltip: { trigger: "axis", ...tooltipStyle },
+      legend: { data: ["سود خالص (میلیارد)"] },
+      xAxis: {
+        type: "category",
+        data: industrySalesData.map((d) => d.quarter),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b" },
+      },
+      yAxis: {
+        type: "value",
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b" },
+        splitLine: { lineStyle: { color: "#f1f5f9", type: "dashed" } },
+      },
+      series: [
+        {
+          name: "سود خالص (میلیارد)",
+          type: "bar",
+          data: industrySalesData.map((d) => d.profit),
+          barWidth: 60,
+          itemStyle: { color: "#10b981", borderRadius: [4, 4, 0, 0] },
+        },
+      ],
+    }),
+    [],
+  );
+
+  const returnOption = useMemo<EChartsOption>(
+    () => ({
+      grid: { left: 40, right: 20, top: 40, bottom: 30 },
+      tooltip: { trigger: "axis", ...tooltipStyle },
+      legend: {
+        data: [
+          "بازده حقوق صاحبان سهام (ROE %)",
+          "بازده دارایی‌ها (ROA %)",
+        ],
+      },
+      xAxis: {
+        type: "category",
+        data: returnData.map((d) => d.name),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b", fontSize: 12 },
+      },
+      yAxis: {
+        type: "value",
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: "#64748b" },
+        splitLine: { lineStyle: { color: "#f1f5f9", type: "dashed" } },
+      },
+      series: [
+        {
+          name: "بازده حقوق صاحبان سهام (ROE %)",
+          type: "bar",
+          data: returnData.map((d) => d.roe),
+          itemStyle: { color: "#3b82f6", borderRadius: [4, 4, 0, 0] },
+        },
+        {
+          name: "بازده دارایی‌ها (ROA %)",
+          type: "bar",
+          data: returnData.map((d) => d.roa),
+          itemStyle: { color: "#6366f1", borderRadius: [4, 4, 0, 0] },
+        },
+      ],
+    }),
+    [],
+  );
 
   return (
     <div className="space-y-6">
@@ -146,55 +256,7 @@ const IndustryEconomic: React.FC = () => {
             <h3 className="text-lg font-bold text-slate-800 mb-6">
               روند فروش و تولید فصلی
             </h3>
-            <div className="h-80 w-full" dir="ltr">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart
-                  data={industrySalesData}
-                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="#f1f5f9"
-                  />
-                  <XAxis
-                    dataKey="quarter"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748b" }}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748b" }}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: "16px",
-                      border: "none",
-                      boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
-                    }}
-                  />
-                  <Legend />
-                  <Bar
-                    dataKey="production"
-                    name="تولید (واحد)"
-                    fill="#94a3b8"
-                    radius={[4, 4, 0, 0]}
-                    barSize={40}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="sales"
-                    name="فروش (میلیارد)"
-                    stroke="#3b82f6"
-                    strokeWidth={3}
-                    dot={{ r: 4 }}
-                    activeDot={{ r: 6 }}
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
+            <EChart option={salesProductionOption} height={320} />
           </div>
         </div>
       )}
@@ -206,46 +268,7 @@ const IndustryEconomic: React.FC = () => {
             <h3 className="text-lg font-bold text-slate-800 mb-6">
               گزارشات سودآوری فصلی
             </h3>
-            <div className="h-80 w-full" dir="ltr">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={industrySalesData}
-                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="#f1f5f9"
-                  />
-                  <XAxis
-                    dataKey="quarter"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748b" }}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748b" }}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: "16px",
-                      border: "none",
-                      boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
-                    }}
-                  />
-                  <Legend />
-                  <Bar
-                    dataKey="profit"
-                    name="سود خالص (میلیارد)"
-                    fill="#10b981"
-                    radius={[4, 4, 0, 0]}
-                    barSize={60}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <EChart option={profitOption} height={320} />
           </div>
         </div>
       )}
@@ -262,51 +285,7 @@ const IndustryEconomic: React.FC = () => {
                 مقایسه نرخ بازده حقوق صاحبان سهام و دارایی‌ها در صنایع مختلف
               </p>
             </div>
-            <div className="h-80 w-full" dir="ltr">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={returnData}
-                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="#f1f5f9"
-                  />
-                  <XAxis
-                    dataKey="name"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748b", fontSize: 12 }}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748b" }}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: "16px",
-                      border: "none",
-                      boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
-                    }}
-                  />
-                  <Legend />
-                  <Bar
-                    dataKey="roe"
-                    name="بازده حقوق صاحبان سهام (ROE %)"
-                    fill="#3b82f6"
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="roa"
-                    name="بازده دارایی‌ها (ROA %)"
-                    fill="#6366f1"
-                    radius={[4, 4, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+            <EChart option={returnOption} height={320} />
           </div>
         </div>
       )}

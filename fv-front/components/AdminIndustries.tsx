@@ -1,26 +1,37 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowUpDown, Factory, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Factory, Plus } from "lucide-react";
 import { industriesApi } from "../lib/api/industries.api";
 import { Industry } from "../lib/api/industries.types";
 import { ApiError } from "../lib/api/types";
+import AdminDataTable, {
+  ADMIN_PAGE_SIZE,
+  AdminDeleteButton,
+  AdminEditButton,
+  AdminSortOrder,
+  AdminTableColumn,
+} from "./AdminDataTable";
+import { AdminFormField, AdminFormGrid, AdminFormShell } from "./AdminForm";
 
-type SortField = "name" | "createdAt";
-type SortOrder = "asc" | "desc";
+type SortField = "name" | "indCode" | "createdAt";
 type ViewMode = "list" | "form";
 
 const AdminIndustries: React.FC = () => {
   const [items, setItems] = useState<Industry[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [indCode, setIndCode] = useState("");
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortField>("name");
-  const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
+  const [sortOrder, setSortOrder] = useState<AdminSortOrder>("asc");
 
   const loadItems = useCallback(async () => {
     setLoading(true);
@@ -30,25 +41,38 @@ const AdminIndustries: React.FC = () => {
         search: search.trim() || undefined,
         sortBy,
         sortOrder,
-        limit: 100,
+        page,
+        limit: ADMIN_PAGE_SIZE,
       });
       setItems(result.items);
+      setTotal(result.total);
+      setTotalPages(Math.max(result.totalPages, 1));
+      if (result.totalPages > 0 && page > result.totalPages) {
+        setPage(result.totalPages);
+      }
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : "خطا در بارگذاری صنایع",
       );
       setItems([]);
+      setTotal(0);
+      setTotalPages(1);
     } finally {
       setLoading(false);
     }
-  }, [search, sortBy, sortOrder]);
+  }, [search, sortBy, sortOrder, page]);
 
   useEffect(() => {
-    loadItems();
+    void loadItems();
   }, [loadItems]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, sortBy, sortOrder]);
 
   const openCreate = () => {
     setEditingId(null);
+    setIndCode("");
     setName("");
     setFormError(null);
     setViewMode("form");
@@ -56,6 +80,7 @@ const AdminIndustries: React.FC = () => {
 
   const openEdit = (item: Industry) => {
     setEditingId(item.id);
+    setIndCode(item.indCode ?? "");
     setName(item.name);
     setFormError(null);
     setViewMode("form");
@@ -68,8 +93,13 @@ const AdminIndustries: React.FC = () => {
   };
 
   const handleSave = async () => {
-    const trimmed = name.trim();
-    if (!trimmed) {
+    const trimmedName = name.trim();
+    const trimmedCode = indCode.trim();
+    if (!trimmedCode) {
+      setFormError("کد صنعت (IndCode) الزامی است.");
+      return;
+    }
+    if (!trimmedName) {
       setFormError("نام صنعت الزامی است.");
       return;
     }
@@ -77,10 +107,11 @@ const AdminIndustries: React.FC = () => {
     setSaving(true);
     setFormError(null);
     try {
+      const payload = { indCode: trimmedCode, name: trimmedName };
       if (editingId) {
-        await industriesApi.update(editingId, { name: trimmed });
+        await industriesApi.update(editingId, payload);
       } else {
-        await industriesApi.create({ name: trimmed });
+        await industriesApi.create(payload);
       }
       setViewMode("list");
       setEditingId(null);
@@ -90,7 +121,9 @@ const AdminIndustries: React.FC = () => {
         err instanceof ApiError
           ? err.message === "Industry name already exists"
             ? "نام صنعت تکراری است."
-            : err.message
+            : err.message === "Industry indCode already exists"
+              ? "کد صنعت تکراری است."
+              : err.message
           : "خطا در ذخیره صنعت",
       );
     } finally {
@@ -108,11 +141,12 @@ const AdminIndustries: React.FC = () => {
     }
   };
 
-  const toggleSort = (field: SortField) => {
-    if (sortBy === field) {
+  const toggleSort = (field: string) => {
+    const next = field as SortField;
+    if (sortBy === next) {
       setSortOrder((o) => (o === "asc" ? "desc" : "asc"));
     } else {
-      setSortBy(field);
+      setSortBy(next);
       setSortOrder("asc");
     }
   };
@@ -124,66 +158,65 @@ const AdminIndustries: React.FC = () => {
       day: "numeric",
     }).format(new Date(iso));
 
+  const columns: AdminTableColumn<Industry>[] = [
+    {
+      id: "indCode",
+      header: "کد (IndCode)",
+      sortable: true,
+      align: "left",
+      className: "font-mono text-stone-600",
+      cell: (item) =>
+        item.indCode ?? (
+          <span className="text-amber-600 font-sans text-xs">تکمیل نشده</span>
+        ),
+    },
+    {
+      id: "name",
+      header: "نام صنعت",
+      sortable: true,
+      className: "font-bold text-stone-800",
+      cell: (item) => item.name,
+    },
+    {
+      id: "createdAt",
+      header: "تاریخ ایجاد",
+      sortable: true,
+      className: "text-stone-500",
+      cell: (item) => formatDate(item.createdAt),
+    },
+  ];
+
   if (viewMode === "form") {
     return (
-      <div className="space-y-8 animate-in fade-in slide-in-from-left-4">
-        <div className="flex justify-between items-center pb-4 border-b border-stone-100">
-          <div>
-            <h3 className="text-2xl font-black text-stone-800 tracking-tight">
-              {editingId ? "ویرایش صنعت" : "ایجاد صنعت"}
-            </h3>
-            <p className="text-stone-400 text-sm mt-1">
-              نام صنعت باید یکتا باشد
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={cancelForm}
-            className="p-2 text-stone-400 hover:text-stone-600 rounded-xl hover:bg-stone-100"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className="max-w-lg space-y-2">
-          <label className="text-xs font-black text-stone-500 mr-1 uppercase tracking-wider">
-            نام صنعت
-          </label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={200}
-            className="w-full bg-stone-50 border-2 border-stone-100 rounded-2xl px-5 py-4 outline-none focus:ring-4 focus:ring-amber-500/10 focus:border-amber-500 transition-all font-bold text-stone-900"
-            placeholder="مثلاً فولاد، پتروشیمی، خودرو"
+      <AdminFormShell
+        title={editingId ? "ویرایش صنعت" : "ایجاد صنعت"}
+        subtitle="کد صنعت برای مچ با اکسل (مثل I-1) و نام باید یکتا باشند"
+        onClose={cancelForm}
+        onCancel={cancelForm}
+        onSubmit={() => void handleSave()}
+        saving={saving}
+        error={formError}
+        maxWidthClassName="max-w-xl"
+      >
+        <AdminFormGrid cols={1}>
+          <AdminFormField
+            label="کد صنعت (IndCode)"
+            value={indCode}
+            onChange={setIndCode}
+            placeholder="مثلاً I-1"
+            maxLength={50}
+            dir="ltr"
+            mono
           />
-        </div>
-
-        {formError && (
-          <p className="text-sm text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-4 py-3">
-            {formError}
-          </p>
-        )}
-
-        <div className="flex justify-end gap-3 pt-4 border-t border-stone-100">
-          <button
-            type="button"
-            onClick={cancelForm}
-            disabled={saving}
-            className="px-6 py-3 rounded-xl font-bold text-sm text-stone-600 hover:bg-stone-100 transition-colors"
-          >
-            انصراف
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleSave()}
-            disabled={saving}
-            className="px-8 py-3 bg-amber-600 text-white rounded-xl font-bold text-sm shadow-lg shadow-amber-200 hover:bg-amber-700 transition-all disabled:opacity-60"
-          >
-            {saving ? "در حال ذخیره..." : "ذخیره"}
-          </button>
-        </div>
-      </div>
+          <AdminFormField
+            label="نام صنعت"
+            value={name}
+            onChange={setName}
+            placeholder="مثلاً فولاد، پتروشیمی، خودرو"
+            maxLength={200}
+          />
+        </AdminFormGrid>
+      </AdminFormShell>
     );
   }
 
@@ -215,14 +248,14 @@ const AdminIndustries: React.FC = () => {
             htmlFor="industry-name-filter"
             className="text-xs font-semibold text-stone-500"
           >
-            فیلتر نام
+            فیلتر نام / کد
           </label>
           <input
             id="industry-name-filter"
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="جستجو در نام صنعت..."
+            placeholder="جستجو در نام یا IndCode..."
             className="w-56 h-9 bg-stone-50 border border-stone-200 rounded-lg px-3 text-sm outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
           />
         </div>
@@ -241,20 +274,17 @@ const AdminIndustries: React.FC = () => {
         )}
       </div>
 
-      {error && (
-        <p className="text-sm text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-4 py-3">
-          {error}
-        </p>
-      )}
-
-      {loading ? (
-        <p className="text-stone-500 text-center py-16">در حال بارگذاری...</p>
-      ) : items.length === 0 ? (
-        <div className="py-20 text-center bg-stone-50 rounded-3xl border-2 border-dashed border-stone-100">
-          <p className="text-stone-400 font-bold mb-4">
-            {search ? "صنعتی با این نام یافت نشد." : "هنوز صنعتی ثبت نشده است."}
-          </p>
-          {!search && (
+      <AdminDataTable
+        columns={columns}
+        rows={items}
+        rowKey={(item) => item.id}
+        loading={loading}
+        error={error}
+        emptyTitle={
+          search ? "صنعتی با این فیلتر یافت نشد." : "هنوز صنعتی ثبت نشده است."
+        }
+        emptyAction={
+          !search ? (
             <button
               type="button"
               onClick={openCreate}
@@ -262,98 +292,24 @@ const AdminIndustries: React.FC = () => {
             >
               اولین صنعت را اضافه کنید
             </button>
-          )}
-        </div>
-      ) : (
-        <div className="overflow-x-auto rounded-2xl border border-stone-100">
-          <table className="w-full text-right min-w-[500px]">
-            <thead>
-              <tr className="bg-stone-50 text-stone-500 text-xs font-black uppercase tracking-wider border-b border-stone-100">
-                <SortableTh
-                  label="نام صنعت"
-                  active={sortBy === "name"}
-                  order={sortOrder}
-                  onClick={() => toggleSort("name")}
-                />
-                <SortableTh
-                  label="تاریخ ایجاد"
-                  active={sortBy === "createdAt"}
-                  order={sortOrder}
-                  onClick={() => toggleSort("createdAt")}
-                />
-                <th className="py-4 pl-4 text-center">عملیات</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-50">
-              {items.map((item) => (
-                <tr
-                  key={item.id}
-                  className="group hover:bg-stone-50/80 transition-colors"
-                >
-                  <td className="py-4 pr-4 font-bold text-stone-800">
-                    {item.name}
-                  </td>
-                  <td className="py-4 px-4 text-sm text-stone-500">
-                    {formatDate(item.createdAt)}
-                  </td>
-                  <td className="py-4 pl-4">
-                    <div className="flex justify-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(item)}
-                        className="w-9 h-9 flex items-center justify-center rounded-lg bg-stone-100 text-stone-500 hover:bg-amber-600 hover:text-white transition-all"
-                        title="ویرایش"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDelete(item)}
-                        className="w-9 h-9 flex items-center justify-center rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-600 hover:text-white transition-all"
-                        title="حذف"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+          ) : undefined
+        }
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        onSort={toggleSort}
+        page={page}
+        totalPages={totalPages}
+        total={total}
+        onPageChange={setPage}
+        actions={(item) => (
+          <>
+            <AdminEditButton onClick={() => openEdit(item)} />
+            <AdminDeleteButton onClick={() => void handleDelete(item)} />
+          </>
+        )}
+      />
     </div>
   );
 };
-
-const SortableTh = ({
-  label,
-  active,
-  order,
-  onClick,
-}: {
-  label: string;
-  active: boolean;
-  order: SortOrder;
-  onClick: () => void;
-}) => (
-  <th className="py-4 px-4">
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex items-center gap-1 font-black uppercase tracking-wider text-xs transition-colors ${
-        active ? "text-amber-600" : "text-stone-500 hover:text-stone-700"
-      }`}
-    >
-      {label}
-      <ArrowUpDown size={12} className={active ? "opacity-100" : "opacity-40"} />
-      {active && (
-        <span className="text-[10px] normal-case">
-          ({order === "asc" ? "صعودی" : "نزولی"})
-        </span>
-      )}
-    </button>
-  </th>
-);
 
 export default AdminIndustries;

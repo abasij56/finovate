@@ -2,8 +2,17 @@ import React, { useState } from "react";
 import AdminSidebar, { AdminPage } from "./AdminSidebar";
 import UserAccount from "./UserAccount";
 import AdminIndustries from "./AdminIndustries";
+import AdminFirms from "./AdminFirms";
 import AdminFiscalYears from "./AdminFiscalYears";
 import AdminIndustryYearConstants from "./AdminIndustryYearConstants";
+import AdminFirmBalanceSheet from "./AdminFirmBalanceSheet";
+import AdminFirmPnl from "./AdminFirmPnl";
+import AdminFirmEquityValue from "./AdminFirmEquityValue";
+import AdminIndustryGlance from "./AdminIndustryGlance";
+import AdminSalesProfitability from "./AdminSalesProfitability";
+import AdminOpsProductivity from "./AdminOpsProductivity";
+import AdminOpsProductivityTrend from "./AdminOpsProductivityTrend";
+import AdminCashCycleTrend from "./AdminCashCycleTrend";
 import UserAvatar from "./UserAvatar";
 import { useAuth } from "../context/AuthContext";
 
@@ -20,6 +29,10 @@ const AdminPanel: React.FC = () => {
       title: "مدیریت صنایع",
       subtitle: "تعریف و ویرایش صنایع سامانه",
     },
+    firms: {
+      title: "مدیریت شرکت‌ها",
+      subtitle: "شرکت‌های بورسی (FirmDim) و اتصال به صنعت",
+    },
     years: {
       title: "مدیریت سال‌ها",
       subtitle: "تعریف سال‌های مالی شمسی و میلادی",
@@ -27,6 +40,38 @@ const AdminPanel: React.FC = () => {
     constants: {
       title: "مقادیر ثابت سال و صنعت",
       subtitle: "نسبت‌های EV/SALE و EV/OpProfit",
+    },
+    firmBalanceSheet: {
+      title: "ترازنامه شرکت‌ها",
+      subtitle: "دادهٔ بازار BalanceSheet اکسل (شرکت بورسی × سال × سرفصل)",
+    },
+    firmPnl: {
+      title: "سود و زیان شرکت‌ها",
+      subtitle: "دادهٔ بازار Profit & Loss اکسل (شرکت بورسی × سال × سرفصل)",
+    },
+    firmEquityValue: {
+      title: "ارزش حقوق مالکانه",
+      subtitle: "دادهٔ بازار EquityValue اکسل (شرکت بورسی × سال)",
+    },
+    industryGlance: {
+      title: "صنعت در یک نگاه",
+      subtitle: "خلاصه ارزش، سرمایه عملیاتی، سودآوری و نسبت‌ها",
+    },
+    salesProfitability: {
+      title: "سودآوری و فروش",
+      subtitle: "روند فروش و سود و حاشیه سود عملیاتی / خالص",
+    },
+    opsProductivity: {
+      title: "بازده و بهره‌وری عملیات",
+      subtitle: "چرخه نقد، سرمایه به‌کاررفته و بازده عملیات در برابر بازده مورد انتظار",
+    },
+    opsProductivityTrend: {
+      title: "روند بازده و بهره‌وری",
+      subtitle: "روند سالانه ROIC، حاشیه عملیاتی و گردش سرمایه",
+    },
+    cashCycleTrend: {
+      title: "روند چرخه‌های عملیاتی و چرخه وجه نقد",
+      subtitle: "روند CCC و اجزای DIO / DSO / DPO",
     },
   };
 
@@ -36,10 +81,28 @@ const AdminPanel: React.FC = () => {
     switch (currentPage) {
       case "industries":
         return <AdminIndustries />;
+      case "firms":
+        return <AdminFirms />;
       case "years":
         return <AdminFiscalYears />;
       case "constants":
         return <AdminIndustryYearConstants />;
+      case "firmBalanceSheet":
+        return <AdminFirmBalanceSheet />;
+      case "firmPnl":
+        return <AdminFirmPnl />;
+      case "firmEquityValue":
+        return <AdminFirmEquityValue />;
+      case "industryGlance":
+        return <AdminIndustryGlance />;
+      case "salesProfitability":
+        return <AdminSalesProfitability />;
+      case "opsProductivity":
+        return <AdminOpsProductivity />;
+      case "opsProductivityTrend":
+        return <AdminOpsProductivityTrend />;
+      case "cashCycleTrend":
+        return <AdminCashCycleTrend />;
       case "account":
         return <UserAccount />;
       default:

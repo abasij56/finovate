@@ -13,6 +13,14 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
+    "import:industries": "ts-node --transpile-only prisma/import-industries.ts",
+    "import:fiscal-years": "ts-node --transpile-only prisma/import-fiscal-years.ts",
+    "import:fiscal-year-rates": "ts-node --transpile-only prisma/import-fiscal-year-rates.ts",
+    "import:industry-year-betas": "ts-node --transpile-only prisma/import-industry-year-betas.ts",
+    "import:firm-balance-sheet": "ts-node --transpile-only prisma/import-firm-balance-sheet.ts",
+    "import:firm-pnl": "ts-node --transpile-only prisma/import-firm-pnl.ts",
+    "import:firm-equity-values": "ts-node --transpile-only prisma/import-firm-equity-values.ts",
+    "import:firms": "ts-node --transpile-only prisma/import-firms.ts",
     "postinstall": "prisma generate"
   },
   "prisma": {

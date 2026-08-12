@@ -1,8 +1,37 @@
 import React from "react";
-import { User, LogOut, Shield, Factory, Calendar, Layers } from "lucide-react";
+import {
+  User,
+  LogOut,
+  Shield,
+  Factory,
+  Calendar,
+  Layers,
+  Building2,
+  Scale,
+  LineChart,
+  Landmark,
+  LayoutDashboard,
+  TrendingUp,
+  Gauge,
+  Activity,
+  RefreshCw,
+} from "lucide-react";
 import { AuthUser } from "../lib/api/types";
 
-export type AdminPage = "account" | "industries" | "years" | "constants";
+export type AdminPage =
+  | "account"
+  | "industries"
+  | "firms"
+  | "years"
+  | "constants"
+  | "firmBalanceSheet"
+  | "firmPnl"
+  | "firmEquityValue"
+  | "industryGlance"
+  | "salesProfitability"
+  | "opsProductivity"
+  | "opsProductivityTrend"
+  | "cashCycleTrend";
 
 interface AdminSidebarProps {
   currentPage: AdminPage;
@@ -56,6 +85,23 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
         </button>
         <button
           type="button"
+          onClick={() => setPage("firms")}
+          className={`w-full text-right px-3 py-2.5 flex items-center gap-3 rounded-lg transition-all duration-200 mb-1 ${
+            currentPage === "firms"
+              ? "bg-amber-500/10 text-amber-400 font-semibold"
+              : "text-stone-300 hover:text-white hover:bg-stone-800/40"
+          }`}
+        >
+          <Building2
+            size={18}
+            className={
+              currentPage === "firms" ? "text-amber-400" : "text-stone-400"
+            }
+          />
+          <span className="text-sm">شرکت‌ها</span>
+        </button>
+        <button
+          type="button"
           onClick={() => setPage("years")}
           className={`w-full text-right px-3 py-2.5 flex items-center gap-3 rounded-lg transition-all duration-200 mb-1 ${
             currentPage === "years"
@@ -88,6 +134,163 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
           />
           <span className="text-sm">مقادیر ثابت</span>
         </button>
+        <button
+          type="button"
+          onClick={() => setPage("firmBalanceSheet")}
+          className={`w-full text-right px-3 py-2.5 flex items-center gap-3 rounded-lg transition-all duration-200 mb-1 ${
+            currentPage === "firmBalanceSheet"
+              ? "bg-amber-500/10 text-amber-400 font-semibold"
+              : "text-stone-300 hover:text-white hover:bg-stone-800/40"
+          }`}
+        >
+          <Scale
+            size={18}
+            className={
+              currentPage === "firmBalanceSheet"
+                ? "text-amber-400"
+                : "text-stone-400"
+            }
+          />
+          <span className="text-sm">ترازنامه شرکت‌ها</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPage("firmPnl")}
+          className={`w-full text-right px-3 py-2.5 flex items-center gap-3 rounded-lg transition-all duration-200 mb-1 ${
+            currentPage === "firmPnl"
+              ? "bg-amber-500/10 text-amber-400 font-semibold"
+              : "text-stone-300 hover:text-white hover:bg-stone-800/40"
+          }`}
+        >
+          <LineChart
+            size={18}
+            className={
+              currentPage === "firmPnl" ? "text-amber-400" : "text-stone-400"
+            }
+          />
+          <span className="text-sm">سود و زیان شرکت‌ها</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPage("firmEquityValue")}
+          className={`w-full text-right px-3 py-2.5 flex items-center gap-3 rounded-lg transition-all duration-200 mb-1 ${
+            currentPage === "firmEquityValue"
+              ? "bg-amber-500/10 text-amber-400 font-semibold"
+              : "text-stone-300 hover:text-white hover:bg-stone-800/40"
+          }`}
+        >
+          <Landmark
+            size={18}
+            className={
+              currentPage === "firmEquityValue"
+                ? "text-amber-400"
+                : "text-stone-400"
+            }
+          />
+          <span className="text-sm">ارزش حقوق مالکانه</span>
+        </button>
+
+        <div className="my-3 mx-1 border-t border-stone-800/80" />
+        <p className="px-3 mb-2 text-[10px] font-medium text-stone-500 uppercase tracking-widest">
+          داشبوردها
+        </p>
+        <button
+          type="button"
+          onClick={() => setPage("industryGlance")}
+          className={`w-full text-right px-3 py-2.5 flex items-center gap-3 rounded-lg transition-all duration-200 mb-1 ${
+            currentPage === "industryGlance"
+              ? "bg-amber-500/10 text-amber-400 font-semibold"
+              : "text-stone-300 hover:text-white hover:bg-stone-800/40"
+          }`}
+        >
+          <LayoutDashboard
+            size={18}
+            className={
+              currentPage === "industryGlance"
+                ? "text-amber-400"
+                : "text-stone-400"
+            }
+          />
+          <span className="text-sm">صنعت در یک نگاه</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPage("salesProfitability")}
+          className={`w-full text-right px-3 py-2.5 flex items-center gap-3 rounded-lg transition-all duration-200 mb-1 ${
+            currentPage === "salesProfitability"
+              ? "bg-amber-500/10 text-amber-400 font-semibold"
+              : "text-stone-300 hover:text-white hover:bg-stone-800/40"
+          }`}
+        >
+          <TrendingUp
+            size={18}
+            className={
+              currentPage === "salesProfitability"
+                ? "text-amber-400"
+                : "text-stone-400"
+            }
+          />
+          <span className="text-sm">سودآوری و فروش</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPage("opsProductivity")}
+          className={`w-full text-right px-3 py-2.5 flex items-center gap-3 rounded-lg transition-all duration-200 mb-1 ${
+            currentPage === "opsProductivity"
+              ? "bg-amber-500/10 text-amber-400 font-semibold"
+              : "text-stone-300 hover:text-white hover:bg-stone-800/40"
+          }`}
+        >
+          <Gauge
+            size={18}
+            className={
+              currentPage === "opsProductivity"
+                ? "text-amber-400"
+                : "text-stone-400"
+            }
+          />
+          <span className="text-sm">بازده و بهره‌وری عملیات</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPage("opsProductivityTrend")}
+          className={`w-full text-right px-3 py-2.5 flex items-center gap-3 rounded-lg transition-all duration-200 mb-1 ${
+            currentPage === "opsProductivityTrend"
+              ? "bg-amber-500/10 text-amber-400 font-semibold"
+              : "text-stone-300 hover:text-white hover:bg-stone-800/40"
+          }`}
+        >
+          <Activity
+            size={18}
+            className={
+              currentPage === "opsProductivityTrend"
+                ? "text-amber-400"
+                : "text-stone-400"
+            }
+          />
+          <span className="text-sm">روند بازده و بهره‌وری</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setPage("cashCycleTrend")}
+          className={`w-full text-right px-3 py-2.5 flex items-center gap-3 rounded-lg transition-all duration-200 mb-1 ${
+            currentPage === "cashCycleTrend"
+              ? "bg-amber-500/10 text-amber-400 font-semibold"
+              : "text-stone-300 hover:text-white hover:bg-stone-800/40"
+          }`}
+        >
+          <RefreshCw
+            size={18}
+            className={
+              currentPage === "cashCycleTrend"
+                ? "text-amber-400"
+                : "text-stone-400"
+            }
+          />
+          <span className="text-sm">روند چرخه عملیاتی و نقد</span>
+        </button>
+
+        <div className="my-3 mx-1 border-t border-stone-800/80" />
         <button
           type="button"
           onClick={() => setPage("account")}

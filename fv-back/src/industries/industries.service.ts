@@ -13,6 +13,7 @@ import {
 
 export interface IndustryResponse {
   id: string;
+  indCode: string | null;
   name: string;
   createdAt: string;
   updatedAt: string;
@@ -30,7 +31,12 @@ export class IndustriesService {
     const search = query.search?.trim();
 
     const where: Prisma.IndustryWhereInput = search
-      ? { name: { contains: search, mode: 'insensitive' } }
+      ? {
+          OR: [
+            { name: { contains: search, mode: 'insensitive' } },
+            { indCode: { contains: search, mode: 'insensitive' } },
+          ],
+        }
       : {};
 
     const [items, total] = await Promise.all([
@@ -62,18 +68,14 @@ export class IndustriesService {
 
   async create(dto: CreateIndustryDto): Promise<IndustryResponse> {
     const name = dto.name.trim();
+    const indCode = dto.indCode.trim();
     try {
       const industry = await this.prisma.industry.create({
-        data: { name },
+        data: { name, indCode },
       });
       return this.toDto(industry);
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException('Industry name already exists');
-      }
+      this.rethrowUniqueConflict(error);
       throw error;
     }
   }
@@ -85,6 +87,9 @@ export class IndustriesService {
     if (dto.name !== undefined) {
       data.name = dto.name.trim();
     }
+    if (dto.indCode !== undefined) {
+      data.indCode = dto.indCode.trim();
+    }
 
     try {
       const industry = await this.prisma.industry.update({
@@ -93,12 +98,7 @@ export class IndustriesService {
       });
       return this.toDto(industry);
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException('Industry name already exists');
-      }
+      this.rethrowUniqueConflict(error);
       throw error;
     }
   }
@@ -109,14 +109,35 @@ export class IndustriesService {
     return { deleted: true };
   }
 
+  private rethrowUniqueConflict(error: unknown): void {
+    if (
+      !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+      error.code !== 'P2002'
+    ) {
+      return;
+    }
+    const target = error.meta?.target;
+    const fields = Array.isArray(target)
+      ? target.map(String)
+      : typeof target === 'string'
+        ? [target]
+        : [];
+    if (fields.some((f) => f.includes('indCode'))) {
+      throw new ConflictException('Industry indCode already exists');
+    }
+    throw new ConflictException('Industry name already exists');
+  }
+
   private toDto(industry: {
     id: string;
+    indCode: string | null;
     name: string;
     createdAt: Date;
     updatedAt: Date;
   }): IndustryResponse {
     return {
       id: industry.id,
+      indCode: industry.indCode,
       name: industry.name,
       createdAt: industry.createdAt.toISOString(),
       updatedAt: industry.updatedAt.toISOString(),
