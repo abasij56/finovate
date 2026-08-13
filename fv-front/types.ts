@@ -20,16 +20,28 @@ export interface ScenarioInputs {
   taxRate: number; // t
 }
 
+export type DataEntryTab = "pnl" | "bs" | "assumptions" | "industry";
+
 export enum Page {
   Auth = "AUTH",
   MacroEconomic = "MACRO_ECONOMIC",
   IndustryEconomic = "INDUSTRY_ECONOMIC",
-  DataEntry = "DATA_ENTRY",
+  DataEntryPnl = "DATA_ENTRY_PNL",
+  DataEntryBs = "DATA_ENTRY_BS",
+  DataEntryAssumptions = "DATA_ENTRY_ASSUMPTIONS",
+  DataEntryIndustry = "DATA_ENTRY_INDUSTRY",
+  MyIndustries = "MY_INDUSTRIES",
+  IndustryGlance = "INDUSTRY_GLANCE",
+  SalesProfitability = "SALES_PROFITABILITY",
+  OpsProductivity = "OPS_PRODUCTIVITY",
+  OpsProductivityTrend = "OPS_PRODUCTIVITY_TREND",
+  CashCycleTrend = "CASH_CYCLE_TREND",
   IndustryComparison = "INDUSTRY_COMPARISON",
   Modeling = "MODELING",
   MasterBudget = "MASTER_BUDGET",
   AiStrategic = "AI_STRATEGIC",
   FinancialAnalysis = "FINANCIAL_ANALYSIS",
+  FinancialScenarioAnalysis = "FINANCIAL_SCENARIO_ANALYSIS",
   UserAccount = "USER_ACCOUNT",
   UserProfile = "USER_PROFILE",
 }

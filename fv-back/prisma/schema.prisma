@@ -268,3 +268,35 @@ model FirmEquityValue {
   @@index([fiscalYearId])
   @@map("FirmEquityValue")
 }
+
+/// Singleton AI settings row (id = "default").
+model AiSetting {
+  id              String   @id @default("default")
+  defaultProvider String   @map("default_provider")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("AiSetting")
+}
+
+model AiProviderConfig {
+  id            String   @id @default(uuid())
+  provider      String   @unique
+  isEnabled     Boolean  @default(true) @map("is_enabled")
+  apiKey        String?  @map("api_key")
+  baseUrl       String?  @map("base_url")
+  model         String?
+  fallbackModel String?  @map("fallback_model")
+  maxRetries    Int?     @map("max_retries")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("AiProviderConfig")
+}
+
+model AiTaskProviderOverride {
+  id        String   @id @default(uuid())
+  task      String   @unique
+  provider  String?
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("AiTaskProviderOverride")
+}

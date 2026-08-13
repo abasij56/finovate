@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>طرح بنچ‌مارک و نقاط بهبود — مقایسه با صنعت</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --admin: #b45309;
+      --admin-soft: #fffbeb;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #a16207;
+      --warn-bg: #fef3c7;
+      --miss: #b91c1c;
+      --miss-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Iran Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+      margin: 0 0 0.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      font-size: 1.18rem;
+      margin: 2.25rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--line);
+      color: var(--ink);
+    }
+    h3 {
+      font-size: 1rem;
+      margin: 1.25rem 0 0.5rem;
+      color: #334155;
+    }
+    p { margin: 0.55rem 0; }
+    ul, ol { margin: 0.4rem 0 0.8rem; padding-right: 1.35rem; }
+    li { margin: 0.25rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    code, .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86em;
+      background: #f1f5f9;
+      padding: 0.12em 0.4em;
+      border-radius: 4px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-partial { background: var(--warn-bg); color: var(--warn); }
+    .badge-miss { background: var(--miss-bg); color: var(--miss); }
+    .badge-corporate { background: var(--accent-soft); color: var(--accent); }
+    .note {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+      font-size: 0.94rem;
+    }
+    .note-warn {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+    }
+    .note-miss {
+      background: var(--miss-bg);
+      border-color: #fecaca;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      margin: 0.75rem 0;
+    }
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .toc strong { display: block; margin-bottom: 0.4rem; }
+    .toc ol { margin: 0; padding-right: 1.25rem; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>طرح بنچ‌مارک و نقاط بهبود</h1>
+    <p class="meta">
+      زیرمنوی «تحلیل اقتصادی و استراتژیک» → «مقایسه با صنعت» · تب بنچ‌مارک ·
+      تاریخ: ۱۴۰۵/۰۵/۲۱ (۱۲ آگوست ۲۰۲۶) ·
+      مرتبط با:
+      <a href="./طرح-نمودار-رادار-رقابتی.html">طرح رادار</a>
+      ·
+      <a href="./طرح-ماتریس-GE-رقابتی.html">طرح ماتریس GE</a>
+      ·
+      <a href="./corporate-dashboard-planning.html">برنامه‌ریزی پنل سازمانی</a>
+    </p>
+
+    <div class="note">
+      وضعیت پیاده‌سازی (۱۴۰۵/۰۵/۲۱): تب <strong>بنچ‌مارک و نقاط بهبود</strong>
+      فاز ۱ روی همان <code>radar.axes</code> پیاده‌سازی شده است
+      (فیلتر سال/تجمیع مشترک، شکاف جهت‌دار، پیشنهاد قاعده‌ای).
+      فاز ۲ (چارک بالا / AI / ادغام DataEntry) هنوز باز است.
+    </div>
+
+    <nav class="toc">
+      <strong>فهرست</strong>
+      <ol>
+        <li><a href="#what">این تب چیست؟</a></li>
+        <li><a href="#current">وضعیت فعلی</a></li>
+        <li><a href="#problems">مشکلات با داده واقعی</a></li>
+        <li><a href="#phase1">کار منطقی با داده فعلی (فاز ۱)</a></li>
+        <li><a href="#phase2">فاز ۲ (اختیاری)</a></li>
+        <li><a href="#summary">جمع‌بندی</a></li>
+      </ol>
+    </nav>
+
+    <!-- ── 1 ── -->
+    <h2 id="what">۱. این تب چیست؟</h2>
+    <p>
+      سومین تب «مقایسه با صنعت» است. نقشش این است که به‌جای دید کلی (رادار)
+      یا موقعیت استراتژیک (GE)، <strong>شکاف هر شاخص را سطربه‌سطر</strong>
+      نشان دهد و برای هر مورد بگوید: حفظ مزیت یا نقطه بهبود.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>بخش</th>
+          <th>نقش</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>رادار</strong></td>
+          <td>شکل رقابتی چندمحوری</td>
+        </tr>
+        <tr>
+          <td><strong>GE</strong></td>
+          <td>جذابیت صنعت × توان شرکت</td>
+        </tr>
+        <tr>
+          <td><strong>بنچ‌مارک</strong></td>
+          <td>لیست KPI: شرکت vs صنعت + شکاف + پیشنهاد متنی</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── 2 ── -->
+    <h2 id="current">۲. وضعیت فعلی</h2>
+    <p>
+      هنوز <strong>کاملاً mock</strong> است (<code>mockComparisons</code> در
+      <code>IndustryComparison.tsx</code>):
+    </p>
+    <ul>
+      <li>حاشیه ناخالص، حاشیه خالص، گردش دارایی، پوشش بهره، نسبت جاری، ROE</li>
+      <li>شکاف = <code>firm - industry</code> (بدون توجه به «پایین‌تر بهتر» مثل CCC)</li>
+      <li>
+        متن استراتژی ثابت است (مثبت → حفظ فاصله / منفی → بازنگری)
+      </li>
+    </ul>
+    <p>
+      زیرنویس UI فعلی: «مقایسه تفصیلی با رهبران صنعت و ارائه راهکار» —
+      در حالی که داده mock حتی میانه صنعت واقعی را هم نشان نمی‌دهد.
+    </p>
+
+    <!-- ── 3 ── -->
+    <h2 id="problems">۳. مشکلات با داده واقعی</h2>
+    <ol>
+      <li>
+        بعضی شاخص‌های mock با PnL/BS سازمانی جور نیستند
+        (پوشش بهره، نسبت جاری، سود خالص).
+      </li>
+      <li>جهت بهتر بودن (<code>better: higher | lower</code>) رعایت نشده.</li>
+      <li>
+        با رادار هم‌پوشانی دارد ولی از همان API
+        (<code>GET /industry-comparison/radar</code>) استفاده نمی‌کند.
+      </li>
+      <li>
+        در <code>DataEntry</code> هم تب «بنچ‌مارک صنعت» mock جداگانه هست —
+        دو جای مشابه.
+      </li>
+    </ol>
+    <div class="note note-miss">
+      نگه‌داشتن mock جدا از رادار باعث ناسازگاری عددی بین تب‌ها می‌شود
+      (کاربر در رادار یک عدد و در بنچ‌مارک عدد دیگری می‌بیند).
+    </div>
+
+    <!-- ── 4 ── -->
+    <h2 id="phase1">۴. کار منطقی با داده فعلی (فاز ۱)</h2>
+    <p>
+      طبق طرح رادار، منطقی‌ترین فاز ۱ این است:
+      <strong>همان <code>axes</code> رادار</strong> را به‌صورت جدول شکاف نشان دهید —
+      API جدید لازم نیست.
+    </p>
+    <div class="card">
+      <h3>برای هر محور واقعی</h3>
+      <p>
+        حاشیه ناخالص، حاشیه عملیاتی، ROIC دفتری، گردش سرمایه، ROE عملیاتی، CCC:
+      </p>
+      <ul>
+        <li>مقدار شرکت / صنعت / واحد</li>
+        <li>شکاف با جهت درست (<code>better: higher | lower</code>)</li>
+        <li>وضعیت: جلو / عقب / داده ناقص</li>
+        <li>
+          پیشنهاد کوتاه قاعده‌ای
+          (مثلاً CCC بالا → سرمایه در گردش؛ حاشیه پایین → COGS/قیمت)
+        </li>
+      </ul>
+    </div>
+    <p>
+      فیلتر سال و تجمیع صنعت همان فیلتر رادار باشد تا اعداد بین تب‌ها یکی بمانند.
+    </p>
+
+    <!-- ── 5 ── -->
+    <h2 id="phase2">۵. فاز ۲ (اختیاری)</h2>
+    <ul>
+      <li>
+        مقایسه با <strong>چارک بالا / رهبر صنعت</strong> (نه فقط میانه/میانگین)
+      </li>
+      <li>دکمه تحلیل هوش مصنوعی روی کل لیست شکاف‌ها</li>
+      <li>
+        ادغام یا حذف بنچمارک mock داخل <code>DataEntry.tsx</code>
+      </li>
+    </ul>
+
+    <!-- ── 6 ── -->
+    <h2 id="summary">۶. جمع‌بندی</h2>
+    <p>
+      این تب باید <strong>لایه عملیاتی شکاف</strong> باشد؛ دادهٔ محاسبه‌شده‌اش
+      الان تقریباً آماده است (خروجی رادار). فقط UI mock باید به
+      <code>radar.axes</code> وصل شود و جهت بهتر بودن + پیشنهادها واقعی شوند.
+    </p>
+    <ol>
+      <li>حذف وابستگی به <code>mockComparisons</code> در این تب</li>
+      <li>نمایش سطری همان محورهای رادار با شکاف جهت‌دار</li>
+      <li>پیشنهاد متنی قاعده‌ای به‌ازای هر KPI</li>
+      <li>هم‌ترازی فیلتر سال/تجمیع با تب رادار</li>
+    </ol>
+
+    <footer>
+      سند طرح — Finovate 360 · مقایسه با صنعت · بنچ‌مارک و نقاط بهبود ·
+      هم‌سبک با <code>طرح-نمودار-رادار-رقابتی.html</code> و
+      <code>طرح-ماتریس-GE-رقابتی.html</code>
+    </footer>
+  </div>
+</body>
+</html>

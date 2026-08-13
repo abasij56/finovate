@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>طرح نمودار رادار رقابتی — مقایسه با صنعت</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --admin: #b45309;
+      --admin-soft: #fffbeb;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #a16207;
+      --warn-bg: #fef3c7;
+      --miss: #b91c1c;
+      --miss-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Iran Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+      margin: 0 0 0.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      font-size: 1.18rem;
+      margin: 2.25rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--line);
+      color: var(--ink);
+    }
+    h3 {
+      font-size: 1rem;
+      margin: 1.25rem 0 0.5rem;
+      color: #334155;
+    }
+    p { margin: 0.55rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    code, .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86em;
+      background: #f1f5f9;
+      padding: 0.12em 0.4em;
+      border-radius: 4px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-partial { background: var(--warn-bg); color: var(--warn); }
+    .badge-miss { background: var(--miss-bg); color: var(--miss); }
+    .badge-corporate { background: var(--accent-soft); color: var(--accent); }
+    .badge-admin { background: var(--admin-soft); color: var(--admin); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      margin: 0.75rem 0;
+    }
+    .card-accent { border-right: 4px solid var(--accent); }
+    .card-admin { border-right: 4px solid var(--admin); background: var(--admin-soft); }
+    .card h3 { margin: 0 0 0.45rem; font-size: 1rem; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    ul, ol { margin: 0.4rem 0; padding-right: 1.3rem; }
+    li { margin: 0.25rem 0; }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem 1.1rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      direction: ltr;
+      text-align: left;
+      margin: 0.75rem 0;
+    }
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .toc ol { margin: 0.5rem 0 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .diagram {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 1.1rem 1.2rem;
+      border-radius: 10px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+      white-space: pre;
+    }
+    .note {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+      margin: 1rem 0;
+    }
+    .note-warn {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>طرح نمودار رادار رقابتی</h1>
+    <p class="meta">
+      زیرمنوی «تحلیل اقتصادی و استراتژیک» → «مقایسه با صنعت» · تب رادار ·
+      تاریخ: ۱۴۰۵/۰۵/۲۱ (۱۲ آگوست ۲۰۲۶) ·
+      مرتبط با:
+      <a href="./corporate-dashboard-planning.html">برنامه‌ریزی پنل سازمانی</a>
+    </p>
+
+    <div class="note">
+      وضعیت پیاده‌سازی (۱۴۰۵/۰۵/۲۱): تب <strong>نمودار رادار رقابتی</strong> به API واقعی
+      <code>GET /industry-comparison/radar</code> وصل شده است
+      (پیش‌فرض تجمیع: <strong>میانه</strong>؛ قابل تعویض به میانگین / میانگین وزنی).
+      پنل «تحلیل وضعیت رقابتی» سمت چپ و تب‌های GE / بنچمارک هنوز mock هستند.
+    </div>
+
+    <nav class="toc">
+      <strong>فهرست</strong>
+      <ol>
+        <li><a href="#context">زمینه و وضعیت فعلی</a></li>
+        <li><a href="#data-reality">واقعیت داده</a></li>
+        <li><a href="#idea">ایده اصلی رادار</a></li>
+        <li><a href="#axes">محورهای پیشنهادی (نسخه ۱)</a></li>
+        <li><a href="#deferred">محورهای حذف‌شده / فاز ۲</a></li>
+        <li><a href="#architecture">معماری پیشنهادی</a></li>
+        <li><a href="#why">چرا این طرح؟</a></li>
+        <li><a href="#decision">تصمیم باز</a></li>
+      </ol>
+    </nav>
+
+    <!-- ── 1 ── -->
+    <h2 id="context">۱. زمینه و وضعیت فعلی</h2>
+    <p>
+      در ادمین، اطلاعات صنایع و شرکت‌های بورسی ثبت می‌شود و در داشبوردهای بازار
+      با فرمول‌های مختلف نمایش داده می‌شود. در پنل سازمانی، کاربر دو نوع داده وارد می‌کند:
+      <strong>سود و زیان</strong> و <strong>ترازنامه</strong>.
+    </p>
+    <p>
+      تب رادار mock فعلی این محورها را نشان می‌دهد: حاشیه سود ناخالص، حاشیه سود خالص،
+      گردش دارایی‌ها، پوشش بهره، نسبت جاری، بازده حقوق صاحبان سهام — بدون اتصال به API.
+    </p>
+
+    <div class="note note-warn">
+      بخشی از محورهای mock با مدل فعلی ورود داده سازمانی جور نیست
+      (مثلاً پوشش بهره و سود خالص در <code>PnlEntry</code> وجود ندارد).
+      اگر همان محورها نگه داشته شوند، یا باید فیلد جدید گرفته شود یا با تقریب غلط جلو برویم.
+    </div>
+
+    <!-- ── 2 ── -->
+    <h2 id="data-reality">۲. واقعیت داده</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>سمت</th>
+          <th>منبع</th>
+          <th>چه داریم</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <span class="badge badge-corporate">شرکت (سازمانی)</span>
+          </td>
+          <td><code>PnlEntry</code> + <code>BalanceSheetEntry</code></td>
+          <td>
+            فروش، COGS، سود عملیاتی، نرخ مالیات + اقلام خلاصه‌شده ترازنامه
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <span class="badge badge-admin">صنعت (بازار)</span>
+          </td>
+          <td>
+            <code>Firm</code> + <code>FirmPnlEntry</code> / <code>FirmBalanceSheetEntry</code>
+          </td>
+          <td>
+            همان داده‌ای که داشبوردهای بازار با آن
+            <code>opMargin</code>، <code>netMargin</code>، <code>ROIC</code>، CCC و …
+            می‌سازند
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <span class="badge badge-partial">ثابت‌های صنعت</span>
+          </td>
+          <td><code>IndustryYearConstant</code></td>
+          <td>
+            برای WACC / EV / ROE مدل تحلیلی — <strong>نه</strong> برای رادار بنچمارک عملیاتی
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── 3 ── -->
+    <h2 id="idea">۳. ایده اصلی رادار</h2>
+    <p>
+      رادار را روی متریک‌هایی ببندیم که <strong>دو طرفش از همین دیتای موجود قابل محاسبه است</strong>
+      — نه روی نسبت‌های کلاسیک mock که بخشی‌شان با مدل فعلی سازمانی جور نیست.
+    </p>
+    <p>
+      برای هر <strong>سال مبنا</strong> (و صنعت فعال کاربر):
+    </p>
+
+    <div class="diagram">محور رادار = KPI مشترک
+  ├─ نقطه «شرکت ما»           ← PnL/BS سازمانی (+ فرمول‌های FinancialAnalysis)
+  └─ نقطه «میانگین/میانه صنعت» ← همان KPI روی Firmهای همان صنعت / سال</div>
+
+    <div class="card card-accent">
+      <h3>تعریف محصولی</h3>
+      <p style="margin:0">
+        رادار = <strong>مقایسه استراتژیک شرکت سازمانی با نرم صنعت بورسی</strong>،
+        نه مقایسه دو شرکت بورسی با هم.
+      </p>
+    </div>
+
+    <!-- ── 4 ── -->
+    <h2 id="axes">۴. محورهای پیشنهادی (نسخه ۱ — قابل اجرا الان)</h2>
+    <p>
+      به‌جای mock فعلی، ۵–۶ محور که هر دو طرف از داده فعلی درمی‌آید:
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>محور</th>
+          <th>فرمول / منبع شرکت</th>
+          <th>منبع صنعت</th>
+          <th>جهت بهتر</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>۱</td>
+          <td>حاشیه سود ناخالص</td>
+          <td><code>(revenue − cogs) / revenue</code></td>
+          <td>از سرفصل‌های فروش و بهای تمام‌شده بازار</td>
+          <td>بالاتر</td>
+        </tr>
+        <tr>
+          <td>۲</td>
+          <td>حاشیه سود عملیاتی</td>
+          <td><code>opProfit / revenue</code></td>
+          <td>ماژول <code>sales-profitability</code></td>
+          <td>بالاتر</td>
+        </tr>
+        <tr>
+          <td>۳</td>
+          <td>ROIC</td>
+          <td>منطق <code>FinancialAnalysis</code></td>
+          <td>ماژول <code>ops-productivity</code></td>
+          <td>بالاتر</td>
+        </tr>
+        <tr>
+          <td>۴</td>
+          <td>گردش سرمایه سرمایه‌گذاری‌شده</td>
+          <td><code>Sale / InvestedCapital</code> (کتابی)</td>
+          <td>همان تعریف داشبورد بازار</td>
+          <td>بالاتر</td>
+        </tr>
+        <tr>
+          <td>۵</td>
+          <td>ROE</td>
+          <td>فرمول موجود calculator سازمانی</td>
+          <td>محاسبه از داده بازار</td>
+          <td>بالاتر</td>
+        </tr>
+        <tr>
+          <td>۶</td>
+          <td>CCC (چرخه نقدینگی)</td>
+          <td>DIO + DSO − DPO از PnL/BS سازمانی</td>
+          <td>همان منطق ops-productivity</td>
+          <td>پایین‌تر <span class="badge badge-partial">نرمال‌سازی معکوس روی رادار</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── 5 ── -->
+    <h2 id="deferred">۵. محورهای حذف‌شده / فاز ۲</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>محور mock فعلی</th>
+          <th>وضعیت</th>
+          <th>دلیل</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>پوشش بهره</td>
+          <td><span class="badge badge-miss">فاز ۲</span></td>
+          <td>هزینه بهره در <code>PnlEntry</code> سازمانی نیست</td>
+        </tr>
+        <tr>
+          <td>نسبت جاری</td>
+          <td><span class="badge badge-miss">فاز ۲</span></td>
+          <td>ترازنامه سازمانی ساختار کلاسیک جاری/غیرجاری ندارد</td>
+        </tr>
+        <tr>
+          <td>حاشیه سود خالص کلاسیک</td>
+          <td><span class="badge badge-miss">فاز ۲</span></td>
+          <td>سود خالص در ورود داده سازمانی نیست (فقط <code>opProfit</code>)</td>
+        </tr>
+        <tr>
+          <td>گردش دارایی‌ها (کلاسیک)</td>
+          <td><span class="badge badge-partial">جایگزین شد</span></td>
+          <td>با «گردش سرمایه سرمایه‌گذاری‌شده» جایگزین می‌شود تا با داشبورد بازار هم‌راستا باشد</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── 6 ── -->
+    <h2 id="architecture">۶. معماری پیشنهادی</h2>
+    <h3>۶.۱ Endpoint</h3>
+    <p>
+      یک API جدید، مثلاً:
+    </p>
+    <pre>GET /corporate/industry-comparison/radar?year=1403</pre>
+    <p>خروجی تقریبی:</p>
+    <pre>{
+  "year": 1403,
+  "industryId": "...",
+  "industryName": "...",
+  "axes": [
+    {
+      "key": "opMargin",
+      "label": "حاشیه سود عملیاتی",
+      "unit": "percent",
+      "firm": 0.18,
+      "industry": 0.22,
+      "better": "higher",
+      "fullMark": 0.5
+    }
+  ],
+  "meta": {
+    "firmDataComplete": true,
+    "industryFirmCount": 14,
+    "aggregation": "median"
+  }
+}</pre>
+
+    <h3>۶.۲ سمت‌های محاسبه</h3>
+    <div class="grid-2">
+      <div class="card card-accent">
+        <h3>سمت شرکت</h3>
+        <ul>
+          <li>خواندن <code>PnlEntry</code> / <code>BalanceSheetEntry</code> کاربر</li>
+          <li>محدود به صنعت فعال + سال انتخابی</li>
+          <li>همان الگوی دسترسی <code>FinancialAnalysis</code></li>
+        </ul>
+      </div>
+      <div class="card card-admin">
+        <h3>سمت صنعت</h3>
+        <ul>
+          <li>فیلتر <code>Firm</code>های همان <code>industryId</code> + همان سال</li>
+          <li>KPI per firm، سپس تجمیع (میانه / میانگین)</li>
+          <li>استفاده مجدد از calculatorهای market-dashboard</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>۶.۳ نرمال‌سازی و UI</h3>
+    <ul>
+      <li>
+        <strong>نرمال‌سازی رادار:</strong>
+        هر محور با <code>fullMark</code> یا percentile اسکیل شود تا حاشیه٪، گردش و روز CCC
+        روی یک چندضلعی قابل‌مقایسه باشند.
+      </li>
+      <li>
+        <strong>تب رادار:</strong>
+        همان UI فعلی با داده واقعی به‌جای <code>mockComparisons</code>.
+      </li>
+      <li>
+        <strong>تب بنچمارک:</strong>
+        همان آرایه <code>axes</code> را به‌صورت لیست شکاف نشان دهد
+        (دیگر mock جدا نماند).
+      </li>
+      <li>
+        <strong>ادغام:</strong>
+        بنچمارک mock داخل <code>DataEntry.tsx</code> حذف یا با این صفحه ادغام شود.
+      </li>
+    </ul>
+
+    <div class="diagram">┌─────────────────────────────────────────────────────────────┐
+│  Corporate UI: IndustryComparison (radar + benchmarks)      │
+└─────────────────────────────┬───────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│  GET /corporate/industry-comparison/radar?year=…            │
+├──────────────────────┬──────────────────────────────────────┤
+│  Firm KPIs           │  Industry KPIs                       │
+│  PnlEntry            │  Firm[] in active industry           │
+│  BalanceSheetEntry   │  FirmPnl + FirmBS (+ equity)         │
+│  FinancialAnalysis   │  sales-profitability / ops-prod.     │
+│  formulas            │  → median / mean per axis            │
+└──────────────────────┴──────────────────────────────────────┘</div>
+
+    <!-- ── 7 ── -->
+    <h2 id="why">۷. چرا این طرح؟</h2>
+    <ul>
+      <li>
+        با <strong>همان دو ورودی سازمانی</strong> (سود و زیان + ترازنامه) جلو می‌رود؛
+        نیازی به ورود دستی بنچمارک نیست.
+      </li>
+      <li>
+        با <strong>همان موتورهای KPI ادمین</strong> هم‌راستا است؛
+        دو تعریف متفاوت برای «حاشیه» یا «ROIC» ساخته نمی‌شود.
+      </li>
+      <li>
+        <code>IndustryYearConstant</code> را برای رادار قاطی نمی‌کند
+        (آن‌ها برای ارزش‌گذاری / WACC‌اند، نه نرم عملیاتی صنعت).
+      </li>
+      <li>
+        نقش <code>CORPORATE</code> روی <code>market-dashboard</code> از قبل باز است؛
+        مسیر دسترسی به داده صنعت از نظر نقش تقریباً آماده است —
+        فقط باید <strong>تجمیع صنعت + مقایسه با شرکت کاربر</strong> به‌صورت API اختصاصی ساخته شود،
+        نه اینکه UI مستقیم داشبورد ادمین را باز کند.
+      </li>
+    </ul>
+
+    <!-- ── 8 ── -->
+    <h2 id="decision">۸. تصمیم باز</h2>
+    <p>برای «نقطه صنعت» کدام تجمیع؟</p>
+    <div class="grid-2">
+      <div class="card card-accent">
+        <h3>پیشنهاد پیش‌فرض</h3>
+        <p style="margin:0">
+          <strong>میانه</strong> شرکت‌های بورسی همان صنعت / سال —
+          مقاوم‌تر به outlier برای رادار رقابتی.
+        </p>
+      </div>
+      <div class="card">
+        <h3>گزینه‌های دیگر</h3>
+        <ul>
+          <li>میانگین ساده</li>
+          <li>میانگین وزنی به فروش</li>
+          <li>فقط رهبران صنعت (مثلاً چارک بالایی) برای تب شکاف</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note">
+      بعد از انتخاب روش تجمیع، مرحله بعد این است که برای هر محور
+      نگاشت دقیق فیلدهای <code>PnlEntry</code> / <code>BalanceSheetEntry</code>
+      و سرفصل‌های <code>FirmPnl</code> / <code>FirmBS</code> نوشته شود.
+    </div>
+
+    <footer>
+      سند طرح · FINOVATE 360 ·
+      فایل: <code>doc/طرح-نمودار-رادار-رقابتی.html</code>
+    </footer>
+  </div>
+</body>
+</html>

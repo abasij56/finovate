@@ -30,7 +30,8 @@ export class FirmsController {
   constructor(private readonly firmsService: FirmsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List firms (admin only)' })
+  @Roles(RoleName.ADMIN, RoleName.CORPORATE)
+  @ApiOperation({ summary: 'List firms' })
   list(@Query() query: ListFirmsQueryDto) {
     return this.firmsService.list(query);
   }

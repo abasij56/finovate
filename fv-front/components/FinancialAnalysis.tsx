@@ -247,7 +247,7 @@ const FinancialAnalysis: React.FC = () => {
       <div className="py-20 text-center bg-stone-50 rounded-3xl border-2 border-dashed border-stone-100">
         <p className="text-stone-500 font-bold mb-2">صنعت فعال تنظیم نشده است.</p>
         <p className="text-stone-400 text-sm">
-          از بخش پروفایل کاربر، صنعت فعال را انتخاب کنید.
+          از بخش صنایع من، صنعت فعال را انتخاب کنید.
         </p>
       </div>
     );

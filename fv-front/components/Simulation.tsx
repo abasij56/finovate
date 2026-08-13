@@ -93,6 +93,7 @@ const Simulation: React.FC = () => {
         prompt: `به عنوان CFO، این ۳ سناریوی شبیه‌سازی شده مالی را تحلیل کن:
         ${JSON.stringify(scenarios.map((s) => ({ نام: s.name, بازده_سرمایه: s.roic, بازده_حقوق_صاحبان: s.roe })))}
         تحلیلی بسیار کوتاه و لوکس ارائه بده که بگوید در کدام سناریو اهرم مالی خطرناک می‌شود و چه توصیه‌ای برای مدیریت ساختار سرمایه داری. پاسخ فارسی باشد.`,
+        task: "SIMULATION",
       });
       setAiInsight(result.content);
     } catch {

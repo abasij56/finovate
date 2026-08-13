@@ -15,6 +15,7 @@ import {
   Gauge,
   Activity,
   RefreshCw,
+  Bot,
 } from "lucide-react";
 import { AuthUser } from "../lib/api/types";
 
@@ -31,7 +32,8 @@ export type AdminPage =
   | "salesProfitability"
   | "opsProductivity"
   | "opsProductivityTrend"
-  | "cashCycleTrend";
+  | "cashCycleTrend"
+  | "aiSettings";
 
 interface AdminSidebarProps {
   currentPage: AdminPage;
@@ -288,6 +290,28 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
             }
           />
           <span className="text-sm">روند چرخه عملیاتی و نقد</span>
+        </button>
+
+        <div className="my-3 mx-1 border-t border-stone-800/80" />
+        <p className="px-3 mb-2 text-[10px] font-medium text-stone-500 uppercase tracking-widest">
+          تنظیمات
+        </p>
+        <button
+          type="button"
+          onClick={() => setPage("aiSettings")}
+          className={`w-full text-right px-3 py-2.5 flex items-center gap-3 rounded-lg transition-all duration-200 mb-1 ${
+            currentPage === "aiSettings"
+              ? "bg-amber-500/10 text-amber-400 font-semibold"
+              : "text-stone-300 hover:text-white hover:bg-stone-800/40"
+          }`}
+        >
+          <Bot
+            size={18}
+            className={
+              currentPage === "aiSettings" ? "text-amber-400" : "text-stone-400"
+            }
+          />
+          <span className="text-sm">تنظیمات هوش مصنوعی</span>
         </button>
 
         <div className="my-3 mx-1 border-t border-stone-800/80" />

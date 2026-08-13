@@ -18,6 +18,8 @@ import { FirmBalanceSheetModule } from './firm-balance-sheet/firm-balance-sheet.
 import { FirmPnlModule } from './firm-pnl/firm-pnl.module';
 import { FirmEquityValueModule } from './firm-equity-value/firm-equity-value.module';
 import { MarketDashboardModule } from './market-dashboard/market-dashboard.module';
+import { IndustryComparisonModule } from './industry-comparison/industry-comparison.module';
+import { AdminAiSettingsModule } from './admin-ai-settings/admin-ai-settings.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
@@ -36,6 +38,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
     AuthModule,
     UsersModule,
     AiModule,
+    AdminAiSettingsModule,
     HealthModule,
     PnlModule,
     BalanceSheetModule,
@@ -48,6 +51,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
     FirmPnlModule,
     FirmEquityValueModule,
     MarketDashboardModule,
+    IndustryComparisonModule,
   ],
   providers: [
     {

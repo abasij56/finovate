@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>برنامه‌ریزی پنل سازمانی — FINOVATE 360</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --admin: #b45309;
+      --admin-soft: #fffbeb;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #a16207;
+      --warn-bg: #fef3c7;
+      --miss: #b91c1c;
+      --miss-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Iran Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+      margin: 0 0 0.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      font-size: 1.18rem;
+      margin: 2.25rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--line);
+      color: var(--ink);
+    }
+    h3 {
+      font-size: 1rem;
+      margin: 1.25rem 0 0.5rem;
+      color: #334155;
+    }
+    p { margin: 0.55rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    code, .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86em;
+      background: #f1f5f9;
+      padding: 0.12em 0.4em;
+      border-radius: 4px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-partial { background: var(--warn-bg); color: var(--warn); }
+    .badge-miss { background: var(--miss-bg); color: var(--miss); }
+    .badge-corporate { background: var(--accent-soft); color: var(--accent); }
+    .badge-admin { background: var(--admin-soft); color: var(--admin); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      margin: 0.75rem 0;
+    }
+    .card-accent { border-right: 4px solid var(--accent); }
+    .card-admin { border-right: 4px solid var(--admin); background: var(--admin-soft); }
+    .card h3 { margin: 0 0 0.45rem; font-size: 1rem; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    ul, ol { margin: 0.4rem 0; padding-right: 1.3rem; }
+    li { margin: 0.25rem 0; }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem 1.1rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      direction: ltr;
+      text-align: left;
+      margin: 0.75rem 0;
+    }
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .toc ol { margin: 0.5rem 0 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .diagram {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 1.1rem 1.2rem;
+      border-radius: 10px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+      white-space: pre;
+    }
+    .tree {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      font-size: 0.92rem;
+    }
+    .tree ul { list-style: none; padding-right: 1rem; }
+    .tree > ul { padding-right: 0; }
+    .note {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+      margin: 1rem 0;
+    }
+    .note-warn {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>برنامه‌ریزی پنل سازمانی (FINOVATE 360)</h1>
+    <p class="meta">
+      تاریخ: ۱۴۰۵/۰۵/۲۱ (۱۲ آگوست ۲۰۲۶) ·
+      checkpoint: <code>a0d43d6</code> ·
+      بکاپ DB: <code>backups/finovate-2026-08-12-pre-corporate-dashboard.sql</code>
+    </p>
+
+    <p>
+      این سند خلاصهٔ وضعیت فعلی منو و بخش‌های پنل سازمانی، مقایسه با داشبوردهای Admin،
+      و پیشنهاد ساختار جدید برای کار آینده است.
+    </p>
+
+    <nav class="toc" aria-label="فهرست">
+      <strong>فهرست</strong>
+      <ol>
+        <li><a href="#two-panels">دو پنل جدا در پروژه</a></li>
+        <li><a href="#corporate-menu">منوی فعلی سازمانی</a></li>
+        <li><a href="#admin-dashboards">داشبوردهای Admin</a></li>
+        <li><a href="#industry-comparison">«مقایسه با صنعت» در سازمانی</a></li>
+        <li><a href="#comparison-matrix">ماتریس همپوشانی و تفاوت</a></li>
+        <li><a href="#files-to-change">فایل‌های مورد نیاز برای تغییر منو</a></li>
+        <li><a href="#proposed-menu">پیشنهاد ساختار منوی جدید</a></li>
+        <li><a href="#decisions">تصمیم‌های کلیدی</a></li>
+        <li><a href="#next-steps">قدم بعدی</a></li>
+      </ol>
+    </nav>
+
+    <!-- ── 1 ── -->
+    <h2 id="two-panels">۱. دو پنل جدا در پروژه</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>پنل</th>
+          <th>کاربر</th>
+          <th>فایل منو</th>
+          <th>روتینگ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-corporate">FINOVATE 360</span> سازمانی</td>
+          <td><code>CORPORATE</code></td>
+          <td><code>fv-front/components/Sidebar.tsx</code></td>
+          <td><code>fv-front/App.tsx</code></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-admin">FINOVATE Admin</span></td>
+          <td><code>ADMIN</code></td>
+          <td><code>fv-front/components/AdminSidebar.tsx</code></td>
+          <td><code>fv-front/components/AdminPanel.tsx</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      اگر هدف «داشبورد سازمانی» است، تمرکز روی <strong>Sidebar + enum صفحات</strong> است.
+      Admin جداست و الان داشبوردهای واقعی بازار (market BI) را دارد.
+    </p>
+
+    <!-- ── 2 ── -->
+    <h2 id="corporate-menu">۲. منوی فعلی سازمانی</h2>
+    <p>ساختار فعلی در <code>Sidebar.tsx</code> (آرایهٔ <code>navItems</code>):</p>
+
+    <div class="tree">
+      <ul>
+        <li>📊 <strong>گزارشگری</strong> (قابل باز/بسته)
+          <ul>
+            <li>گزارشات کلان اقتصادی → <code>Page.MacroEconomic</code></li>
+            <li>گزارشات اقتصادی صنایع → <code>Page.IndustryEconomic</code></li>
+          </ul>
+        </li>
+        <li>🧠 <strong>تحلیل اقتصادی و استراتژیک</strong> (قابل باز/بسته)
+          <ul>
+            <li>ورودی داده‌های مالی → <code>Page.DataEntry</code></li>
+            <li>مقایسه با صنعت → <code>Page.IndustryComparison</code></li>
+            <li>مشاهده اطلاعات تحلیل مالی → <code>Page.FinancialAnalysis</code></li>
+            <li>تحلیل استراتژیک AI → <code>Page.AiStrategic</code></li>
+          </ul>
+        </li>
+        <li>📈 مدل‌سازی و برنامه‌ریزی مالی → <code>Page.Modeling</code></li>
+        <li>🏛 تهیه Master Budget → <code>Page.MasterBudget</code></li>
+        <li>🏢 پروفایل کاربر → <code>Page.UserProfile</code></li>
+        <li>👤 اطلاعات کاربر → <code>Page.UserAccount</code></li>
+      </ul>
+    </div>
+
+    <p>صفحات در <code>fv-front/types.ts</code> (enum <code>Page</code>) و در <code>App.tsx</code> (<code>renderContent</code>) رندر می‌شوند.</p>
+
+    <h3>enum صفحات فعلی</h3>
+    <pre>Page.MacroEconomic
+Page.IndustryEconomic
+Page.DataEntry
+Page.IndustryComparison
+Page.Modeling
+Page.MasterBudget
+Page.AiStrategic
+Page.FinancialAnalysis
+Page.UserAccount
+Page.UserProfile</pre>
+
+    <!-- ── 3 ── -->
+    <h2 id="admin-dashboards">۳. داشبوردهای Admin (داده واقعی)</h2>
+    <p>در Admin، بخش <strong>«داشبوردها»</strong> با API زنده کار می‌کند:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>منو</th>
+          <th>کامپوننت</th>
+          <th>KPIهای اصلی</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>صنعت در یک نگاه</td>
+          <td><code>AdminIndustryGlance</code></td>
+          <td>ارزش بازار، حقوق مالکانه، سرمایه به‌کاررفته، فروش، سود عملیاتی/خالص، نسبت‌ها</td>
+        </tr>
+        <tr>
+          <td>سودآوری و فروش</td>
+          <td><code>AdminSalesProfitability</code></td>
+          <td>فروش، حاشیه عملیاتی/خالص + روند سالانه</td>
+        </tr>
+        <tr>
+          <td>بازده و بهره‌وری عملیات</td>
+          <td><code>AdminOpsProductivity</code></td>
+          <td>CCC، DIO/DSO/DPO، ROIC، گردش سرمایه، بازده مورد انتظار</td>
+        </tr>
+        <tr>
+          <td>روند بازده و بهره‌وری</td>
+          <td><code>AdminOpsProductivityTrend</code></td>
+          <td>روند ROIC، حاشیه عملیاتی، گردش سرمایه</td>
+        </tr>
+        <tr>
+          <td>روند چرخه عملیاتی و نقد</td>
+          <td><code>AdminCashCycleTrend</code></td>
+          <td>روند CCC و اجزای DIO / DSO / DPO</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card card-admin">
+      <h3>API و دسترسی</h3>
+      <ul>
+        <li>Endpoint پایه: <code>/market-dashboard/*</code></li>
+        <li>کلاینت فرانت: <code>fv-front/lib/api/market-dashboard.api.ts</code></li>
+        <li>بک‌اند: <code>fv-back/src/market-dashboard/</code></li>
+        <li>دسترسی فعلی: فقط <code>RoleName.ADMIN</code> (در <code>market-dashboard.controller.ts</code>)</li>
+        <li>فیلترها: سال مالی، صنعت، شرکت بورسی (multi-select)</li>
+      </ul>
+    </div>
+
+    <!-- ── 4 ── -->
+    <h2 id="industry-comparison">۴. «مقایسه با صنعت» در سازمانی</h2>
+    <p>
+      کامپوننت <code>IndustryComparison.tsx</code> سه تب دارد، اما <strong>همه با mock data</strong> کار می‌کنند
+      (بدون اتصال به API):
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>تب</th>
+          <th>محتوا</th>
+          <th>وضعیت داده</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>نمودار رادار رقابتی</td>
+          <td>شرکت vs میانگین صنعت (حاشیه سود، ROE، گردش دارایی، پوشش بهره، نسبت جاری …)</td>
+          <td><span class="badge badge-partial">Mock</span></td>
+        </tr>
+        <tr>
+          <td>ماتریس GE (پورتفوی)</td>
+          <td>جذابیت بازار × توان رقابتی — محصولات نمونه</td>
+          <td><span class="badge badge-partial">Mock</span></td>
+        </tr>
+        <tr>
+          <td>بنچ‌مارک و نقاط بهبود</td>
+          <td>شکاف عملکردی + پیشنهاد استراتژیک (حفظ مزیت / بهبود)</td>
+          <td><span class="badge badge-partial">Mock</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note note-warn">
+      <strong>همپوشانی:</strong>
+      تب «بنچمارک صنعت» در <code>DataEntry.tsx</code> هم دادهٔ mock مشابه دارد.
+      در بازطراحی منو بهتر است این دو بخش ادغام یا از هم تفکیک شوند.
+    </div>
+
+    <!-- ── 5 ── -->
+    <h2 id="comparison-matrix">۵. ماتریس همپوشانی و تفاوت</h2>
+
+    <div class="diagram">┌─────────────────────────────────────────────────────────────────┐
+│                    FINOVATE 360 (سازمانی)                        │
+├──────────────────┬──────────────────┬───────────────────────────┤
+│ گزارشگری         │ تحلیل/استراتژیک  │ مدل‌سازی / بودجه          │
+│ Macro/Industry   │ DataEntry (PnL/BS)│ Simulation, MasterBudget  │
+│ Economic         │ IndustryComparison│                           │
+│                  │ FinancialAnalysis │                           │
+│                  │ AiStrategic       │                           │
+└──────────────────┴──────────────────┴───────────────────────────┘
+         │                    │                    │
+         ▼                    ▼                    ▼
+   گزارش کلان/صنعت      داده شرکت + بنچمارک    سناریو و بودجه
+   (نمودار/گزارش)       (PnL/BS واقعی API)     (mock/محلی)
+
+┌─────────────────────────────────────────────────────────────────┐
+│                    FINOVATE Admin — داشبوردها                    │
+├─────────────────────────────────────────────────────────────────┤
+│ industry-glance │ sales-profitability │ ops-productivity │ trends│
+│ (داده بازار بورس، فیلتر سال/صنعت/شرکت)                          │
+└─────────────────────────────────────────────────────────────────┘</div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>موضوع</th>
+          <th>سازمانی</th>
+          <th>Admin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>داده شرکت (PnL/BS)</td>
+          <td><span class="badge badge-ok">✅ DataEntry + API</span></td>
+          <td><span class="badge badge-ok">✅ جداول مدیریت</span></td>
+        </tr>
+        <tr>
+          <td>تحلیل مالی شرکت</td>
+          <td><span class="badge badge-ok">✅ FinancialAnalysis</span> (API واقعی، فقط CORPORATE)</td>
+          <td><span class="badge badge-miss">❌</span></td>
+        </tr>
+        <tr>
+          <td>مقایسه با صنعت</td>
+          <td><span class="badge badge-partial">⚠️ UI mock</span></td>
+          <td><span class="badge badge-partial">⚠️ KPI تجمیعی، نه radar/GE</span></td>
+        </tr>
+        <tr>
+          <td>داشبورد بازار</td>
+          <td><span class="badge badge-miss">❌</span></td>
+          <td><span class="badge badge-ok">✅ ۵ داشبورد</span></td>
+        </tr>
+        <tr>
+          <td>AI استراتژیک</td>
+          <td><span class="badge badge-ok">✅ AiStrategic</span></td>
+          <td><span class="badge badge-miss">❌</span></td>
+        </tr>
+        <tr>
+          <td>گزارشات کلان/صنعت</td>
+          <td><span class="badge badge-partial">⚠️ MacroEconomic, IndustryEconomic</span></td>
+          <td><span class="badge badge-miss">❌</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── 6 ── -->
+    <h2 id="files-to-change">۶. فایل‌های مورد نیاز برای تغییر منو</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>فایل</th>
+          <th>نقش</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>fv-front/components/Sidebar.tsx</code></td>
+          <td>ساختار، برچسب و گروه‌بندی آیتم‌های منو</td>
+        </tr>
+        <tr>
+          <td><code>fv-front/types.ts</code></td>
+          <td>اضافه/حذف مقادیر <code>Page</code> enum</td>
+        </tr>
+        <tr>
+          <td><code>fv-front/App.tsx</code></td>
+          <td>import کامپوننت‌ها + <code>switch</code> در <code>renderContent</code></td>
+        </tr>
+        <tr>
+          <td>کامپوننت‌های جدید (اختیاری)</td>
+          <td>مثلاً reuse/adapt از Admin dashboards برای سازمانی</td>
+        </tr>
+        <tr>
+          <td><code>fv-back/src/market-dashboard/market-dashboard.controller.ts</code></td>
+          <td>در صورت نیاز: باز کردن API برای <code>CORPORATE</code> با scope محدود</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── 7 ── -->
+    <h2 id="proposed-menu">۷. پیشنهاد ساختار منوی جدید</h2>
+    <p>یک مدل منطقی برای «داشبورد سازمانی» (برای بحث و تأیید):</p>
+
+    <div class="tree">
+      <ul>
+        <li>📊 <strong>داشبوردها</strong> <span class="badge badge-corporate">گروه جدید</span>
+          <ul>
+            <li>صنعت در یک نگاه</li>
+            <li>سودآوری و فروش</li>
+            <li>بازده و بهره‌وری</li>
+            <li>روندها (CCC / ROIC)</li>
+          </ul>
+        </li>
+        <li>📈 <strong>گزارشگری</strong>
+          <ul>
+            <li>کلان اقتصادی</li>
+            <li>اقتصادی صنایع</li>
+          </ul>
+        </li>
+        <li>🔍 <strong>تحلیل و مقایسه</strong>
+          <ul>
+            <li>ورود داده مالی (PnL/BS)</li>
+            <li>تحلیل مالی شرکت</li>
+            <li>مقایسه با صنعت (radar + benchmark)</li>
+            <li>تحلیل AI</li>
+          </ul>
+        </li>
+        <li>🎯 <strong>برنامه‌ریزی</strong>
+          <ul>
+            <li>مدل‌سازی / سناریو</li>
+            <li>Master Budget</li>
+          </ul>
+        </li>
+        <li>⚙️ <strong>تنظیمات</strong>
+          <ul>
+            <li>پروفایل / صنعت فعال</li>
+            <li>اطلاعات کاربر</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-accent">
+        <h3>مزایای این ساختار</h3>
+        <ul>
+          <li>داشبوردها در یک گروه مشخص و قابل دسترس</li>
+          <li>تفکیک «گزارش» از «تحلیل» و «برنامه‌ریزی»</li>
+          <li>هم‌راستایی با Admin بدون ادغام دو پنل</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>ریسک‌ها / نکات</h3>
+        <ul>
+          <li>نیاز به تصمیم دربارهٔ scope داده (شرکت خود vs بازار)</li>
+          <li>احتمال تکرار UI بین Admin و Corporate</li>
+          <li>باید API و فیلترها برای CORPORATE تعریف شود</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ── 8 ── -->
+    <h2 id="decisions">۸. تصمیم‌های کلیدی</h2>
+
+    <div class="card">
+      <h3>۱. داشبوردهای Admin به سازمانی بیایند؟</h3>
+      <ul>
+        <li><strong>بله</strong> → API برای <code>CORPORATE</code> باز شود (scoped به صنعت/شرکت کاربر)</li>
+        <li><strong>خیر</strong> → فقط UI جدید با دادهٔ PnL/BS خود شرکت</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>۲. «مقایسه با صنعت» چه باشد؟</h3>
+      <ul>
+        <li>همان radar / GE / benchmark با داده واقعی</li>
+        <li>یا زیرمجموعهٔ داشبوردها</li>
+        <li>یا merge با <code>FinancialAnalysis</code></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>۳. فیلترها</h3>
+      <p>
+        Admin: سال / صنعت / شرکت بورسی (multi-select).<br />
+        سازمانی (پیشنهادی): <strong>صنعت فعال کاربر</strong> + <strong>داده PnL/BS خود شرکت</strong>
+        + در صورت نیاز benchmark صنعت از market data.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>۴. حذف / ادغام</h3>
+      <ul>
+        <li>«ورود داده» و «تحلیل مالی» نزدیک‌اند — می‌توان زیر یک گروه قرار داد</li>
+        <li>«پروفایل کاربر» و «اطلاعات کاربر» تا حدی تکراری‌اند</li>
+        <li>بنچمارک mock در <code>DataEntry</code> با <code>IndustryComparison</code> ادغام شود</li>
+      </ul>
+    </div>
+
+    <!-- ── 9 ── -->
+    <h2 id="next-steps">۹. قدم بعدی</h2>
+    <ol>
+      <li>تأیید <strong>ساختار منوی نهایی</strong> (لیست دقیق آیتم‌ها و برچسب‌ها)</li>
+      <li>تصمیم: آیا ۵ داشبورد Admin در سازمانی هم نمایش داده شوند؟</li>
+      <li>تصمیم: «مقایسه با صنعت» mock بماند یا به API وصل شود؟</li>
+      <li>پیاده‌سازی: Sidebar → types → App → (در صورت نیاز) backend roles</li>
+    </ol>
+
+    <div class="note">
+      <strong>Checkpoint:</strong>
+      قبل از شروع کار، کامیت
+      <code>a0d43d6</code>
+      و بکاپ
+      <code>finovate-2026-08-12-pre-corporate-dashboard.sql</code>
+      گرفته شده است.
+    </div>
+
+    <footer>
+      FINOVATE · سند برنامه‌ریزی پنل سازمانی ·
+      <code>doc/corporate-dashboard-planning.html</code>
+    </footer>
+  </div>
+</body>
+</html>

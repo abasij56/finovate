@@ -30,7 +30,8 @@ export class FiscalYearsController {
   constructor(private readonly fiscalYearsService: FiscalYearsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List fiscal years (admin only)' })
+  @Roles(RoleName.ADMIN, RoleName.CORPORATE)
+  @ApiOperation({ summary: 'List fiscal years' })
   list(@Query() query: ListFiscalYearsQueryDto) {
     return this.fiscalYearsService.list(query);
   }

@@ -3,6 +3,7 @@ import {
   NotFoundException,
   UnauthorizedException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 import { StreamableFile } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
@@ -59,6 +60,119 @@ export class UsersService {
     });
 
     return mapUserToAuthenticated(user);
+  }
+
+  async listMyIndustries(userId: string) {
+    const links = await this.prisma.userIndustry.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'asc' },
+      include: { industry: { select: { id: true, name: true, indCode: true } } },
+    });
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { activeIndustryId: true },
+    });
+
+    const items = await Promise.all(
+      links.map(async (link) => {
+        const [pnlCount, bsCount] = await Promise.all([
+          this.prisma.pnlEntry.count({
+            where: { userId, industryId: link.industryId },
+          }),
+          this.prisma.balanceSheetEntry.count({
+            where: { userId, industryId: link.industryId },
+          }),
+        ]);
+        const hasRecords = pnlCount + bsCount > 0;
+        return {
+          id: link.industry.id,
+          name: link.industry.name,
+          indCode: link.industry.indCode,
+          isActive: link.industryId === user?.activeIndustryId,
+          hasRecords,
+          pnlCount,
+          balanceSheetCount: bsCount,
+          linkedAt: link.createdAt,
+        };
+      }),
+    );
+
+    return { items };
+  }
+
+  async addMyIndustry(userId: string, industryId: string) {
+    const industry = await this.prisma.industry.findUnique({
+      where: { id: industryId },
+    });
+    if (!industry) {
+      throw new NotFoundException('Industry not found');
+    }
+
+    const existing = await this.prisma.userIndustry.findUnique({
+      where: { userId_industryId: { userId, industryId } },
+    });
+    if (existing) {
+      throw new ConflictException('Industry is already linked to this user');
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { activeIndustryId: true },
+    });
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.userIndustry.create({
+        data: { userId, industryId },
+      });
+
+      if (!user?.activeIndustryId) {
+        await tx.user.update({
+          where: { id: userId },
+          data: { activeIndustryId: industryId },
+        });
+      }
+    });
+
+    return this.listMyIndustries(userId);
+  }
+
+  async removeMyIndustry(userId: string, industryId: string) {
+    const link = await this.prisma.userIndustry.findUnique({
+      where: { userId_industryId: { userId, industryId } },
+    });
+    if (!link) {
+      throw new NotFoundException('Industry is not linked to this user');
+    }
+
+    const [pnlCount, bsCount] = await Promise.all([
+      this.prisma.pnlEntry.count({ where: { userId, industryId } }),
+      this.prisma.balanceSheetEntry.count({ where: { userId, industryId } }),
+    ]);
+    if (pnlCount + bsCount > 0) {
+      throw new BadRequestException(
+        'Cannot remove industry that has financial records',
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.userIndustry.delete({
+        where: { userId_industryId: { userId, industryId } },
+      });
+
+      const user = await tx.user.findUnique({
+        where: { id: userId },
+        select: { activeIndustryId: true },
+      });
+      if (user?.activeIndustryId === industryId) {
+        await tx.user.update({
+          where: { id: userId },
+          data: { activeIndustryId: null },
+        });
+      }
+    });
+
+    return { deleted: true };
   }
 
   async updateMe(userId: string, dto: UpdateUserDto) {

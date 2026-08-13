@@ -1,12 +1,10 @@
-import React, { useState } from "react";
-import { Page, UserType } from "../types";
-import { AuthUser } from "../lib/api/types";
+import React, { useEffect, useState } from "react";
+import { Page } from "../types";
 import {
   BarChart3,
   BrainCircuit,
   TrendingUp,
   Landmark,
-  ChevronDown,
   ChevronLeft,
   Factory,
   Globe,
@@ -14,31 +12,53 @@ import {
   Scale,
   RefreshCw,
   Sparkles,
-  User,
-  LogOut,
   Building2,
   LineChart,
+  FileSpreadsheet,
+  Calculator,
+  Trophy,
+  LayoutDashboard,
+  Gauge,
+  Activity,
 } from "lucide-react";
+
+const DATA_ENTRY_PAGES: Page[] = [
+  Page.DataEntryPnl,
+  Page.DataEntryBs,
+  Page.DataEntryAssumptions,
+  Page.DataEntryIndustry,
+  Page.MyIndustries,
+];
+
+const DASHBOARD_PAGES: Page[] = [
+  Page.IndustryGlance,
+  Page.SalesProfitability,
+  Page.OpsProductivity,
+  Page.OpsProductivityTrend,
+  Page.CashCycleTrend,
+];
 
 interface SidebarProps {
   currentPage: Page;
   setPage: (page: Page) => void;
-  setUserType: (type: UserType) => void;
-  user?: AuthUser | null;
-  onLogout?: () => Promise<void>;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({
-  currentPage,
-  setPage,
-  setUserType,
-  user,
-  onLogout,
-}) => {
+const Sidebar: React.FC<SidebarProps> = ({ currentPage, setPage }) => {
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
+    dataEntry: true,
+    dashboards: true,
     reporting: true,
     analysis: true,
   });
+
+  useEffect(() => {
+    if (DATA_ENTRY_PAGES.includes(currentPage)) {
+      setOpenMenus((prev) => ({ ...prev, dataEntry: true }));
+    }
+    if (DASHBOARD_PAGES.includes(currentPage)) {
+      setOpenMenus((prev) => ({ ...prev, dashboards: true }));
+    }
+  }, [currentPage]);
 
   const toggleMenu = (menu: string) => {
     setOpenMenus((prev) => ({ ...prev, [menu]: !prev[menu] }));
@@ -46,9 +66,76 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   const navItems = [
     {
+      id: "dataEntry",
+      label: "ورود اطلاعات",
+      icon: <Database size={18} />,
+      maxHeight: "max-h-80",
+      children: [
+        {
+          id: Page.DataEntryPnl,
+          label: "سود و زیان (P&L)",
+          icon: <FileSpreadsheet size={16} />,
+        },
+        {
+          id: Page.DataEntryBs,
+          label: "ترازنامه (Balance Sheet)",
+          icon: <Scale size={16} />,
+        },
+        {
+          id: Page.DataEntryAssumptions,
+          label: "مفروضات و رشد",
+          icon: <Calculator size={16} />,
+        },
+        {
+          id: Page.DataEntryIndustry,
+          label: "بنچ‌مارک صنعت",
+          icon: <Trophy size={16} />,
+        },
+        {
+          id: Page.MyIndustries,
+          label: "صنایع من",
+          icon: <Factory size={16} />,
+        },
+      ],
+    },
+    {
+      id: "dashboards",
+      label: "داشبوردها",
+      icon: <LayoutDashboard size={18} />,
+      maxHeight: "max-h-96",
+      children: [
+        {
+          id: Page.IndustryGlance,
+          label: "صنعت در یک نگاه",
+          icon: <LayoutDashboard size={16} />,
+        },
+        {
+          id: Page.SalesProfitability,
+          label: "سودآوری و فروش",
+          icon: <TrendingUp size={16} />,
+        },
+        {
+          id: Page.OpsProductivity,
+          label: "بازده و بهره‌وری عملیات",
+          icon: <Gauge size={16} />,
+        },
+        {
+          id: Page.OpsProductivityTrend,
+          label: "روند بازده و بهره‌وری",
+          icon: <Activity size={16} />,
+        },
+        {
+          id: Page.CashCycleTrend,
+          label: "روند چرخه عملیاتی و نقد",
+          icon: <RefreshCw size={16} />,
+        },
+      ],
+    },
+    {
       id: "reporting",
       label: "گزارشگری",
       icon: <BarChart3 size={18} />,
+      maxHeight: "max-h-64",
       children: [
         {
           id: Page.MacroEconomic,
@@ -66,12 +153,8 @@ const Sidebar: React.FC<SidebarProps> = ({
       id: "analysis",
       label: "تحلیل اقتصادی و استراتژیک",
       icon: <BrainCircuit size={18} />,
+      maxHeight: "max-h-80",
       children: [
-        {
-          id: Page.DataEntry,
-          label: "ورودی داده‌های مالی",
-          icon: <Database size={16} />,
-        },
         {
           id: Page.IndustryComparison,
           label: "مقایسه با صنعت",
@@ -81,6 +164,11 @@ const Sidebar: React.FC<SidebarProps> = ({
           id: Page.FinancialAnalysis,
           label: "مشاهده اطلاعات تحلیل مالی",
           icon: <LineChart size={16} />,
+        },
+        {
+          id: Page.FinancialScenarioAnalysis,
+          label: "تحلیل مالی",
+          icon: <Calculator size={16} />,
         },
         {
           id: Page.AiStrategic,
@@ -104,16 +192,10 @@ const Sidebar: React.FC<SidebarProps> = ({
       label: "پروفایل کاربر",
       icon: <Building2 size={18} />,
     },
-    {
-      id: Page.UserAccount,
-      label: "اطلاعات کاربر",
-      icon: <User size={18} />,
-    },
   ];
 
   return (
     <div className="w-72 bg-[#0f172a] h-screen sticky top-0 flex flex-col shadow-xl overflow-hidden border-l border-slate-800/60 z-50">
-      {/* Branding */}
       <div className="px-6 py-8 flex items-center gap-3">
         <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center font-bold text-white text-lg shadow-lg shadow-blue-500/20 shrink-0">
           F
@@ -126,10 +208,10 @@ const Sidebar: React.FC<SidebarProps> = ({
         </h1>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-4 space-y-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+      <nav className="flex-1 overflow-y-auto px-4 pb-4 space-y-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         {navItems.map((item) => {
           if (item.children) {
+            const panelMaxHeight = item.maxHeight ?? "max-h-64";
             return (
               <div key={item.id} className="mb-1">
                 <button
@@ -149,7 +231,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 <div
                   className={`overflow-hidden transition-all duration-300 ease-in-out ${
                     openMenus[item.id]
-                      ? "max-h-64 opacity-100 mt-1"
+                      ? `${panelMaxHeight} opacity-100 mt-1`
                       : "max-h-0 opacity-0"
                   }`}
                 >
@@ -202,49 +284,6 @@ const Sidebar: React.FC<SidebarProps> = ({
           );
         })}
       </nav>
-
-      {/* Footer / Account Type */}
-      <div className="p-5 border-t border-slate-800/60 bg-[#0b1120]">
-        <div className="bg-slate-800/30 rounded-xl p-4 border border-slate-700/30">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-slate-500 text-[11px] font-medium uppercase tracking-widest">
-              نوع حساب
-            </p>
-            <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 text-[10px] rounded-full border border-blue-500/20">
-              {user?.role === "ADMIN" ? "Admin" : "Enterprise"}
-            </span>
-          </div>
-          <p className="text-slate-200 font-bold text-sm mb-1 truncate">
-            {user?.fullName ?? "سازمانی / شرکتی"}
-          </p>
-          <p className="text-slate-500 text-[11px] mb-4 truncate">
-            {user?.email}
-          </p>
-          <button
-            onClick={() => setPage(Page.UserAccount)}
-            className="w-full text-[12px] text-slate-300 hover:text-white transition-colors flex items-center gap-2 justify-center py-2 bg-slate-800/50 hover:bg-slate-700/50 rounded-lg mb-2"
-          >
-            <User size={12} />
-            اطلاعات کاربر
-          </button>
-          <button
-            onClick={() => setUserType(UserType.None)}
-            className="w-full text-[12px] text-slate-400 hover:text-white transition-colors flex items-center gap-2 justify-center py-2 bg-slate-800/50 hover:bg-slate-700/50 rounded-lg mb-2"
-          >
-            <RefreshCw size={12} />
-            تغییر نوع حساب
-          </button>
-          {onLogout && (
-            <button
-              onClick={() => void onLogout()}
-              className="w-full text-[12px] text-rose-400 hover:text-rose-300 transition-colors flex items-center gap-2 justify-center py-2 bg-rose-500/10 hover:bg-rose-500/20 rounded-lg"
-            >
-              <LogOut size={12} />
-              خروج
-            </button>
-          )}
-        </div>
-      </div>
     </div>
   );
 };

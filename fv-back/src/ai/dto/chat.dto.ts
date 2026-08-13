@@ -1,5 +1,14 @@
-import { IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
+import {
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { AIProviderType } from '../constants/ai-provider.type';
+import { AITaskType } from '../constants/ai-task.type';
 
 export class ChatDto {
   @ApiProperty({ example: 'تحلیل SWOT برای شرکت تولیدی' })
@@ -22,4 +31,14 @@ export class ChatDto {
   @Min(0)
   @Max(2)
   temperature?: number;
+
+  @ApiPropertyOptional({ enum: AITaskType })
+  @IsOptional()
+  @IsEnum(AITaskType)
+  task?: AITaskType;
+
+  @ApiPropertyOptional({ enum: AIProviderType })
+  @IsOptional()
+  @IsEnum(AIProviderType)
+  provider?: AIProviderType;
 }

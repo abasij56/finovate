@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>برنامه عملیاتی Master Budget</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #a16207;
+      --warn-bg: #fef3c7;
+      --miss: #b91c1c;
+      --miss-bg: #fee2e2;
+      --info: #1e40af;
+      --info-bg: #dbeafe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Iran Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      padding: 2rem 1.25rem;
+    }
+    header.hero .wrap { padding-top: 0; padding-bottom: 0; }
+    header.hero h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    header.hero .meta {
+      color: rgba(255,255,255,0.8);
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    h2 {
+      font-size: 1.18rem;
+      margin: 2.25rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--line);
+    }
+    h3 {
+      font-size: 1rem;
+      margin: 1.35rem 0 0.5rem;
+      color: #334155;
+    }
+    p { margin: 0.55rem 0; }
+    ul, ol { margin: 0.4rem 0 0.8rem; padding-right: 1.4rem; }
+    li { margin: 0.3rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.6rem 0.8rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: #fafbfc; }
+    code, pre {
+      font-family: "Cascadia Code", Consolas, monospace;
+      direction: ltr;
+      text-align: left;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      margin: 0.75rem 0;
+      white-space: pre;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.15rem 1.35rem;
+      margin: 1rem 0;
+    }
+    .callout {
+      border-radius: 8px;
+      padding: 0.95rem 1.15rem;
+      margin: 1rem 0;
+      border-right: 4px solid;
+    }
+    .callout-ok { background: var(--ok-bg); border-color: var(--ok); }
+    .callout-warn { background: var(--warn-bg); border-color: var(--warn); }
+    .callout-miss { background: var(--miss-bg); border-color: var(--miss); }
+    .callout-info { background: var(--info-bg); border-color: var(--info); }
+    .badge {
+      display: inline-block;
+      padding: 0.12rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge-star { background: #fce7f3; color: #9d174d; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0 1.5rem;
+    }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .toc ol { margin: 0.4rem 0 0; padding-right: 1.3rem; }
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>برنامه عملیاتی Master Budget</h1>
+    <p class="meta">
+      طرح واقعی‌سازی صفحه «تهیه Master Budget استراتژیک» —
+      تبدیل دموی DCF به بودجه و پیش‌بینی متصل به داده سازمان
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="toc">
+    <strong>فهرست</strong>
+    <ol>
+      <li><a href="#principle">اصل طراحی</a></li>
+      <li><a href="#sources">منبع حقیقت</a></li>
+      <li><a href="#inputs">ورودی‌های نهایی صفحه</a></li>
+      <li><a href="#engine">موتور محاسبه پیشنهادی</a></li>
+      <li><a href="#outputs">خروجی‌های صفحه</a></li>
+      <li><a href="#architecture">معماری پیشنهادی</a></li>
+      <li><a href="#phases">برنامه فازبندی‌شده</a></li>
+      <li><a href="#decisions">تصمیم‌های باز</a></li>
+      <li><a href="#order">ترتیب پیشنهادی اجرا</a></li>
+    </ol>
+  </div>
+
+  <section id="principle" class="card">
+    <h2 style="margin-top:0">اصل طراحی</h2>
+    <p>
+      صفحه فعلی سه اسلایدر و چند نمودار ساختگی دارد.
+      نسخه واقعی باید دو لایه داشته باشد:
+    </p>
+    <ol>
+      <li>
+        <strong>Master Budget عملیاتی</strong> —
+        پیش‌بینی چندساله فروش، هزینه، سود، سرمایه در گردش، سرمایه‌گذاری و جریان نقد
+      </li>
+      <li>
+        <strong>ارزش‌گذاری استراتژیک (DCF)</strong> —
+        فقط روی خروجی بودجه سوار شود؛ نه روی عددهای hardcode
+      </li>
+    </ol>
+    <div class="callout callout-info">
+      DCF نتیجه بودجه است، نه جایگزین آن.
+    </div>
+  </section>
+
+  <section id="sources">
+    <h2>منبع حقیقت</h2>
+    <p>مقادیر پایه باید از داده موجود بیاید، نه از UI mock:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>منبع</th>
+          <th>نقش در بودجه</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>PnlEntry</code></td>
+          <td>فروش، COGS، سود عملیاتی، مالیات</td>
+        </tr>
+        <tr>
+          <td><code>BalanceSheetEntry</code></td>
+          <td>سرمایه در گردش، وام، دارایی</td>
+        </tr>
+        <tr>
+          <td><code>GET /financial-analysis</code></td>
+          <td>WACC، ROIC، CCC، Firm D/E</td>
+        </tr>
+        <tr>
+          <td>صفحه <strong>تحلیل مالی</strong></td>
+          <td>مفروضات سناریویی قابل‌انتقال</td>
+        </tr>
+        <tr>
+          <td><code>IndustryYearConstant</code></td>
+          <td>تورم، loan rate، beta</td>
+        </tr>
+        <tr>
+          <td>تب مفروضات (فعلاً mock)</td>
+          <td>نرخ رشد مورد انتظار — باید واقعی و ذخیره‌شونده شود</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="inputs">
+    <h2>ورودی‌های نهایی صفحه</h2>
+
+    <h3>بالای صفحه</h3>
+    <ul>
+      <li>صنعت فعال</li>
+      <li>سال پایه</li>
+      <li>افق بودجه: ۳ یا ۵ سال</li>
+      <li>وضعیت کامل‌بودن داده</li>
+    </ul>
+
+    <h3>مفروضات اصلی</h3>
+    <ul>
+      <li>نرخ رشد فروش سالانه</li>
+      <li>مسیر حاشیه ناخالص</li>
+      <li>مسیر حاشیه SG&amp;A / عملیاتی</li>
+      <li>DIO / DSO / DPO هدف</li>
+      <li>برنامه CapEx یا رشد دارایی ثابت عملیاتی <span class="badge badge-star">*</span></li>
+      <li>نرخ هزینه بدهی</li>
+      <li>نسبت هدف D/E یا سیاست تأمین مالی <span class="badge badge-star">*</span></li>
+      <li>نرخ مالیات</li>
+      <li>WACC — پیش‌فرض از تحلیل مالی؛ قابل override</li>
+      <li>رشد دائم Terminal <span class="badge badge-star">*</span></li>
+    </ul>
+    <div class="callout callout-warn">
+      فیلدهای ستاره‌دار ابتدا با توضیح موقت و fallback وارد شوند.
+    </div>
+  </section>
+
+  <section id="engine">
+    <h2>موتور محاسبه پیشنهادی</h2>
+    <p>برای هر سال <code>t = 1..N</code>:</p>
+    <pre>Sale_t = Sale_0 × (1 + g)^t
+  یا مسیر رشد سال‌به‌سال کاربر
+
+COGS_t = Sale_t × (1 − GrossMargin_t)
+OpProfit_t = Sale_t × OpMargin_t
+NOPAT_t = OpProfit_t × (1 − Tax)
+
+Inventory_t = DIO_t/365 × COGS_t
+Receivables_t = DSO_t/365 × Sale_t
+Payables_t = DPO_t/365 × COGS_t
+OPWC_t = Inventory + Receivables − Payables
+ΔOPWC_t = OPWC_t − OPWC_(t-1)
+
+FixedAssets_t = FixedAssets_(t-1) × (1 + CapExGrowth)
+  یا FixedAssets_(t-1) + CapEx_t − Depreciation_t *
+
+FCFF_t ≈ NOPAT_t − CapEx_net_t − ΔOPWC_t</pre>
+
+    <p>سپس DCF:</p>
+    <pre>PV = Σ FCFF_t / (1+WACC)^t
+TV = FCFF_n × (1+g_terminal) / (WACC − g_terminal)
+Enterprise Value = PV + PV(TV)</pre>
+
+    <h3>قواعد مهم</h3>
+    <ul>
+      <li>اگر <code>WACC &lt;= g_terminal</code> محاسبه قطع و خطا نشان داده شود</li>
+      <li>رشد فروش اسلایدر باید واقعاً جدول و نمودار را عوض کند</li>
+      <li>دکمه «اجرای مجدد» باید preview واقعی بزند، نه دکمه تزئینی</li>
+    </ul>
+  </section>
+
+  <section id="outputs">
+    <h2>خروجی‌های صفحه</h2>
+
+    <h3>جدول بودجه چندساله</h3>
+    <ul>
+      <li>فروش</li>
+      <li>COGS</li>
+      <li>سود عملیاتی</li>
+      <li>NOPAT</li>
+      <li>سرمایه در گردش</li>
+      <li>تغییر WC</li>
+      <li>CapEx / دارایی ثابت</li>
+      <li>FCFF</li>
+      <li>در صورت امکان: Interest، سود خالص، بدهی</li>
+    </ul>
+
+    <h3>داشبورد</h3>
+    <ul>
+      <li>نمودار درآمد / هزینه / سود</li>
+      <li>نمودار FCFF</li>
+      <li>کارت Enterprise Value</li>
+      <li>اسپرد ROIC در برابر WACC در افق بودجه</li>
+      <li>هشدار نقدینگی اگر CCC یا ΔOPWC بد شود</li>
+    </ul>
+
+    <h3>مقایسه سناریو</h3>
+    <p>حداقل سه سناریو:</p>
+    <ul>
+      <li>پایه</li>
+      <li>خوش‌بینانه</li>
+      <li>بدبینانه</li>
+    </ul>
+    <p>یا انتقال مستقیم از صفحه «تحلیل مالی».</p>
+  </section>
+
+  <section id="architecture">
+    <h2>معماری پیشنهادی</h2>
+    <p>فرمول‌ها در فرانت تکرار نشوند.</p>
+    <pre>GET  /master-budget/baseline?referenceYear=1404
+POST /master-budget/preview
+POST /master-budget
+GET  /master-budget
+GET  /master-budget/:id</pre>
+
+    <h3>مدل ذخیره</h3>
+    <pre>MasterBudgetPlan
+- userId
+- industryId
+- referenceYear
+- horizonYears
+- name
+- assumptions
+- yearlyProjection[]
+- valuationSnapshot
+- formulaVersion</pre>
+
+    <p>نسخه فرمول مثلاً:</p>
+    <pre>master-budget-v1</pre>
+  </section>
+
+  <section id="phases">
+    <h2>برنامه فازبندی‌شده</h2>
+
+    <h3>فاز ۰ — صادق‌سازی UI فعلی</h3>
+    <ul>
+      <li>مشخص شود کدام کنترل‌ها واقعاً اثر دارند</li>
+      <li>دکمه بی‌اثر یا اسلایدر بی‌اثر حذف/درست شود</li>
+      <li>برچسب «دمو» تا زمان اتصال داده</li>
+    </ul>
+
+    <h3>فاز ۱ — پایه واقعی <span class="badge badge-ok">نقطه عملیاتی‌شدن</span></h3>
+    <ul>
+      <li>بارگذاری Sale/COGS/OpProfit/Tax از سال مرجع</li>
+      <li>WACC از <code>financial-analysis</code></li>
+      <li>رشد از مفروضات ذخیره‌شده کاربر</li>
+      <li>ساخت جدول ۵ساله و FCFF ساده</li>
+      <li>DCF روی همین خروجی</li>
+    </ul>
+
+    <h3>فاز ۲ — بودجه کامل‌تر</h3>
+    <ul>
+      <li>مسیر سال‌به‌سال برای margin و CCC</li>
+      <li>ΔOPWC واقعی</li>
+      <li>CapEx و دارایی ثابت عملیاتی</li>
+      <li>اتصال به فیلد <code>netOperatingFixedAssets</code></li>
+    </ul>
+
+    <h3>فاز ۳ — سناریو و ذخیره</h3>
+    <ul>
+      <li>ذخیره چند بودجه</li>
+      <li>مقایسه سناریوها</li>
+      <li>ورود از صفحه تحلیل مالی</li>
+    </ul>
+
+    <h3>فاز ۴ — AI</h3>
+    <ul>
+      <li>AI فقط روی خروجی قطعی بودجه حرف بزند</li>
+      <li>تفسیر رشد، فشار نقد، ارزش‌آفرینی، و توصیه‌های اجرایی</li>
+      <li>بدون محاسبه مستقل عدد</li>
+    </ul>
+
+    <h3>فاز ۵ — تست تطبیقی</h3>
+    <ul>
+      <li>تست با داده واقعی یک شرکت نمونه</li>
+      <li>حساسیت به g، WACC، terminal growth</li>
+      <li>تست خطای <code>WACC &lt;= g</code></li>
+    </ul>
+  </section>
+
+  <section id="decisions">
+    <h2>تصمیم‌هایی که اول باید بگیرید</h2>
+    <ol>
+      <li>
+        افق پیش‌فرض ۳ سال باشد یا ۵ سال؟
+        <br />پیشنهاد: پیش‌فرض ۵، قابل تغییر به ۳.
+      </li>
+      <li>
+        واحد نمایش میلیارد تومان بماند یا میلیون ریال مثل بقیه سیستم؟
+        <br />پیشنهاد: با بقیه سیستم یکسان شود؛ میلیون ریال در محاسبه، نمایش قابل تبدیل.
+      </li>
+      <li>
+        Master Budget محصول‌محور باشد یا شرکت‌محور؟
+        <br />پیشنهاد شروع: شرکت‌محور روی صنعت فعال. سبد چندمحصولی بعداً.
+      </li>
+      <li>
+        Terminal Growth از کجا بیاید؟
+        <br />پیشنهاد:
+        <code>min(expectedGrowth, inflationRate × 0.5)</code>
+        به‌عنوان پیش‌فرض محافظه‌کارانه، قابل ویرایش.
+      </li>
+    </ol>
+  </section>
+
+  <section id="order" class="card">
+    <h2 style="margin-top:0">ترتیب پیشنهادی اجرا</h2>
+    <ol>
+      <li>واقعی‌کردن تب مفروضات و ذخیره <code>expectedGrowth</code></li>
+      <li>ساخت <code>master-budget.calculator</code></li>
+      <li>API baseline/preview</li>
+      <li>بازنویسی صفحه فعلی روی داده واقعی</li>
+      <li>افزودن CapEx و WC کامل</li>
+      <li>ذخیره سناریو</li>
+      <li>AI</li>
+    </ol>
+    <div class="callout callout-ok">
+      ملاک: صفحه فعلی mock معیار نیست؛ بودجه متصل به داده سازمان و DCF مشتق از آن معیار است.
+    </div>
+  </section>
+
+  <footer>
+    FINOVATE 360 — مستند Master Budget<br />
+    مسیر: <code>doc/master-budget/برنامه-عملیاتی-Master-Budget.html</code>
+  </footer>
+
+</main>
+</body>
+</html>

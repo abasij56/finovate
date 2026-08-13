@@ -3,6 +3,7 @@ import {
   AuthUser,
   UpdateUserPayload,
   ChangePasswordPayload,
+  MyIndustriesResponse,
 } from './types';
 
 export const MAX_AVATAR_SIZE_BYTES = 50 * 1024;
@@ -41,5 +42,23 @@ export const usersApi = {
       method: 'PATCH',
       body: JSON.stringify({ industryId }),
     });
+  },
+
+  listMyIndustries() {
+    return apiRequest<MyIndustriesResponse>('/users/me/industries');
+  },
+
+  addMyIndustry(industryId: string) {
+    return apiRequest<MyIndustriesResponse>('/users/me/industries', {
+      method: 'POST',
+      body: JSON.stringify({ industryId }),
+    });
+  },
+
+  removeMyIndustry(industryId: string) {
+    return apiRequest<{ deleted: boolean }>(
+      `/users/me/industries/${industryId}`,
+      { method: 'DELETE' },
+    );
   },
 };

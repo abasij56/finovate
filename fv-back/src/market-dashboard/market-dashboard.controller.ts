@@ -14,25 +14,25 @@ import { Roles } from '../common/decorators/roles.decorator';
 @ApiCookieAuth('finovate_access_token')
 @Controller('market-dashboard')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(RoleName.ADMIN)
+@Roles(RoleName.ADMIN, RoleName.CORPORATE)
 export class MarketDashboardController {
   constructor(private readonly marketDashboardService: MarketDashboardService) {}
 
   @Get('industry-glance')
-  @ApiOperation({ summary: 'Industry-at-a-glance KPIs (admin only)' })
+  @ApiOperation({ summary: 'Industry-at-a-glance KPIs' })
   industryGlance(@Query() query: IndustryGlanceQueryDto) {
     return this.marketDashboardService.industryGlance(query);
   }
 
   @Get('sales-profitability')
-  @ApiOperation({ summary: 'Sales & profitability dashboard (admin only)' })
+  @ApiOperation({ summary: 'Sales & profitability dashboard' })
   salesProfitability(@Query() query: IndustryGlanceQueryDto) {
     return this.marketDashboardService.salesProfitability(query);
   }
 
   @Get('ops-productivity')
   @ApiOperation({
-    summary: 'Return & operational productivity dashboard (admin only)',
+    summary: 'Return & operational productivity dashboard',
   })
   opsProductivity(@Query() query: IndustryGlanceQueryDto) {
     return this.marketDashboardService.opsProductivity(query);
@@ -41,7 +41,7 @@ export class MarketDashboardController {
   @Get('ops-productivity-trend')
   @ApiOperation({
     summary:
-      'Return & productivity trend (ROIC / OPmargin / turnover) — admin only. Empty filters = all.',
+      'Return & productivity trend (ROIC / OPmargin / turnover). Empty filters = all.',
   })
   opsProductivityTrend(@Query() query: MarketDashboardFilterQueryDto) {
     return this.marketDashboardService.opsProductivityTrend(query);
@@ -50,7 +50,7 @@ export class MarketDashboardController {
   @Get('cash-cycle-trend')
   @ApiOperation({
     summary:
-      'Operating & cash-cycle trend (CCC / DIO / DSO / DPO) — admin only. Empty year = all years.',
+      'Operating & cash-cycle trend (CCC / DIO / DSO / DPO). Empty year = all years.',
   })
   cashCycleTrend(@Query() query: MarketDashboardFilterQueryDto) {
     return this.marketDashboardService.cashCycleTrend(query);

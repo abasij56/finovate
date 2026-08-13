@@ -13,6 +13,7 @@ import AdminSalesProfitability from "./AdminSalesProfitability";
 import AdminOpsProductivity from "./AdminOpsProductivity";
 import AdminOpsProductivityTrend from "./AdminOpsProductivityTrend";
 import AdminCashCycleTrend from "./AdminCashCycleTrend";
+import AdminAiSettings from "./AdminAiSettings";
 import UserAvatar from "./UserAvatar";
 import { useAuth } from "../context/AuthContext";
 
@@ -73,6 +74,10 @@ const AdminPanel: React.FC = () => {
       title: "روند چرخه‌های عملیاتی و چرخه وجه نقد",
       subtitle: "روند CCC و اجزای DIO / DSO / DPO",
     },
+    aiSettings: {
+      title: "تنظیمات هوش مصنوعی",
+      subtitle: "پرووایدر پیش‌فرض، کلیدها، مدل‌ها و override تسک‌ها",
+    },
   };
 
   const header = pageTitles[currentPage];
@@ -103,6 +108,8 @@ const AdminPanel: React.FC = () => {
         return <AdminOpsProductivityTrend />;
       case "cashCycleTrend":
         return <AdminCashCycleTrend />;
+      case "aiSettings":
+        return <AdminAiSettings />;
       case "account":
         return <UserAccount />;
       default:

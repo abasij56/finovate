@@ -1,22 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { AiProviderFactory } from './providers/ai-provider.factory';
 import { ChatDto } from './dto/chat.dto';
+import { AIRouter } from './router/ai.router';
 
 @Injectable()
 export class AiService {
-  constructor(
-    private readonly providerFactory: AiProviderFactory,
-    private readonly config: ConfigService,
-  ) {}
+  constructor(private readonly router: AIRouter) {}
 
   async chat(dto: ChatDto) {
-    const provider = this.providerFactory.getProvider();
-    const defaultModel = this.config.get<string>(
-      'GAPGPT_DEFAULT_MODEL',
-      'gpt-4o',
-    );
-
     const messages = [
       ...(dto.context
         ? [{ role: 'system' as const, content: dto.context }]
@@ -24,10 +14,19 @@ export class AiService {
       { role: 'user' as const, content: dto.prompt },
     ];
 
-    return provider.chatCompletion({
-      model: dto.model ?? defaultModel,
+    const result = await this.router.chatCompletion({
       messages,
+      model: dto.model,
       temperature: dto.temperature,
+      task: dto.task,
+      provider: dto.provider,
     });
+
+    return {
+      content: result.content,
+      model: result.model,
+      provider: result.provider,
+      decision: result.decision,
+    };
   }
 }

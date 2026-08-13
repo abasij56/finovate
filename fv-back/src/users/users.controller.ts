@@ -6,6 +6,7 @@ import {
   Delete,
   Body,
   Query,
+  Param,
   UseGuards,
   UseInterceptors,
   UploadedFile,
@@ -99,6 +100,38 @@ export class UsersController {
     @Body() dto: SetActiveIndustryDto,
   ) {
     return this.usersService.setActiveIndustry(user.id, dto.industryId);
+  }
+
+  @Get('me/industries')
+  @Roles(RoleName.CORPORATE)
+  @ApiOperation({
+    summary: 'List linked industries with record status (corporate users)',
+  })
+  listMyIndustries(@CurrentUser() user: AuthenticatedUser) {
+    return this.usersService.listMyIndustries(user.id);
+  }
+
+  @Post('me/industries')
+  @Roles(RoleName.CORPORATE)
+  @ApiOperation({ summary: 'Link an industry to current corporate user' })
+  addMyIndustry(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: SetActiveIndustryDto,
+  ) {
+    return this.usersService.addMyIndustry(user.id, dto.industryId);
+  }
+
+  @Delete('me/industries/:industryId')
+  @Roles(RoleName.CORPORATE)
+  @ApiOperation({
+    summary:
+      'Unlink industry if it has no PnL/BS records (corporate users)',
+  })
+  removeMyIndustry(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('industryId') industryId: string,
+  ) {
+    return this.usersService.removeMyIndustry(user.id, industryId);
   }
 
   @Patch('me/password')

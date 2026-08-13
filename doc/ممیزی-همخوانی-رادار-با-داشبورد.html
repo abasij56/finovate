@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ممیزی همخوانی رادار با داشبورد بازار</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --admin: #b45309;
+      --admin-soft: #fffbeb;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #a16207;
+      --warn-bg: #fef3c7;
+      --miss: #b91c1c;
+      --miss-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Iran Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+      margin: 0 0 0.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      font-size: 1.18rem;
+      margin: 2.25rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--line);
+      color: var(--ink);
+    }
+    h3 {
+      font-size: 1rem;
+      margin: 1.25rem 0 0.5rem;
+      color: #334155;
+    }
+    p { margin: 0.55rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    code, .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86em;
+      background: #f1f5f9;
+      padding: 0.12em 0.4em;
+      border-radius: 4px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-partial { background: var(--warn-bg); color: var(--warn); }
+    .badge-miss { background: var(--miss-bg); color: var(--miss); }
+    .badge-corporate { background: var(--accent-soft); color: var(--accent); }
+    .badge-admin { background: var(--admin-soft); color: var(--admin); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      margin: 0.75rem 0;
+    }
+    .card-accent { border-right: 4px solid var(--accent); }
+    .card-ok { border-right: 4px solid var(--ok); }
+    .card-warn { border-right: 4px solid var(--warn); background: var(--warn-bg); }
+    .card h3 { margin: 0 0 0.45rem; font-size: 1rem; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    ul, ol { margin: 0.4rem 0; padding-right: 1.3rem; }
+    li { margin: 0.25rem 0; }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem 1.1rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      direction: ltr;
+      text-align: left;
+      margin: 0.75rem 0;
+    }
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .toc ol { margin: 0.5rem 0 0; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .note {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+      margin: 1rem 0;
+    }
+    .note-warn {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+    }
+    .quote {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-right: 4px solid var(--muted);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      color: #334155;
+      font-size: 0.92rem;
+      margin: 1rem 0;
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>ممیزی همخوانی رادار با داشبورد بازار</h1>
+    <p class="meta">
+      مقایسه با صنعت · تب رادار رقابتی ·
+      تاریخ: ۱۴۰۵/۰۵/۲۱ (۱۲ آگوست ۲۰۲۶) ·
+      مرتبط با:
+      <a href="./طرح-نمودار-رادار-رقابتی.html">طرح نمودار رادار رقابتی</a>
+      (بدون تغییر آن فایل)
+    </p>
+
+    <div class="quote">
+      <strong>سؤال ممیزی:</strong>
+      داده‌هایی که از صنعت برای مقایسه با دادهٔ سازمان می‌آید، مطابق داده‌های داشبورد باشد و دوگانگی نداشته باشد.
+    </div>
+
+    <nav class="toc">
+      <strong>فهرست</strong>
+      <ol>
+        <li><a href="#verdict">نتیجهٔ چک دقیق</a></li>
+        <li><a href="#aligned">آنچه هم‌راستا است</a></li>
+        <li><a href="#divergence">جایی که دوگانگی / تفاوت هست</a></li>
+        <li><a href="#summary-table">جمع‌بندی اطمینان</a></li>
+        <li><a href="#should-align">یکسان‌سازی با داشبورد خوب است یا بد؟</a></li>
+        <li><a href="#practical">پیشنهاد عملی</a></li>
+      </ol>
+    </nav>
+
+    <!-- ── 1 ── -->
+    <h2 id="verdict">۱. نتیجهٔ چک دقیق</h2>
+    <div class="card card-warn">
+      <h3>حکم</h3>
+      <p style="margin:0">
+        رادار با داشبورد بازار <strong>کامل مطابق نیست</strong>.
+        چند محور هم‌راستا هستند؛ چند محور عمداً یا سهواً تعریف متفاوت دارند.
+      </p>
+    </div>
+    <p>
+      منبع دادهٔ صنعت درست است (جداول بازار: <code>FirmPnlEntry</code> /
+      <code>FirmBalanceSheetEntry</code>)،
+      اما برای بعضی KPIها فرمول یا روش تجمیع با صفحات داشبورد ادمین یکی نیست.
+    </p>
+
+    <!-- ── 2 ── -->
+    <h2 id="aligned">۲. آنچه هم‌راستا است (سمت صنعت)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>محور رادار</th>
+          <th>منبع داشبورد</th>
+          <th>وضعیت</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>حاشیه عملیاتی</td>
+          <td><code>sales-profitability</code> / <code>ops-productivity</code></td>
+          <td>
+            <span class="badge badge-ok">هم‌راستا</span>
+            همان تعریف: فروش + <code>opIncome+opCost</code> →
+            <code>opProfit / Sale</code>
+          </td>
+        </tr>
+        <tr>
+          <td>CCC</td>
+          <td><code>ops-productivity</code></td>
+          <td>
+            <span class="badge badge-ok">هم‌راستا</span>
+            همان سرفصل‌ها و همان DIO / DSO / DPO
+          </td>
+        </tr>
+        <tr>
+          <td>Sale / COGS / Tax / NetIncome (اجزای میانی)</td>
+          <td>همان فیلترهای سرفصل / لایه</td>
+          <td>
+            <span class="badge badge-ok">هم‌راستا</span>
+            منطق یکسان (کد کپی‌شده، نه موتور مشترک import‌شده)
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      برای این‌ها فرمول خط‌به‌خط با موتور داشبورد یکی است؛ یعنی دوگانگیِ تعریفی ندارند.
+    </p>
+
+    <!-- ── 3 ── -->
+    <h2 id="divergence">۳. جایی که دوگانگی / تفاوت هست</h2>
+
+    <h3>۳.۱ ROIC و گردش سرمایه — تعریف متفاوت از داشبورد</h3>
+    <div class="grid-2">
+      <div class="card card-admin">
+        <h3>داشبورد (<code>ops-productivity</code>)</h3>
+        <ul>
+          <li>سرمایه = <strong>بازار</strong> (<code>investedCapitalMarket</code>)</li>
+          <li>
+            <code>ROIC = OPmargin × (Sale / IC_market) × (1 + taxRate)</code>
+          </li>
+        </ul>
+      </div>
+      <div class="card card-accent">
+        <h3>رادار (وضعیت فعلی)</h3>
+        <ul>
+          <li>سرمایه = <strong>دفتری</strong> (<code>investedCapitalBook</code>)</li>
+          <li><code>ROIC = NOPAT / IC_book</code></li>
+          <li>گردش = <code>Sale / IC_book</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="note note-warn">
+      عدد ROIC / گردش رادار با صفحهٔ «بازده و بهره‌وری» داشبورد
+      <strong>یکی نمی‌شود</strong>، حتی برای همان شرکت / سال.
+      علت: پایهٔ سرمایه متفاوت است (بازاری در برابر دفتری).
+    </div>
+
+    <h3>۳.۲ تجمیع صنعت — روش متفاوت</h3>
+    <ul>
+      <li>
+        <strong>داشبورد:</strong>
+        معمولاً جمع کل صنعت، بعد نسبت
+        (مثلاً حاشیه روی مجموع فروش).
+      </li>
+      <li>
+        <strong>رادار:</strong>
+        KPI هر شرکت → بعد <strong>میانه</strong>
+        (یا میانگین / میانگین وزنی).
+      </li>
+    </ul>
+    <p>
+      حتی برای <code>opMargin</code> که فرمولش یکی است،
+      «نقطه صنعت» رادار ≠ KPI همان صنعت در داشبورد ادمین
+      (مگر <code>weightedMean</code> که به جمع‌وزنی نزدیک‌تر است).
+    </p>
+
+    <h3>۳.۳ محورهایی که اصلاً KPI داشبورد نیستند</h3>
+    <ul>
+      <li>
+        <strong>حاشیه ناخالص</strong> و <strong>ROE</strong>:
+        از همان داده بازار ساخته شده‌اند،
+        ولی صفحهٔ داشبورد معادل آماده‌ای برای مقایسهٔ یک‌به‌یک ندارد.
+      </li>
+    </ul>
+
+    <h3>۳.۴ سمت سازمان در برابر صنعت</h3>
+    <p>
+      سازمان از <code>PnlEntry</code> / <code>BalanceSheetEntry</code> خلاصه می‌آید؛
+      صنعت از سرفصل‌های سلسله‌مراتبی بازار.
+      تعریف عملیاتی نزدیک است، ولی منبع و ساختار حساب‌ها یکی نیست —
+      این محدودیت مدل داده است، نه باگ رادار.
+    </p>
+
+    <!-- ── 4 ── -->
+    <h2 id="summary-table">۴. جمع‌بندی اطمینان</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>سؤال</th>
+          <th>جواب</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>آیا داده صنعت از همان جداول بازار می‌آید؟</td>
+          <td><span class="badge badge-ok">بله</span> <code>FirmPnl</code> / <code>FirmBS</code></td>
+        </tr>
+        <tr>
+          <td>آیا همه محورها همان عدد داشبورد را می‌دهند؟</td>
+          <td><span class="badge badge-miss">خیر</span></td>
+        </tr>
+        <tr>
+          <td>خطر دوگانگی جدی کجاست؟</td>
+          <td>
+            <span class="badge badge-partial">ROIC و گردش</span>
+            (دفتری در برابر بازاری) +
+            <span class="badge badge-partial">روش تجمیع</span>
+            (میانه در برابر جمع صنعت)
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card card-ok">
+      <h3>وضعیت پیاده‌سازی یکسان‌سازی (بعد از ممیزی)</h3>
+      <ul>
+        <li>حاشیه عملیاتی و CCC سمت صنعت از موتورهای داشبورد (<code>sales-profitability</code> / <code>ops-productivity</code>) استفاده می‌کنند.</li>
+        <li>CCC سمت سازمان با همان الگوی DIO/DSO/DPO داشبورد هم‌تراز شد.</li>
+        <li>ROIC و گردش سرمایه روی <strong>IC دفتری</strong> برای هر دو سمت (شکل فرمول ops-productivity، بدون وابستگی به MarketCap).</li>
+        <li>ROE دو طرف: <code>NOPAT / BookEquity</code>.</li>
+        <li>برچسب UI: «دفتری» + «میانه شرکت‌های صنعت» + توضیح پایهٔ مقایسه.</li>
+      </ul>
+    </div>
+
+    <div class="note">
+      اگر هدف «عین عدد داشبورد» باشد:
+      ROIC / گردش باید به تعریف بازار (<code>ops-productivity</code>) برگردد،
+      و برای نقطه صنعت یا منطق جمع‌کل داشبورد استفاده شود
+      یا صریحاً برچسب «میانه شرکت‌ها» بماند تا با KPI تجمیعی داشبورد قاطی نشود.
+      <strong>تصمیم محصولی اعمال‌شده:</strong>
+      یکسان‌سازی سازمان↔صنعت داخل رادار با سرمایه دفتری؛ نه کپی کور ROIC بازاری داشبورد.
+    </div>
+
+    <!-- ── 5 ── -->
+    <h2 id="should-align">۵. یکسان‌سازی با داشبورد خوب است یا بد؟</h2>
+    <div class="card card-ok">
+      <h3>حکم کوتاه</h3>
+      <p style="margin:0">
+        <strong>خوب است — با یک شرط.</strong>
+      </p>
+    </div>
+
+    <p>
+      یکسان‌سازی با داشبورد <strong>خوب</strong> است اگر هدف رادار این باشد:
+      «همان زبانی که در ادمین برای صنعت می‌بینم، اینجا کنار شرکت خودم ببینم.»
+      آن‌وقت دوگانگی اعداد گیج‌کننده می‌شود و اعتماد به سیستم پایین می‌آید.
+    </p>
+    <p>
+      یکسان‌سازی <strong>بد</strong> است فقط اگر رادار مجبور شود از تعاریفی استفاده کند
+      که برای شرکت سازمانی قابل محاسبه نیست.
+      مثلاً ROIC بازاری داشبورد به <code>MarketCap</code> نیاز دارد؛
+      شرکت سازمانی ارزش بازار ندارد.
+      اگر آنجا را کورکورانه یکی کنید، یا سمت شرکت خالی می‌ماند یا با تقریب غلط پر می‌شود.
+    </p>
+
+    <!-- ── 6 ── -->
+    <h2 id="practical">۶. پیشنهاد عملی</h2>
+    <ul>
+      <li>
+        <strong>بله، یکسان کنید</strong>
+        برای چیزهایی که دو طرف دارند:
+        حاشیه عملیاتی، CCC، و در صورت امکان حاشیه ناخالص.
+      </li>
+      <li>
+        برای <strong>ROIC / گردش سرمایه</strong> یکی از این دو:
+        <ul>
+          <li>
+            نسخهٔ <strong>دفتری</strong> را در رادار نگه دارید و در UI بنویسید
+            «دفتری (قابل مقایسه با داده سازمانی)»؛ یا
+          </li>
+          <li>
+            فقط سمت صنعت را مثل داشبورد <strong>بازاری</strong> نشان دهید
+            و سمت شرکت را با نزدیک‌ترین معادل دفتری — با برچسب جدا.
+          </li>
+        </ul>
+      </li>
+      <li>
+        <strong>تجمیع:</strong>
+        میانه برای رادار رقابتی خوب است؛
+        فقط انتظار نداشته باشید عین KPI جمع‌کل داشبورد باشد.
+        در UI بنویسید «میانه شرکت‌های صنعت».
+      </li>
+    </ul>
+
+    <div class="card card-accent">
+      <h3>خلاصه نهایی</h3>
+      <p style="margin:0">
+        یکسان‌سازی با داشبورد از نظر محصول <strong>خوب</strong> است؛
+        یکسان‌سازی کور برای متریک‌هایی که شرکت سازمانی دادهٔ بازار ندارد
+        <strong>بد</strong> است.
+        جایی که تعریف یکی می‌شود، باید یکی شود؛
+        جایی که نمی‌شود، برچسب شفاف بزنید نه فرمول دومِ بی‌نام.
+      </p>
+    </div>
+
+    <footer>
+      سند ممیزی · FINOVATE 360 ·
+      فایل: <code>doc/ممیزی-همخوانی-رادار-با-داشبورد.html</code>
+      · طرح رادار جداگانه دست نخورده است:
+      <code>doc/طرح-نمودار-رادار-رقابتی.html</code>
+    </footer>
+  </div>
+</body>
+</html>

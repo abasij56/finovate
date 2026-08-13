@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>طرح اتصال داده و AI — تحلیل استراتژیک هوشمند</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #a16207;
+      --warn-bg: #fef3c7;
+      --miss: #b91c1c;
+      --miss-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Iran Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+      margin: 0 0 0.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      font-size: 1.18rem;
+      margin: 2.25rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--line);
+      color: var(--ink);
+    }
+    h3 {
+      font-size: 1rem;
+      margin: 1.25rem 0 0.5rem;
+      color: #334155;
+    }
+    p { margin: 0.55rem 0; }
+    ul, ol { margin: 0.4rem 0 0.8rem; padding-right: 1.35rem; }
+    li { margin: 0.25rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    code, .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86em;
+      background: #f1f5f9;
+      padding: 0.12em 0.4em;
+      border-radius: 4px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-partial { background: var(--warn-bg); color: var(--warn); }
+    .badge-miss { background: var(--miss-bg); color: var(--miss); }
+    .note {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+      font-size: 0.94rem;
+    }
+    .note-warn {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+    }
+    pre.diagram {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      direction: ltr;
+      text-align: left;
+    }
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .toc strong { display: block; margin-bottom: 0.4rem; }
+    .toc ol { margin: 0; padding-right: 1.25rem; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>طرح اتصال داده و AI — تحلیل استراتژیک هوشمند</h1>
+    <p class="meta">
+      صفحه <code>AiStrategic</code> · وصل به بک‌اند AI + نگاشت آیتم‌های صفحه به داده سازمانی ·
+      تاریخ: ۱۴۰۵/۰۵/۲۱ (۱۲ آگوست ۲۰۲۶) ·
+      مرتبط با:
+      <a href="./طرح-تحلیل-استراتژیک-هوشمند-AI.html">طرح کلی صفحه</a>
+      ·
+      <a href="./طرح-نمودار-رادار-رقابتی.html">رادار</a>
+      ·
+      <a href="./طرح-ماتریس-GE-رقابتی.html">ماتریس GE</a>
+      ·
+      <a href="./طرح-بنچمارک-نقاط-بهبود.html">بنچ‌مارک</a>
+    </p>
+
+    <div class="note note-warn">
+      هدف این سند: (۱) وصل همیشگی به <code>POST /ai/chat</code> با تسک
+      <code>STRATEGIC_ANALYSIS</code> و (۲) نگاشت کارت‌های «اتصالات فعال» به منابع واقعی سازمانی.
+    </div>
+
+    <nav class="toc">
+      <strong>فهرست</strong>
+      <ol>
+        <li><a href="#ai-backend">وصل به هوش مصنوعی بک‌اند</a></li>
+        <li><a href="#mapping">آیتم‌های صفحه ↔ داده سازمانی</a></li>
+        <li><a href="#blueprint">نقشه پیشنهادی (عملی)</a></li>
+        <li><a href="#summary">جمع‌بندی</a></li>
+      </ol>
+    </nav>
+
+    <!-- ── 1 ── -->
+    <h2 id="ai-backend">۱. وصل به هوش مصنوعی بک‌اند</h2>
+    <p>
+      مسیر تقریباً آماده است؛ مشکل اصلی شرط قدیمی کلید در فرانت است.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>الان</th>
+          <th>باید بشود</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>شرط <code>API_KEY</code> / <code>GEMINI_API_KEY</code> در فرانت</td>
+          <td>حذف شود</td>
+        </tr>
+        <tr>
+          <td>اگر کلید نباشد → گزارش mock قالب‌دار</td>
+          <td>
+            همیشه <code>aiApi.chat</code> /
+            <code>getStrategicAnalysis</code> با
+            <code>task: "STRATEGIC_ANALYSIS"</code>
+          </td>
+        </tr>
+        <tr>
+          <td>خروجی اغلب قالب ثابت UI</td>
+          <td>
+            پارس مقاوم JSON (مثل رادار/GE/بنچ‌مارک) + نمایش ساختاریافته
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      پرووایدر از <strong>تنظیمات AI ادمین</strong>
+      (و override تسک <code>STRATEGIC_ANALYSIS</code>) می‌آید؛
+      نیازی به کلید در فرانت نیست.
+    </p>
+
+    <!-- ── 2 ── -->
+    <h2 id="mapping">۲. آیتم‌های صفحه ↔ داده سازمانی</h2>
+    <p>
+      چهار کارت «اتصالات فعال» در <code>AiStrategic</code>:
+    </p>
+
+    <h3>الف) داده‌های کلان اقتصادی</h3>
+    <p>الان: دلار / تورم / نقدینگی mock</p>
+    <table>
+      <thead>
+        <tr>
+          <th>منبع واقعی</th>
+          <th>وضعیت</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>FiscalYear.inflationRate</code> / <code>riskFreeRate</code></td>
+          <td><span class="badge badge-ok">در دیتابیس هست</span></td>
+        </tr>
+        <tr>
+          <td>صفحه «گزارشات کلان اقتصادی»</td>
+          <td><span class="badge badge-partial">بیشتر UI ثابت، API اختصاصی ضعیف</span></td>
+        </tr>
+        <tr>
+          <td><code>IndustryYearConstant.inflationRate</code></td>
+          <td><span class="badge badge-ok">تورم محیط صنعت — جایگزین نسبی</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>وصل منطقی:</strong> سال مالی فعال + نرخ تورم/بدون‌ریسک از
+      <code>FiscalYear</code> (و در صورت نیاز ثابت صنعت).
+    </p>
+
+    <h3>ب) تحلیل شکاف و صنعت</h3>
+    <p>الان: مقایسه mock (حاشیه، ROE، …)</p>
+    <table>
+      <thead>
+        <tr>
+          <th>منبع واقعی</th>
+          <th>وضعیت</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            مقایسه با صنعت → رادار / بنچ‌مارک
+            (<code>/industry-comparison/radar</code>)
+          </td>
+          <td><span class="badge badge-ok">آماده و واقعی</span></td>
+        </tr>
+        <tr>
+          <td>صنعت فعال کاربر (<code>activeIndustry</code>)</td>
+          <td><span class="badge badge-ok">آماده</span></td>
+        </tr>
+        <tr>
+          <td>
+            مشاهده اطلاعات تحلیل مالی
+            (<code>/financial-analysis</code>
+          </td>
+          <td><span class="badge badge-ok">ROIC/WACC و … از PnL+BS</span></td>
+        </tr>
+        <tr>
+          <td>سود و زیان + ترازنامه سازمانی</td>
+          <td><span class="badge badge-ok">ورودی پایه همان تحلیل‌ها</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>بهترین وصل:</strong> همان <code>radar.axes</code>
+      (و در صورت تمایل نتیجه GE).
+    </p>
+
+    <h3>ج) سبد محصولات (GE Grid)</h3>
+    <p>الان: ۴ محصول الف–د mock</p>
+    <table>
+      <thead>
+        <tr>
+          <th>منبع واقعی</th>
+          <th>وضعیت</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            ماتریس GE فاز ۱
+            (<code>/industry-comparison/ge-matrix</code>)
+          </td>
+          <td>
+            <span class="badge badge-partial">یک نقطه «شرکت ما» — نه چند محصول</span>
+          </td>
+        </tr>
+        <tr>
+          <td>مدل SBU/محصول جدا</td>
+          <td><span class="badge badge-miss">وجود ندارد</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>وصل فعلی:</strong> موقعیت GE تک‌نقطه‌ای + استراتژی خانه ۹تایی.<br />
+      <strong>چند محصول واقعی:</strong> فقط بعد از تعریف داده SBU.
+    </p>
+
+    <h3>د) سناریو و برنامه‌ریزی مالی</h3>
+    <p>الان: «مفروضات ۵ ساله و DCF» نمایشی</p>
+    <table>
+      <thead>
+        <tr>
+          <th>منبع واقعی</th>
+          <th>وضعیت</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ورود اطلاعات → مفروضات و رشد</td>
+          <td><span class="badge badge-partial">بیشتر محلی/mock</span></td>
+        </tr>
+        <tr>
+          <td>شبیه‌سازی (<code>Simulation</code>)</td>
+          <td><span class="badge badge-partial">سناریو محلی + AI جدا</span></td>
+        </tr>
+        <tr>
+          <td>Master Budget</td>
+          <td><span class="badge badge-miss">جدا / ناقص برای این صفحه</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>وصل کوتاه‌مدت:</strong> مفروضات همین صفحه
+      (افق، ریسک، تأمین مالی، تمرکز) + خروجی تحلیل مالی.
+      DCF زنده هنوز منبع واحدی ندارد.
+    </p>
+
+    <!-- ── 3 ── -->
+    <h2 id="blueprint">۳. نقشه پیشنهادی (عملی)</h2>
+    <pre class="diagram">AiStrategic
+├── کلان          ← FiscalYear (+ در صورت نیاز IndustryYearConstant)
+├── شکاف/صنعت     ← industry-comparison/radar (+ اختیاری financial-analysis)
+├── GE            ← industry-comparison/ge-matrix (فاز ۱ تک‌نقطه)
+├── برنامه‌ریزی   ← انتخاب‌های کاربر در همین صفحه + Simulation (اختیاری)
+└── AI            ← POST /ai/chat  task=STRATEGIC_ANALYSIS</pre>
+    <p>
+      پروفایل‌های سناریو (تورم / WACC / GE / هزینه) همان‌ها می‌مانند؛
+      فقط <strong>ورودی پرامپت</strong> از mock به داده بالا عوض می‌شود.
+    </p>
+
+    <!-- ── 4 ── -->
+    <h2 id="summary">۴. جمع‌بندی</h2>
+    <ul>
+      <li>
+        <strong>وصل AI بک‌اند:</strong> بله، با حذف شرط کلید فرانت و استفاده
+        همیشگی از <code>/ai/chat</code>.
+      </li>
+      <li>
+        <strong>وصل داده:</strong> شکاف و GE الان بهترین کاندید واقعی‌اند؛
+        کلان از سال مالی؛ سبد چندمحصولی فعلاً قابل وصل کامل نیست؛
+        برنامه‌ریزی بیشتر از مفروضات خود صفحه.
+      </li>
+    </ul>
+
+    <footer>
+      سند طرح — Finovate 360 · اتصال داده و AI برای تحلیل استراتژیک هوشمند ·
+      مکمل <code>طرح-تحلیل-استراتژیک-هوشمند-AI.html</code>
+    </footer>
+  </div>
+</body>
+</html>

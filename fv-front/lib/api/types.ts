@@ -37,10 +37,29 @@ export interface ChangePasswordPayload {
   confirmPassword: string;
 }
 
+export interface MyIndustryItem {
+  id: string;
+  name: string;
+  indCode: string | null;
+  isActive: boolean;
+  hasRecords: boolean;
+  pnlCount: number;
+  balanceSheetCount: number;
+  linkedAt: string;
+}
+
+export interface MyIndustriesResponse {
+  items: MyIndustryItem[];
+}
+
 export interface AiChatResponse {
   content: string;
   model: string;
   provider: string;
+  decision?: {
+    provider: string;
+    reason: string;
+  };
 }
 
 export class ApiError extends Error {

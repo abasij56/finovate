@@ -1,11 +1,12 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { toPersianDigits } from "../types";
 import { pnlApi } from "../lib/api/pnl.api";
 import { PnlEntry, PnlEntryPayload } from "../lib/api/pnl.types";
 import { ApiError } from "../lib/api/types";
 import { useAuth } from "../context/AuthContext";
 import ActiveIndustryBanner from "./ActiveIndustryBanner";
-import { ArrowUpDown, Pencil, Plus, Trash2, X } from "lucide-react";
+import { SearchableSelect } from "./SearchableSelect";
+import { ArrowUpDown, Pencil, Trash2, X } from "lucide-react";
 
 type SortField = "year" | "revenue" | "opProfit" | "createdAt";
 type SortOrder = "asc" | "desc";
@@ -21,10 +22,10 @@ const emptyForm = (industryId: string): PnlEntryPayload => ({
 });
 
 interface PnlEntriesProps {
-  onLatestChange?: (entry: PnlEntry | null) => void;
+  onRegisterAdd?: (handler: (() => void) | null) => void;
 }
 
-const PnlEntries: React.FC<PnlEntriesProps> = ({ onLatestChange }) => {
+const PnlEntries: React.FC<PnlEntriesProps> = ({ onRegisterAdd }) => {
   const { user } = useAuth();
   const activeIndustryId = user?.activeIndustryId ?? null;
   const activeIndustryName = user?.activeIndustryName ?? null;
@@ -40,14 +41,44 @@ const PnlEntries: React.FC<PnlEntriesProps> = ({ onLatestChange }) => {
   const [formError, setFormError] = useState<string | null>(null);
 
   const [yearFilter, setYearFilter] = useState("");
+  const [availableYears, setAvailableYears] = useState<number[]>([]);
   const [sortBy, setSortBy] = useState<SortField>("year");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
+
+  const yearOptions = useMemo(
+    () =>
+      availableYears.map((y) => ({
+        value: String(y),
+        label: toPersianDigits(y),
+      })),
+    [availableYears],
+  );
+
+  const loadAvailableYears = useCallback(async () => {
+    if (!activeIndustryId) {
+      setAvailableYears([]);
+      return;
+    }
+    try {
+      const result = await pnlApi.list({
+        industryId: activeIndustryId,
+        sortBy: "year",
+        sortOrder: "desc",
+        limit: 100,
+      });
+      const years = [
+        ...new Set(result.items.map((item) => item.year)),
+      ].sort((a, b) => b - a);
+      setAvailableYears(years);
+    } catch {
+      setAvailableYears([]);
+    }
+  }, [activeIndustryId]);
 
   const loadEntries = useCallback(async () => {
     if (!activeIndustryId) {
       setEntries([]);
       setLoading(false);
-      onLatestChange?.(null);
       return;
     }
 
@@ -63,29 +94,41 @@ const PnlEntries: React.FC<PnlEntriesProps> = ({ onLatestChange }) => {
         limit: 100,
       });
       setEntries(result.items);
-      onLatestChange?.(result.items[0] ?? null);
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : "خطا در بارگذاری داده‌ها",
       );
       setEntries([]);
-      onLatestChange?.(null);
     } finally {
       setLoading(false);
     }
-  }, [activeIndustryId, yearFilter, sortBy, sortOrder, onLatestChange]);
+  }, [activeIndustryId, yearFilter, sortBy, sortOrder]);
+
+  useEffect(() => {
+    void loadAvailableYears();
+  }, [loadAvailableYears]);
 
   useEffect(() => {
     loadEntries();
   }, [loadEntries]);
 
-  const openCreate = () => {
+  const openCreate = useCallback(() => {
     if (!activeIndustryId) return;
     setEditingId(null);
     setForm(emptyForm(activeIndustryId));
     setFormError(null);
     setViewMode("form");
-  };
+  }, [activeIndustryId]);
+
+  useEffect(() => {
+    if (!onRegisterAdd) return;
+    if (viewMode === "list" && activeIndustryId) {
+      onRegisterAdd(openCreate);
+    } else {
+      onRegisterAdd(null);
+    }
+    return () => onRegisterAdd(null);
+  }, [onRegisterAdd, openCreate, viewMode, activeIndustryId]);
 
   const openEdit = (entry: PnlEntry) => {
     setEditingId(entry.id);
@@ -118,7 +161,7 @@ const PnlEntries: React.FC<PnlEntriesProps> = ({ onLatestChange }) => {
       }
       setViewMode("list");
       setEditingId(null);
-      await loadEntries();
+      await Promise.all([loadEntries(), loadAvailableYears()]);
     } catch (err) {
       setFormError(
         err instanceof ApiError ? err.message : "خطا در ذخیره اطلاعات",
@@ -132,7 +175,10 @@ const PnlEntries: React.FC<PnlEntriesProps> = ({ onLatestChange }) => {
     if (!confirm(`رکورد سال ${toPersianDigits(entry.year)} حذف شود؟`)) return;
     try {
       await pnlApi.remove(entry.id);
-      await loadEntries();
+      if (yearFilter === String(entry.year)) {
+        setYearFilter("");
+      }
+      await Promise.all([loadEntries(), loadAvailableYears()]);
     } catch (err) {
       alert(err instanceof ApiError ? err.message : "خطا در حذف");
     }
@@ -171,7 +217,7 @@ const PnlEntries: React.FC<PnlEntriesProps> = ({ onLatestChange }) => {
       <div className="rounded-2xl border border-amber-200 bg-amber-50 px-6 py-8 text-center">
         <p className="text-amber-800 font-bold mb-2">صنعت فعال انتخاب نشده</p>
         <p className="text-sm text-amber-700">
-          برای ورود و مشاهده داده‌های مالی، ابتدا از بخش «پروفایل کاربر» صنعت
+          برای ورود و مشاهده داده‌های مالی، ابتدا از بخش «صنایع من» صنعت
           فعال را انتخاب کنید.
         </p>
       </div>
@@ -261,36 +307,22 @@ const PnlEntries: React.FC<PnlEntriesProps> = ({ onLatestChange }) => {
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-left-4">
-      {activeIndustryName && (
-        <ActiveIndustryBanner industryName={activeIndustryName} mode="list" />
-      )}
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 pb-4 border-b border-slate-50">
-        <SectionHeader
-          title="اقلام صورت سود و زیان"
-          subtitle="مدیریت داده‌های سالانه — هر سال یک رکورد"
-        />
-        <button
-          type="button"
-          onClick={openCreate}
-          className="bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-blue-100 flex items-center gap-2 hover:bg-blue-700 transition-all shrink-0"
-        >
-          <Plus size={16} />
-          افزودن
-        </button>
-      </div>
-
-      <div className="flex flex-wrap gap-4 items-end">
-        <div className="space-y-1.5">
-          <label className="text-[10px] font-black text-slate-400 uppercase pr-1">
+      <div className="flex flex-wrap gap-4 items-center">
+        <div className="flex items-center gap-6">
+          <label className="text-xs font-bold text-slate-500 whitespace-nowrap">
             فیلتر سال
           </label>
-          <input
-            type="number"
-            value={yearFilter}
-            onChange={(e) => setYearFilter(e.target.value)}
-            placeholder="مثلاً ۱۴۰۳"
-            className="w-36 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-blue-500"
-          />
+          <div className="w-44">
+            <SearchableSelect
+              value={yearFilter}
+              onChange={setYearFilter}
+              options={yearOptions}
+              variant="inline"
+              allowEmpty
+              emptyLabel="همه سال‌ها"
+              placeholder="انتخاب سال"
+            />
+          </div>
         </div>
         {(yearFilter || sortBy !== "year" || sortOrder !== "desc") && (
           <button

@@ -6,22 +6,29 @@ import Login from "./components/Login";
 import MacroEconomic from "./components/MacroEconomic";
 import IndustryEconomic from "./components/IndustryEconomic";
 import DataEntry from "./components/DataEntry";
+import MyIndustries from "./components/MyIndustries";
 import IndustryComparison from "./components/IndustryComparison";
 import Modeling from "./components/Simulation";
 import MasterBudget from "./components/MasterBudget";
 import AiStrategic from "./components/AiStrategic";
 import FinancialAnalysis from "./components/FinancialAnalysis";
+import FinancialScenarioAnalysis from "./components/FinancialScenarioAnalysis";
 import UserAccount from "./components/UserAccount";
 import UserProfile from "./components/UserProfile";
-import UserAvatar from "./components/UserAvatar";
+import UserAccountMenu from "./components/UserAccountMenu";
 import AdminPanel from "./components/AdminPanel";
+import AdminIndustryGlance from "./components/AdminIndustryGlance";
+import AdminSalesProfitability from "./components/AdminSalesProfitability";
+import AdminOpsProductivity from "./components/AdminOpsProductivity";
+import AdminOpsProductivityTrend from "./components/AdminOpsProductivityTrend";
+import AdminCashCycleTrend from "./components/AdminCashCycleTrend";
 import { Search, Bell } from "lucide-react";
 import { useAuth, userTypeFromRole } from "./context/AuthContext";
 
 const App: React.FC = () => {
   const { user, isAuthenticated, isLoading, logout, avatarVersion } = useAuth();
   const [userType, setUserType] = useState<UserType>(UserType.None);
-  const [currentPage, setCurrentPage] = useState<Page>(Page.MacroEconomic);
+  const [currentPage, setCurrentPage] = useState<Page>(Page.DataEntryPnl);
 
   useEffect(() => {
     if (!isLoading && isAuthenticated && user && userType === UserType.None) {
@@ -113,8 +120,26 @@ const App: React.FC = () => {
         return <MacroEconomic />;
       case Page.IndustryEconomic:
         return <IndustryEconomic />;
-      case Page.DataEntry:
-        return <DataEntry />;
+      case Page.DataEntryPnl:
+        return <DataEntry activeTab="pnl" />;
+      case Page.DataEntryBs:
+        return <DataEntry activeTab="bs" />;
+      case Page.DataEntryAssumptions:
+        return <DataEntry activeTab="assumptions" />;
+      case Page.DataEntryIndustry:
+        return <DataEntry activeTab="industry" />;
+      case Page.MyIndustries:
+        return <MyIndustries />;
+      case Page.IndustryGlance:
+        return <AdminIndustryGlance />;
+      case Page.SalesProfitability:
+        return <AdminSalesProfitability />;
+      case Page.OpsProductivity:
+        return <AdminOpsProductivity />;
+      case Page.OpsProductivityTrend:
+        return <AdminOpsProductivityTrend />;
+      case Page.CashCycleTrend:
+        return <AdminCashCycleTrend />;
       case Page.IndustryComparison:
         return <IndustryComparison />;
       case Page.Modeling:
@@ -125,14 +150,12 @@ const App: React.FC = () => {
         return <AiStrategic />;
       case Page.FinancialAnalysis:
         return <FinancialAnalysis />;
+      case Page.FinancialScenarioAnalysis:
+        return <FinancialScenarioAnalysis />;
       case Page.UserAccount:
         return <UserAccount />;
       case Page.UserProfile:
-        return (
-          <UserProfile
-            onNavigateToDataEntry={() => setCurrentPage(Page.DataEntry)}
-          />
-        );
+        return <UserProfile />;
       default:
         return <MacroEconomic />;
     }
@@ -140,16 +163,10 @@ const App: React.FC = () => {
 
   return (
     <div className="flex min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-blue-100">
-      <Sidebar
-        currentPage={currentPage}
-        setPage={setCurrentPage}
-        setUserType={handleSetUserType}
-        user={user}
-        onLogout={logout}
-      />
+      <Sidebar currentPage={currentPage} setPage={setCurrentPage} />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <header className="h-20 bg-white/80 backdrop-blur-md border-b border-slate-100 flex items-center justify-between px-10 shrink-0">
+        <header className="h-20 bg-white/80 backdrop-blur-md border-b border-slate-100 flex items-center justify-between px-10 shrink-0 relative z-40">
           <div className="flex items-center gap-6">
             <div className="relative">
               <input
@@ -164,31 +181,21 @@ const App: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-4">
-            <button className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-500 relative transition-colors">
+            <button
+              type="button"
+              className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-slate-100 text-slate-500 relative transition-colors"
+            >
               <Bell size={20} />
               <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-rose-500 rounded-full border-2 border-white"></span>
             </button>
             <div className="h-8 w-[1px] bg-slate-200 mx-2"></div>
-            <button
-              type="button"
-              onClick={() => setCurrentPage(Page.UserAccount)}
-              className="flex items-center gap-3 cursor-pointer group"
-            >
-              <div className="text-right">
-                <p className="text-xs font-bold text-slate-800 group-hover:text-blue-600 transition-colors">
-                  {user?.fullName}
-                </p>
-                <p className="text-[10px] text-slate-500 font-medium">
-                  {user?.title} — {user?.department}
-                </p>
-              </div>
-              <UserAvatar
-                fullName={user?.fullName ?? ""}
-                hasAvatar={user?.hasAvatar}
-                size={40}
-                cacheKey={avatarVersion}
-              />
-            </button>
+            <UserAccountMenu
+              user={user}
+              avatarVersion={avatarVersion}
+              onAccount={() => setCurrentPage(Page.UserAccount)}
+              onSwitchAccountType={() => void handleSetUserType(UserType.None)}
+              onLogout={logout}
+            />
           </div>
         </header>
 

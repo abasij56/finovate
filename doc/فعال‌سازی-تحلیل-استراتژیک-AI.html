@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>فعال‌سازی کاربردی تحلیل استراتژیک AI با داده فعلی</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #a16207;
+      --warn-bg: #fef3c7;
+      --miss: #b91c1c;
+      --miss-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Iran Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+      margin: 0 0 0.35rem;
+      font-weight: 800;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      font-size: 1.18rem;
+      margin: 2.25rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--line);
+    }
+    p { margin: 0.55rem 0; }
+    ul, ol { margin: 0.4rem 0 0.8rem; padding-right: 1.35rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+    th { background: #f1f5f9; font-weight: 700; font-size: 0.84rem; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86em;
+      background: #f1f5f9;
+      padding: 0.12em 0.4em;
+      border-radius: 4px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-partial { background: var(--warn-bg); color: var(--warn); }
+    .badge-miss { background: var(--miss-bg); color: var(--miss); }
+    .note {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+    }
+    .note-ok {
+      background: var(--ok-bg);
+      border-color: #86efac;
+    }
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .toc a { color: var(--accent); text-decoration: none; }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>فعال‌سازی کاربردی تحلیل استراتژیک AI با داده فعلی</h1>
+    <p class="meta">
+      تصمیم‌گیری برای فعال‌سازی <code>AiStrategic</code> با وجود نقص‌های داده ·
+      تاریخ: ۱۴۰۵/۰۵/۲۲ ·
+      مرتبط:
+      <a href="./طرح-اتصال-داده-تحلیل-استراتژیک-AI.html">طرح اتصال داده و AI</a>
+      ·
+      <a href="./طرح-تحلیل-استراتژیک-هوشمند-AI.html">طرح کلی صفحه</a>
+    </p>
+
+    <div class="note note-ok">
+      <strong>نتیجه:</strong> بله — با دادهٔ فعلی هم می‌شود صفحه را
+      <strong>کاربردی</strong> کرد؛ کامل و بدون نقص نه، ولی قابل اتکا برای تصمیم‌سازی بله.
+    </div>
+
+    <div class="note">
+      وضعیت پیاده‌سازی (۱۴۰۵/۰۵/۲۲): صفحه <code>AiStrategic</code> به
+      <code>/ai/chat</code> (تسک <code>STRATEGIC_ANALYSIS</code>) و داده زنده
+      رادار / GE / تحلیل مالی / سال مالی وصل شد. کارت‌های اتصال وضعیت واقعی
+      (کامل / ناقص / ناموجود) نشان می‌دهند؛ سبد چندمحصولی و DCF کامل degrade شده‌اند.
+    </div>
+
+    <nav class="toc">
+      <strong>فهرست</strong>
+      <ol>
+        <li><a href="#enough">چه چیزی الان کافی است؟</a></li>
+        <li><a href="#howto">چطور کاربردی شود (با نقص داده)</a></li>
+        <li><a href="#summary">جمع‌بندی</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="enough">۱. چه چیزی الان کافی است؟</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>اتصال صفحه</th>
+          <th>منبع غیرماک آماده</th>
+          <th>کافی برای فعال‌سازی؟</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>شکاف / صنعت</td>
+          <td><code>radar</code> + بنچ‌مارک</td>
+          <td><span class="badge badge-ok">بله — قوی‌ترین ورودی</span></td>
+        </tr>
+        <tr>
+          <td>موقعیت استراتژیک</td>
+          <td><code>ge-matrix</code> (یک نقطه)</td>
+          <td><span class="badge badge-ok">بله — با برچسب «شرکت در صنعت» نه «۴ محصول»</span></td>
+        </tr>
+        <tr>
+          <td>تحلیل مالی</td>
+          <td><code>/financial-analysis</code> از PnL+BS</td>
+          <td><span class="badge badge-ok">بله — برای ROIC/WACC و سناریوهای مالی</span></td>
+        </tr>
+        <tr>
+          <td>کلان</td>
+          <td><code>FiscalYear</code> + در صورت وجود <code>IndustryYearConstant</code></td>
+          <td><span class="badge badge-partial">نسبی — تورم/نرخ؛ دلار/نقدینگی ممکن است نباشد</span></td>
+        </tr>
+        <tr>
+          <td>AI</td>
+          <td><code>/ai/chat</code> + <code>STRATEGIC_ANALYSIS</code></td>
+          <td><span class="badge badge-ok">بله — فقط شرط API_KEY فرانت را بردارید</span></td>
+        </tr>
+        <tr>
+          <td>سبد چندمحصولی / DCF کامل</td>
+          <td>مدل SBU و DCF واحد</td>
+          <td><span class="badge badge-miss">خیر — باید degrade شود</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="howto">۲. چطور کاربردی شود (با نقص داده)</h2>
+    <ol>
+      <li><strong>AI همیشه واقعی:</strong> حذف fallback قالب‌دار و کلید فرانت؛ همیشه بک‌اند.</li>
+      <li><strong>پرامپت از داده زنده:</strong> رادار + GE + (اختیاری) financial-analysis + مفروضات کاربر روی همین صفحه.</li>
+      <li><strong>نقص را شفاف نشان دهید:</strong> اگر سال/صنعت/PnL ناقص است، کارت را «ناقص» کنید و در پرامپت بنویسید «ناموجود» تا مدل حدس نزند.</li>
+      <li><strong>GE را درست نام‌گذاری کنید:</strong> «موقعیت شرکت در صنعت» به‌جای «۴ محصول».</li>
+      <li><strong>برنامه‌ریزی:</strong> همان افق/ریسک/تأمین مالی/تمرکز صفحه کافی است؛ DCF را فعلاً وعده ندهید.</li>
+    </ol>
+
+    <h2 id="summary">۳. جمع‌بندی</h2>
+    <p>
+      با رادار + GE + تحلیل مالی + AI ادمین، صفحه از دمو خارج می‌شود و برای سازمان مفید است.
+      کمبود اصلی فقط سبد چندمحصولی و بخشی از کلان/DCF است که با UX صادقانه قابل مدیریت است.
+    </p>
+
+    <footer>
+      سند تصمیم — Finovate 360 · فعال‌سازی کاربردی AiStrategic
+    </footer>
+  </div>
+</body>
+</html>

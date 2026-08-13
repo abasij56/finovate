@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>طرح ماتریس جنرال الکتریک (GE) — مقایسه با صنعت</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --admin: #b45309;
+      --admin-soft: #fffbeb;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #a16207;
+      --warn-bg: #fef3c7;
+      --miss: #b91c1c;
+      --miss-bg: #fee2e2;
+      --green: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Iran Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+      margin: 0 0 0.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      font-size: 1.18rem;
+      margin: 2.25rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--line);
+      color: var(--ink);
+    }
+    h3 {
+      font-size: 1rem;
+      margin: 1.25rem 0 0.5rem;
+      color: #334155;
+    }
+    p { margin: 0.55rem 0; }
+    ul, ol { margin: 0.4rem 0 0.8rem; padding-right: 1.35rem; }
+    li { margin: 0.25rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    code, .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86em;
+      background: #f1f5f9;
+      padding: 0.12em 0.4em;
+      border-radius: 4px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-partial { background: var(--warn-bg); color: var(--warn); }
+    .badge-miss { background: var(--miss-bg); color: var(--miss); }
+    .badge-corporate { background: var(--accent-soft); color: var(--accent); }
+    .badge-admin { background: var(--admin-soft); color: var(--admin); }
+    .note {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+      font-size: 0.94rem;
+    }
+    .note-warn {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+    }
+    .note-miss {
+      background: var(--miss-bg);
+      border-color: #fecaca;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      margin: 0.75rem 0;
+    }
+    .card-accent { border-right: 4px solid var(--accent); }
+    .card-admin { border-right: 4px solid var(--admin); background: var(--admin-soft); }
+    .card h3 { margin: 0 0 0.45rem; font-size: 1rem; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .toc strong { display: block; margin-bottom: 0.4rem; }
+    .toc ol { margin: 0; padding-right: 1.25rem; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .zones {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin: 0.75rem 0 1rem;
+    }
+    .zone {
+      border-radius: 10px;
+      padding: 0.75rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: center;
+      color: #fff;
+    }
+    .zone-g { background: var(--green); }
+    .zone-a { background: var(--amber); }
+    .zone-r { background: var(--rose); }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>طرح ماتریس جنرال الکتریک (GE/McKinsey)</h1>
+    <p class="meta">
+      زیرمنوی «تحلیل اقتصادی و استراتژیک» → «مقایسه با صنعت» · تب ماتریس GE ·
+      تاریخ: ۱۴۰۵/۰۵/۲۱ (۱۲ آگوست ۲۰۲۶) ·
+      مرتبط با:
+      <a href="./طرح-نمودار-رادار-رقابتی.html">طرح نمودار رادار رقابتی</a>
+      ·
+      <a href="./corporate-dashboard-planning.html">برنامه‌ریزی پنل سازمانی</a>
+    </p>
+
+    <div class="note">
+      وضعیت پیاده‌سازی (۱۴۰۵/۰۵/۲۱): تب <strong>ماتریس GE</strong> فاز ۱ با API واقعی
+      <code>GET /industry-comparison/ge-matrix</code> پیاده‌سازی شده است
+      (یک نقطه «شرکت ما»، امتیاز توان رقابتی × جذابیت صنعت، خانه ۹تایی، تحلیل هوش مصنوعی).
+      تب بنچ‌مارک هنوز mock است.
+    </div>
+
+    <nav class="toc">
+      <strong>فهرست</strong>
+      <ol>
+        <li><a href="#what">ماتریس GE چیست؟</a></li>
+        <li><a href="#current">وضعیت فعلی در پنل</a></li>
+        <li><a href="#data-limit">محدودیت مهم داده</a></li>
+        <li><a href="#phase1">کار منطقی با داده فعلی (فاز ۱)</a></li>
+        <li><a href="#vs-radar">تفاوت با رادار</a></li>
+        <li><a href="#summary">جمع‌بندی پیشنهاد</a></li>
+      </ol>
+    </nav>
+
+    <!-- ── 1 ── -->
+    <h2 id="what">۱. ماتریس GE چیست؟</h2>
+    <p>
+      ماتریس <strong>GE/McKinsey</strong> یک ابزار تصمیم‌گیری پورتفوی است.
+      هر نقطه معمولاً یک <strong>واحد کسب‌وکار / محصول (SBU)</strong> است روی دو محور:
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>محور</th>
+          <th>معنا</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>جذابیت صنعت/بازار</strong> (عمودی)</td>
+          <td>
+            صنعت چقدر ارزش سرمایه‌گذاری دارد؟ رشد، حاشیه، ریسک، ساختار سرمایه صنعت
+          </td>
+        </tr>
+        <tr>
+          <td><strong>توان رقابتی کسب‌وکار</strong> (افقی)</td>
+          <td>
+            خود شرکت/محصول نسبت به رقبا چقدر قوی است؟ سهم بازار، حاشیه، بازده، کارایی
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      شبکه ۹ خانه‌ای (۳×۳) معمولاً سه پهنه می‌دهد:
+    </p>
+    <div class="zones">
+      <div class="zone zone-g">سبز — سرمایه‌گذاری / رشد</div>
+      <div class="zone zone-a">زرد — انتخابی</div>
+      <div class="zone zone-r">قرمز — برداشت / خروج</div>
+    </div>
+    <ul>
+      <li><strong>سبز:</strong> جذابیت بالا + توان بالا</li>
+      <li><strong>زرد:</strong> موقعیت میانی؛ سرمایه‌گذاری گزینشی</li>
+      <li><strong>قرمز:</strong> جذابیت پایین + توان پایین</li>
+    </ul>
+    <p>
+      اندازه حباب هم غالباً وزن درآمد یا دارایی آن واحد است.
+    </p>
+
+    <!-- ── 2 ── -->
+    <h2 id="current">۲. وضعیت فعلی در پنل</h2>
+    <p>
+      تب GE هنوز <strong>کاملاً mock</strong> است: چهار «محصول الف/ب/ج/د» ساختگی
+      با امتیازهای دستی. این با مدل داده واقعی جور نیست.
+    </p>
+    <p>
+      کامپوننت: <code>fv-front/components/IndustryComparison.tsx</code>
+      (ثابت <code>geMatrixData</code> و پنل استراتژی‌های پیشنهادی متنی).
+    </p>
+
+    <!-- ── 3 ── -->
+    <h2 id="data-limit">۳. محدودیت مهم داده</h2>
+    <div class="grid-2">
+      <div class="card card-accent">
+        <h3><span class="badge badge-corporate">سازمانی</span></h3>
+        <p>
+          برای هر سال/صنعت فقط <strong>یک</strong>
+          <code>PnlEntry</code> و <strong>یک</strong>
+          <code>BalanceSheetEntry</code> (کل شرکت در آن صنعت).
+        </p>
+        <p>
+          تفکیک محصول / SBU / خط کسب‌وکار <strong>وجود ندارد</strong>.
+        </p>
+      </div>
+      <div class="card card-admin">
+        <h3><span class="badge badge-admin">ادمین / بازار</span></h3>
+        <p>
+          ثابت‌های سالانه صنعت (<code>IndustryYearConstant</code>):
+          EV/Sales، EV/OpProfit، Beta، D/E، تورم، نرخ تسهیلات، …
+        </p>
+        <p>
+          به‌همراه PnL/BS شرکت‌های بورسی همان صنعت.
+        </p>
+      </div>
+    </div>
+    <div class="note note-miss">
+      ماتریس کلاسیک «چند محصول روی صفحه» را <strong>الان نمی‌شود واقعی ساخت</strong>
+      مگر مدل داده SBU/محصول جدا اضافه شود. نشان‌دادن محصولات ساختگی گمراه‌کننده است.
+    </div>
+
+    <!-- ── 4 ── -->
+    <h2 id="phase1">۴. کار منطقی با داده فعلی (فاز ۱)</h2>
+    <p>
+      بهترین نسخهٔ واقعی برای Finovate در فاز ۱:
+      <strong>یک نقطه برای «شرکت ما در صنعت فعال»</strong> —
+      نه پورتفوی محصول؛ بلکه موقعیت استراتژیک کل کسب‌وکار در صنعت انتخاب‌شده.
+    </p>
+
+    <h3>۴.۱ جذابیت صنعت (محور عمودی)</h3>
+    <p>عمدتاً از داده ادمین/بازار:</p>
+    <ul>
+      <li>رشد فروش صنعت (از PnL شرکت‌های بورسی، چند ساله)</li>
+      <li>حاشیه عملیاتی / ناخالص میانه صنعت</li>
+      <li>ریسک: <code>leveredBeta</code>، تورم، نرخ تسهیلات از <code>IndustryYearConstant</code></li>
+      <li>ارزش‌گذاری صنعت: <code>evSale</code> / <code>evOpProfit</code></li>
+    </ul>
+    <p>این‌ها نرمال و به امتیاز ۰–۱۰۰ تبدیل می‌شوند.</p>
+
+    <h3>۴.۲ توان رقابتی شرکت (محور افقی)</h3>
+    <p>
+      از مقایسه سازمان با صنعت — همان منطق رادار رقابتی:
+    </p>
+    <ul>
+      <li>فاصله در gross margin، op margin، ROIC، IC turnover، ROE، CCC</li>
+      <li>هرچه شرکت از صنعت جلوتر باشد، امتیاز توان بالاتر</li>
+    </ul>
+
+    <h3>۴.۳ اندازه حباب (اختیاری)</h3>
+    <ul>
+      <li>فروش شرکت، یا سهم تقریبی از مجموع فروش نمونه صنعت</li>
+    </ul>
+
+    <h3>۴.۴ پنل سمت راست</h3>
+    <ul>
+      <li>خانهٔ ۹تایی که نقطه در آن افتاده → استراتژی متنی (سرمایه‌گذاری / حفظ / برداشت)</li>
+      <li>بعداً می‌توان همان را به هوش مصنوعی داد (مشابه پنل چپ رادار)</li>
+    </ul>
+
+    <h3>فاز ۲ — پورتفوی واقعی</h3>
+    <p>
+      اگر واقعاً چند محصول می‌خواهید، باید مدل داده SBU/محصول اضافه شود
+      (نام، فروش، حاشیه، یا امتیازهای دستی).
+    </p>
+
+    <h3>فاز میانی ساده</h3>
+    <p>
+      به‌جای چند محصول، <strong>چند سال</strong> همان شرکت را روی ماتریس نشان دهید
+      (مسیر رقابتی مثلاً ۱۴۰۱→۱۴۰۴).
+    </p>
+
+    <!-- ── 5 ── -->
+    <h2 id="vs-radar">۵. تفاوت با رادار</h2>
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>رادار</th>
+          <th>GE</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>سؤال</strong></td>
+          <td>در کدام KPI از صنعت جلو/عقبیم؟</td>
+          <td>آیا اصلاً باید در این صنعت سرمایه‌گذاری کنیم و چقدر قوی هستیم؟</td>
+        </tr>
+        <tr>
+          <td><strong>خروجی</strong></td>
+          <td>شکاف عملکردی چندمحوری</td>
+          <td>موقعیت استراتژیک + توصیه تخصیص منابع</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note">
+      رادار ورودی خوبی برای <strong>محور توان رقابتی</strong> GE است؛
+      جذابیت صنعت از داده ادمین/بازار می‌آید، نه فقط از PnL خود شرکت.
+    </div>
+
+    <!-- ── 6 ── -->
+    <h2 id="summary">۶. جمع‌بندی پیشنهاد</h2>
+    <ol>
+      <li>Mock محصولات الف–د را کنار بگذارید.</li>
+      <li>
+        فاز ۱: <strong>یک حباب واقعی «شرکت ما»</strong> با دو امتیاز محاسبه‌شده
+        از PnL/BS سازمان + صنعت ادمین.
+      </li>
+      <li>پنل راست: استراتژی بر اساس خانه ۹تایی.</li>
+      <li>SBU واقعی را فقط وقتی داده محصول دارید اضافه کنید.</li>
+    </ol>
+
+    <footer>
+      سند طرح — Finovate 360 · مقایسه با صنعت · ماتریس GE ·
+      هم‌سبک با <code>طرح-نمودار-رادار-رقابتی.html</code>
+    </footer>
+  </div>
+</body>
+</html>

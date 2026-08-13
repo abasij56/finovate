@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>مدل سناریو ستون H–I اکسل و Scenario Engine</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #a16207;
+      --warn-bg: #fef3c7;
+      --miss: #b91c1c;
+      --miss-bg: #fee2e2;
+      --info: #1e40af;
+      --info-bg: #dbeafe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Iran Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      padding: 2rem 1.25rem;
+      margin-bottom: 0;
+    }
+    header.hero .wrap { padding-top: 0; padding-bottom: 0; }
+    header.hero h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #fff;
+      border: none;
+    }
+    header.hero .meta {
+      color: rgba(255,255,255,0.8);
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+      margin: 0 0 0.35rem;
+      font-weight: 800;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 {
+      font-size: 1.18rem;
+      margin: 2.25rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--line);
+    }
+    h3 {
+      font-size: 1rem;
+      margin: 1.35rem 0 0.5rem;
+      color: #334155;
+    }
+    p { margin: 0.55rem 0; }
+    ul { margin: 0.4rem 0 0.8rem; padding-right: 1.4rem; }
+    li { margin: 0.3rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.6rem 0.8rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: #fafbfc; }
+    code, pre {
+      font-family: "Cascadia Code", Consolas, monospace;
+      direction: ltr;
+      text-align: left;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      margin: 0.75rem 0;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.15rem 1.35rem;
+      margin: 1rem 0;
+    }
+    .callout {
+      border-radius: 8px;
+      padding: 0.95rem 1.15rem;
+      margin: 1rem 0;
+      border-right: 4px solid;
+    }
+    .callout-ok { background: var(--ok-bg); border-color: var(--ok); }
+    .callout-warn { background: var(--warn-bg); border-color: var(--warn); }
+    .callout-miss { background: var(--miss-bg); border-color: var(--miss); }
+    .callout-info { background: var(--info-bg); border-color: var(--info); }
+    .badge {
+      display: inline-block;
+      padding: 0.12rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-miss { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+    .badge-input { background: #fce7f3; color: #9d174d; }
+    .badge-calc { background: #e0e7ff; color: #3730a3; }
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0 1.5rem;
+    }
+    .toc a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .toc a:hover { text-decoration: underline; }
+    .toc ol { margin: 0.4rem 0 0; padding-right: 1.3rem; }
+    .flow {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 1.1rem 1.3rem;
+      font-family: Consolas, monospace;
+      direction: ltr;
+      text-align: left;
+      white-space: pre;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>مدل سناریو ستون H–I اکسل و Scenario Engine</h1>
+    <p class="meta">
+      منبع: <code>ai-prompt/model-1.xlsx</code> — شیت Financial Analysis —
+      ارتباط با صفحه «شبیه‌سازی و مهندسی مالی (Scenario Engine)»
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="toc">
+    <strong>فهرست</strong>
+    <ol>
+      <li><a href="#summary">نتیجه اصلی</a></li>
+      <li><a href="#year">سال مالی I1</a></li>
+      <li><a href="#inputs">ورودی‌های قابل تغییر</a></li>
+      <li><a href="#ops">محاسبات عملیاتی</a></li>
+      <li><a href="#wacc">هزینه سرمایه و اهرم</a></li>
+      <li><a href="#outputs">خروجی‌های نهایی</a></li>
+      <li><a href="#sources">منشأ داده در سامانه</a></li>
+      <li><a href="#engine">ارتباط با Scenario Engine</a></li>
+      <li><a href="#roadmap">مسیر عملیاتی‌سازی</a></li>
+    </ol>
+  </div>
+
+  <section id="summary" class="card">
+    <h2 style="margin-top:0">۱. نتیجه اصلی</h2>
+    <p>
+      ستون‌های <strong>H</strong> و <strong>I</strong> یک مدل مستقل
+      <strong>What-if / Scenario</strong> هستند:
+    </p>
+    <ul>
+      <li>ستون H: نام پارامتر یا خروجی</li>
+      <li>ستون I: مقدار ورودی یا فرمول</li>
+      <li>
+        سلول‌های رنگی و قابل تغییر دقیقاً این هشت موردند:
+        <code>I2, I3, I4, I6, I7, I8, I9, I11</code>
+      </li>
+    </ul>
+    <p>همان:</p>
+    <pre>Sale
+Gross Margin
+SGA Margin
+DIO
+DSO
+DPO
+Loan Rate
+D/E</pre>
+    <div class="callout callout-warn">
+      <strong>نکته مهم</strong>
+      در اکسل، بیشتر مقادیر اولیه این سلول‌ها از بخش اصلی (ستون‌های A–D) کپی شده‌اند
+      و اتصال زنده (فرمولی) ندارند. یعنی تغییر داده اصلی، این ورودی‌ها را خودکار به‌روز نمی‌کند.
+    </div>
+  </section>
+
+  <section id="year">
+    <h2>۲. سال مالی — I1</h2>
+    <p><code>I1 = 1404</code> فقط عنوان سال سناریو است.</p>
+    <p>
+      هیچ فرمولی در H/I به <code>I1</code> ارجاع نمی‌دهد؛ بنابراین اگر در اکسل
+      <code>I1</code> را از ۱۴۰۴ به ۱۴۰۳ تغییر دهید، داده‌ها خودکار عوض نمی‌شوند.
+      در نسخه عملیاتی باید انتخاب سال واقعاً داده‌های همان سال را بارگذاری کند.
+    </p>
+  </section>
+
+  <section id="inputs">
+    <h2>۳. ورودی‌ها و پارامترهای عملیاتی</h2>
+
+    <h3>I2 — Sale <span class="badge badge-input">ورودی</span></h3>
+    <p>فروش سناریویی؛ قابل تغییر.</p>
+    <p>مقدار اولیه نمونه: <code>210,130,785.86</code> — عیناً برابر فروش سال ۱۴۰۴ یعنی <code>C2</code>.</p>
+    <p>منبع سامانه: <code>PnlEntry.revenue</code></p>
+
+    <h3>I3 — Gross Margin <span class="badge badge-input">ورودی</span></h3>
+    <p>حاشیه سود ناخالص؛ قابل تغییر.</p>
+    <pre>Gross Margin = (Sale − COGS) / Sale</pre>
+    <p>نمونه: <code>12.6877%</code></p>
+    <p>منابع: <code>PnlEntry.revenue</code> و <code>PnlEntry.cogs</code></p>
+
+    <h3>I4 — SGA Margin <span class="badge badge-input">ورودی</span></h3>
+    <p>نسبت هزینه‌های فروش، عمومی و اداری؛ قابل تغییر.</p>
+    <pre>SGA Margin = Gross Margin − OP Profit / Sale
+             = (Sale − COGS − OP Profit) / Sale</pre>
+    <p>نمونه: <code>0.6585%</code></p>
+    <div class="callout callout-info">
+      این مقدار لزوماً SG&amp;A حسابداری خالص نیست؛ در مدل فعلی در واقع
+      «فاصله بین سود ناخالص و سود عملیاتی» است.
+    </div>
+
+    <h3>I5 — OP Margin <span class="badge badge-calc">محاسباتی</span></h3>
+    <pre>OP Margin = Gross Margin − SGA Margin</pre>
+    <p>نمونه: <code>12.0292%</code></p>
+
+    <h3>I6 — DIO <span class="badge badge-input">ورودی</span></h3>
+    <pre>DIO = 365 × Average Inventory / COGS</pre>
+    <p>نمونه: <code>113.43 روز</code> — کپی شده از <code>D66</code></p>
+
+    <h3>I7 — DSO <span class="badge badge-input">ورودی</span></h3>
+    <pre>DSO = 365 × Average Net Receivables / Sale
+Net Receivables = Operational Receivables − PreReceived</pre>
+    <p>نمونه: <code>32.34 روز</code> — برابر <code>D67</code></p>
+
+    <h3>I8 — DPO <span class="badge badge-input">ورودی</span></h3>
+    <pre>DPO = 365 × Average Net Payables / COGS
+Net Payables = Operational Payables − PrePayment</pre>
+    <p>نمونه: <code>75.44 روز</code> — برابر <code>D68</code></p>
+
+    <p>
+      این سه شاخص در بک‌اند فعلی نیز از اطلاعات واردشده سازمان محاسبه می‌شوند
+      (<code>financial-analysis.calculator.ts</code>).
+    </p>
+
+    <h3>I9 — Loan Rate <span class="badge badge-input">ورودی</span></h3>
+    <p>نرخ بهره وام؛ قابل تغییر. مقدار پایه اکسل: <code>30%</code> (= <code>C6</code>).</p>
+    <p>
+      در پیاده‌سازی فعلی سامانه از <code>IndustryYearConstant.loanRate</code>
+      گرفته می‌شود، نه از P&amp;L سازمان.
+    </p>
+
+    <h3>I10 — Tax Rate <span class="badge badge-calc">پایه / غیررنگی</span></h3>
+    <p>نمونه: <code>20%</code> — منبع درست: <code>PnlEntry.taxRate</code> سال مرجع.</p>
+
+    <h3>I11 — D/E <span class="badge badge-input">ورودی سناریویی</span></h3>
+    <p>مقدار اکسل: <code>1.2</code> — دستی و ثابت؛ از اطلاعات سازمان محاسبه نشده.</p>
+    <p>در تحلیل اصلی:</p>
+    <pre>Firm D/E = Average Loan / Calculated Equity   ≈ 0.856</pre>
+    <p>
+      برای عملیاتی‌کردن صفحه بهتر است مقدار اولیه از D/E واقعی سازمان بیاید
+      و کاربر بتواند آن را تغییر دهد.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>پارامتر</th>
+          <th>سلول</th>
+          <th>نوع فنی در اکسل</th>
+          <th>منشأ اقتصادی مقدار پایه</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>sale</td>
+          <td>I2</td>
+          <td><span class="badge badge-input">ورودی</span></td>
+          <td>کپی از <code>C2</code></td>
+        </tr>
+        <tr>
+          <td>Gross Margin</td>
+          <td>I3</td>
+          <td><span class="badge badge-input">ورودی</span></td>
+          <td>نسبت از <code>C2/C3</code> که ثابت شده</td>
+        </tr>
+        <tr>
+          <td>SGA Margin</td>
+          <td>I4</td>
+          <td><span class="badge badge-input">ورودی</span></td>
+          <td>نسبت از <code>C2,C3,C4</code> که ثابت شده</td>
+        </tr>
+        <tr>
+          <td>DIO / DSO / DPO</td>
+          <td>I6–I8</td>
+          <td><span class="badge badge-input">ورودی</span></td>
+          <td>کپی از <code>D66:D68</code></td>
+        </tr>
+        <tr>
+          <td>loan Rate</td>
+          <td>I9</td>
+          <td><span class="badge badge-input">ورودی</span></td>
+          <td>کپی از <code>C6 = 30%</code></td>
+        </tr>
+        <tr>
+          <td>D/E</td>
+          <td>I11</td>
+          <td><span class="badge badge-input">ورودی</span></td>
+          <td>فرض مستقل سناریو (≠ D/E واقعی)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="ops">
+    <h2>۴. محاسبات عملیاتی سناریو</h2>
+
+    <h3>I12 — Inflation <span class="badge badge-calc">محاسباتی</span></h3>
+    <pre>I12 = D56 → 'RialUSD-Inflation'!S15</pre>
+    <p>نمونه: <code>54.3473%</code></p>
+    <p>در سامانه: <code>IndustryYearConstant.inflationRate</code></p>
+
+    <h3>I13 — OP Working Capital <span class="badge badge-calc">محاسباتی</span></h3>
+    <pre>Inventory   = DIO / 365 × (1 − GrossMargin) × Sale
+Receivables = DSO / 365 × Sale
+Payables    = DPO / 365 × (1 − GrossMargin) × Sale
+
+OP Working Capital = Inventory + Receivables − Payables</pre>
+    <p>فرمول اکسل:</p>
+    <pre>=(I6/365)*(1-I3)*I2 - (I8/365)*(1-I3)*I2 + (I7/365)*I2</pre>
+    <p>نمونه: <code>37,711,061.26</code></p>
+
+    <h3>I14 — OP Cash Flow <span class="badge badge-calc">محاسباتی</span></h3>
+    <pre>OP Cash Flow =
+  Sale × OP Margin × (1 − Tax)
+  − (Scenario OP Working Capital − Base OP Working Capital)</pre>
+    <p>فرمول: <code>=I2*I5*(1-I10)-(I13-D27)</code></p>
+    <p>نمونه: <code>20,221,674.66</code></p>
+    <p class="meta">این خروجی در ادامه محاسبات اکسل استفاده نشده و فقط نمایش داده می‌شود.</p>
+
+    <h3>I15 — Fixed Asset Value <span class="badge badge-warn">نامشخص</span></h3>
+    <p>مقدار: <code>125,821,166.02</code> — فرمول ندارد و دستی است.</p>
+    <div class="callout callout-miss">
+      با میانگین <code>LongTerm Investments</code> اکسل برابر نیست.
+      در دیتابیس سازمان فیلد مستقلی با عنوان Fixed Asset وجود ندارد؛ فقط
+      <code>longTermInvestments</code> هست. منشأ دقیق این سطر قبل از
+      عملیاتی‌سازی باید تعیین تکلیف شود.
+    </div>
+
+    <h3>I16 — Invested Capital <span class="badge badge-calc">محاسباتی</span></h3>
+    <pre>Invested Capital = Fixed Asset Value + OP Working Capital</pre>
+    <p>نمونه: <code>163,532,227.28</code></p>
+
+    <h3>I17 — ROIC <span class="badge badge-calc">محاسباتی</span></h3>
+    <pre>ROIC = Sale × OP Margin × (1 − Tax) / Invested Capital</pre>
+    <p>نمونه: <code>12.37%</code></p>
+
+    <h3>I18 — Capital Gain Added Value <span class="badge badge-warn">ثابت / استنباطی</span></h3>
+    <p>مقدار: <code>45,287,899.38</code> — در اکسل فرمول ندارد، اما عددی دقیقاً برابر است با:</p>
+    <pre>CapitalGainAddedValue =
+  CapitalGainPct × 2 × FixedAssetValue / (2 + CapitalGainPct)</pre>
+    <p>احتمالاً فرمول قبلاً به مقدار ثابت تبدیل شده است.</p>
+
+    <h3>I19 — Adjusted ROIC <span class="badge badge-calc">محاسباتی</span></h3>
+    <pre>adj ROIC = (NOPAT + Capital Gain Added Value) / Invested Capital</pre>
+    <p>نمونه: <code>40.06%</code></p>
+  </section>
+
+  <section id="wacc">
+    <h2>۵. هزینه سرمایه و اهرم مالی</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>سلول</th>
+          <th>برچسب</th>
+          <th>فرمول / مقدار</th>
+          <th>منبع سامانه</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>I20</td>
+          <td>Levered Beta</td>
+          <td><code>1.03</code> ثابت</td>
+          <td><code>IndustryYearConstant.leveredBeta</code></td>
+        </tr>
+        <tr>
+          <td>I21</td>
+          <td>Industry D/E</td>
+          <td><code>0.6625</code> ثابت</td>
+          <td><code>IndustryYearConstant.industryDe</code></td>
+        </tr>
+        <tr>
+          <td>I22</td>
+          <td>industry Tax Rate</td>
+          <td><code>=22.5%</code></td>
+          <td><code>IndustryYearConstant.industryTaxRate</code></td>
+        </tr>
+        <tr>
+          <td>I23</td>
+          <td>unleveredBeta</td>
+          <td><code>=I20/(1+I21*(1-I22))</code> → 0.6806</td>
+          <td>محاسباتی</td>
+        </tr>
+        <tr>
+          <td>I24</td>
+          <td>Firm D/E</td>
+          <td><code>=I11</code></td>
+          <td>همان ورودی کاربر</td>
+        </tr>
+        <tr>
+          <td>I25</td>
+          <td>Firm Beta</td>
+          <td><code>=I23*(1+I24*(1-0.225))</code> → 1.3135</td>
+          <td>محاسباتی</td>
+        </tr>
+        <tr>
+          <td>I26</td>
+          <td>rf</td>
+          <td><code>0.38</code> ثابت</td>
+          <td>Hardcode در اکسل و بک‌اند</td>
+        </tr>
+        <tr>
+          <td>I27</td>
+          <td>Rm</td>
+          <td><code>=I12</code> (= تورم)</td>
+          <td>همان inflation</td>
+        </tr>
+        <tr>
+          <td>I28</td>
+          <td>LoanShare</td>
+          <td><code>=I24/(1+I24)</code> → 54.55%</td>
+          <td>محاسباتی</td>
+        </tr>
+        <tr>
+          <td>I29</td>
+          <td>LoanRate</td>
+          <td><code>=I26</code> (= rf = 38%)</td>
+          <td><span class="badge badge-miss">ایراد مدل</span></td>
+        </tr>
+        <tr>
+          <td>I30</td>
+          <td>Equity ExpectedReturn</td>
+          <td><code>=I26+I25*(I27-I26)</code> → 59.47%</td>
+          <td>CAPM</td>
+        </tr>
+        <tr>
+          <td>I31</td>
+          <td>Wacc</td>
+          <td><code>=I28*I26*(1-I10)+(1-I28)*I30</code> → 43.61%</td>
+          <td>محاسباتی</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-miss">
+      <strong>ایراد مهم مدل</strong>
+      دو نرخ وام متفاوت وجود دارد: <code>I9 = 30%</code> در ROE استفاده می‌شود،
+      اما WACC از <code>I26 = 38%</code> (نرخ بدون ریسک) استفاده می‌کند.
+      <code>I29</code> صرفاً همان ۳۸٪ را نمایش می‌دهد و مستقیماً در I31 ارجاع نشده.
+      در نتیجه تغییر Loan Rate فقط ROE را عوض می‌کند و روی WACC و Economic Profit
+      اثری ندارد. این باید با صاحب مدل مالی تعیین تکلیف شود.
+    </div>
+  </section>
+
+  <section id="outputs">
+    <h2>۶. خروجی‌های نهایی</h2>
+
+    <h3>I32 — Economic Profit</h3>
+    <pre>Economic Profit = Invested Capital × (adj ROIC − WACC)</pre>
+    <p>نمونه: <code>−5,814,442.86</code></p>
+    <p>چون <code>40.06% &lt; 43.61%</code>، سناریو از دید هزینه سرمایه ارزش اقتصادی تخریب می‌کند.</p>
+
+    <h3>I33 — ROE</h3>
+    <pre>ROE = adj ROIC + D/E × (adj ROIC − LoanRate × (1 − Tax))</pre>
+    <p>نمونه: <code>59.33%</code></p>
+    <p>
+      با وجود Economic Profit منفی، ROE مثبت و بالاست؛ چون
+      <code>adj ROIC = 40.06%</code> از نرخ وام پس از مالیات
+      (<code>30% × (1 − 20%) = 24%</code>) بیشتر است و اهرم مالی ROE را تقویت می‌کند.
+    </p>
+  </section>
+
+  <section id="sources">
+    <h2>۷. این اطلاعات از کجا می‌آیند؟</h2>
+
+    <h3>از اطلاعات سازمان <span class="badge badge-ok">موجود</span></h3>
+    <p>جداول <code>PnlEntry</code> و <code>BalanceSheetEntry</code> (کلید: userId + صنعت فعال + سال):</p>
+    <ul>
+      <li>Sale</li>
+      <li>Gross Margin</li>
+      <li>SGA Margin (مشتق)</li>
+      <li>Tax Rate</li>
+      <li>DIO / DSO / DPO</li>
+      <li>OP Working Capital</li>
+      <li>D/E واقعی</li>
+    </ul>
+
+    <h3>از تنظیمات صنعت و سال <span class="badge badge-ok">موجود</span></h3>
+    <ul>
+      <li>Loan Rate</li>
+      <li>Inflation</li>
+      <li>Levered Beta</li>
+      <li>Industry D/E</li>
+      <li>Industry Tax Rate</li>
+      <li>Capital Gain %</li>
+      <li>EV/Sale و EV/OP Profit</li>
+    </ul>
+
+    <h3>موارد نامشخص یا Hardcode <span class="badge badge-warn">نیاز به تصمیم</span></h3>
+    <ul>
+      <li>Fixed Asset Value</li>
+      <li>D/E سناریویی اولیه ۱.۲</li>
+      <li>Risk-Free Rate برابر ۳۸٪</li>
+      <li>Capital Gain Added Value در H/I (با وجود قابل‌محاسبه بودن)</li>
+    </ul>
+
+    <div class="callout callout-info">
+      فایل اکسل شش لینک قدیمی به فایل‌های خارجی دارد، ولی هیچ فرمول H/I از آن‌ها
+      استفاده نمی‌کند. بنابراین H/I در وضعیت فعلی داده سازمان را به‌صورت زنده دریافت نمی‌کند.
+    </div>
+  </section>
+
+  <section id="engine">
+    <h2>۸. ارتباط با Scenario Engine فعلی</h2>
+    <p>
+      صفحه <strong>شبیه‌سازی و مهندسی مالی (Scenario Engine)</strong>
+      در <code>fv-front/components/Simulation.tsx</code> فقط چهار ورودی دارد:
+    </p>
+    <ul>
+      <li>ROIC</li>
+      <li>D/E</li>
+      <li>Interest Rate</li>
+      <li>Tax Rate</li>
+    </ul>
+    <p>و فقط ROE را محاسبه می‌کند:</p>
+    <pre>ROE = ROIC + (D/E) × (ROIC − rd × (1 − t))</pre>
+    <div class="callout callout-warn">
+      صفحه فعلی فقط آخرین سطر اکسل یعنی <code>I33</code> را شبیه‌سازی می‌کند.
+      سه سناریوی پایه / خوش‌بینانه / بدبینانه کاملاً Hardcode هستند و به داده سازمان وصل نیستند.
+    </div>
+
+    <p>مدل واقعی اکسل بسیار کامل‌تر است:</p>
+    <div class="flow">Sale + Margins + Working Capital Days
+                ↓
+OP Margin و OP Working Capital
+                ↓
+Invested Capital و ROIC
+                ↓
+Adjusted ROIC
+                ↓
+Beta، WACC و هزینه سرمایه
+                ↓
+Economic Profit و ROE</div>
+  </section>
+
+  <section id="roadmap">
+    <h2>۹. مسیر عملیاتی‌سازی صفحه</h2>
+    <p>صفحه Scenario Engine باید:</p>
+    <ol>
+      <li>سال مرجع واقعی را انتخاب کند.</li>
+      <li>داده پایه را از API تحلیل مالی (<code>GET /financial-analysis</code>) دریافت کند.</li>
+      <li>هشت ورودی H/I را با مقادیر واقعی سازمان مقداردهی کند.</li>
+      <li>امکان تغییر این هشت پارامتر را بدهد.</li>
+      <li>تمام خروجی‌های I5 تا I33 را دوباره محاسبه کند.</li>
+      <li>سناریوی کاربر را با سناریوی پایه مقایسه کند.</li>
+      <li>
+        به‌جای ROE تنها، حداقل ROIC، adj ROIC، WACC، Economic Profit، ROE
+        و OP Cash Flow را نمایش دهد.
+      </li>
+    </ol>
+
+    <p>قبل از پیاده‌سازی کامل، سه موضوع باید تعیین تکلیف شود:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>موضوع</th>
+          <th>وضعیت</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>تعریف و منبع <code>Fixed Asset Value</code></td>
+          <td><span class="badge badge-miss">باز</span></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>استفاده از Loan Rate یا Risk-Free Rate در WACC</td>
+          <td><span class="badge badge-miss">باز</span></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>مقدار پایه D/E: واقعی سازمان یا فرض سناریویی دستی</td>
+          <td><span class="badge badge-warn">تصمیم UX</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-ok">
+      <strong>زیرساخت آماده</strong>
+      بخش بزرگی از داده و فرمول‌ها همین الان در ماژول
+      <code>financial-analysis</code> وجود دارد. Scenario Engine باید روی همان
+      calculator ساخته شود، نه اینکه فرمول‌ها در فرانت دوباره پیاده شوند.
+    </div>
+  </section>
+
+  <footer>
+    FINOVATE 360 — مستند تحلیل مالی<br />
+    مسیر: <code>doc/تحلیل-مالی/مدل-سناریو-ستون-HI-و-Scenario-Engine.html</code>
+  </footer>
+
+</main>
+</body>
+</html>

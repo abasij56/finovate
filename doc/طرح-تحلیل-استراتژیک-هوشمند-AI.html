@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>طرح تحلیل استراتژیک هوشمند AI</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #a16207;
+      --warn-bg: #fef3c7;
+      --miss: #b91c1c;
+      --miss-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Iran Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    h1 {
+      font-size: 1.65rem;
+      margin: 0 0 0.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      font-size: 1.18rem;
+      margin: 2.25rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--line);
+      color: var(--ink);
+    }
+    p { margin: 0.55rem 0; }
+    ul, ol { margin: 0.4rem 0 0.8rem; padding-right: 1.35rem; }
+    li { margin: 0.25rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    code, .mono {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86em;
+      background: #f1f5f9;
+      padding: 0.12em 0.4em;
+      border-radius: 4px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .badge-partial { background: var(--warn-bg); color: var(--warn); }
+    .badge-miss { background: var(--miss-bg); color: var(--miss); }
+    .note {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+      font-size: 0.94rem;
+    }
+    .note-warn {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+    }
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .toc strong { display: block; margin-bottom: 0.4rem; }
+    .toc ol { margin: 0; padding-right: 1.25rem; }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>طرح تحلیل استراتژیک هوشمند AI</h1>
+    <p class="meta">
+      منوی سازمانی → «تحلیل استراتژیک AI» ·
+      کامپوننت <code>AiStrategic.tsx</code> ·
+      تاریخ: ۱۴۰۵/۰۵/۲۱ (۱۲ آگوست ۲۰۲۶) ·
+      مرتبط با:
+      <a href="./طرح-اتصال-داده-تحلیل-استراتژیک-AI.html">طرح اتصال داده و AI</a>
+      ·
+      <a href="./طرح-نمودار-رادار-رقابتی.html">رادار</a>
+      ·
+      <a href="./طرح-ماتریس-GE-رقابتی.html">ماتریس GE</a>
+      ·
+      <a href="./طرح-بنچمارک-نقاط-بهبود.html">بنچ‌مارک</a>
+      ·
+      <a href="./corporate-dashboard-planning.html">برنامه‌ریزی پنل سازمانی</a>
+    </p>
+
+    <div class="note">
+      وضعیت فعلی (۱۴۰۵/۰۵/۲۲): صفحه به AI بک‌اند و داده زنده
+      (رادار / GE / تحلیل مالی / سال مالی) وصل شده است.
+      جزئیات اتصال:
+      <a href="./طرح-اتصال-داده-تحلیل-استراتژیک-AI.html">طرح اتصال</a>
+      ·
+      <a href="./فعال‌سازی-تحلیل-استراتژیک-AI.html">فعال‌سازی کاربردی</a>.
+    </div>
+
+    <nav class="toc">
+      <strong>فهرست</strong>
+      <ol>
+        <li><a href="#what">چیست؟</a></li>
+        <li><a href="#vs">تفاوت با AI داخل مقایسه با صنعت</a></li>
+        <li><a href="#flow">کاربر آنجا چه کار می‌کند؟</a></li>
+        <li><a href="#tech">واقعیت فنی مهم</a></li>
+        <li><a href="#next">جمع‌بندی و گام بعدی</a></li>
+      </ol>
+    </nav>
+
+    <!-- ── 1 ── -->
+    <h2 id="what">۱. چیست؟</h2>
+    <p>
+      صفحهٔ جدا در منوی سازمانی با عنوان <strong>«تحلیل استراتژیک AI»</strong>
+      (<code>Page.AiStrategic</code> → <code>AiStrategic.tsx</code>).
+    </p>
+    <p>
+      هدفش یک <strong>گزارش استراتژیک کامل</strong> است:
+      انتخاب سناریو + مفروضات مدیریتی → تولید تحلیل
+      (SWOT، استراتژی‌ها، نقشه راه، متریک‌ها).
+    </p>
+
+    <!-- ── 2 ── -->
+    <h2 id="vs">۲. تفاوت با AI داخل مقایسه با صنعت</h2>
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>مقایسه با صنعت (رادار / GE / بنچ‌مارک)</th>
+          <th>تحلیل استراتژیک هوشمند AI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>دامنه</strong></td>
+          <td>یک تب / یک موضوع</td>
+          <td>گزارش جامع چندبخشی</td>
+        </tr>
+        <tr>
+          <td><strong>ورودی</strong></td>
+          <td>داده واقعی API</td>
+          <td>هنوز بیشتر <span class="badge badge-partial">mock ثابت</span></td>
+        </tr>
+        <tr>
+          <td><strong>خروجی</strong></td>
+          <td>چند کارت کوتاه</td>
+          <td>داشبورد تب‌دار (خلاصه، SWOT، استراتژی، …)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ── 3 ── -->
+    <h2 id="flow">۳. کاربر آنجا چه کار می‌کند؟</h2>
+    <ol>
+      <li>
+        <strong>پروفایل سناریو</strong> انتخاب می‌کند، مثلاً:
+        <ul>
+          <li>بقا در تورم بالا</li>
+          <li>بهینه‌سازی WACC</li>
+          <li>بازتخصیص سبد GE</li>
+          <li>بهبود گردش دارایی / بهای تمام‌شده</li>
+        </ul>
+      </li>
+      <li>
+        <strong>مفروضات</strong> را تنظیم می‌کند:
+        افق زمانی، ریسک‌پذیری، منبع تأمین مالی، تمرکز رقابتی + متن آزاد.
+      </li>
+      <li>
+        دکمه <strong>«تولید تحلیل استراتژیک با AI»</strong> را می‌زند.
+      </li>
+      <li>
+        گزارش تب‌بندی‌شده می‌بیند
+        (خلاصه، SWOT، استراتژی‌ها، roadmap، …).
+      </li>
+    </ol>
+
+    <!-- ── 4 ── -->
+    <h2 id="tech">۴. واقعیت فنی مهم</h2>
+    <p>
+      UI می‌گوید «اتصالات فعال داده‌ای» (کلان، صنعت، شکاف، SBU) —
+      ولی این‌ها الان <strong>ثابت داخل کد</strong> هستند
+      (<code>connectedData</code>)، نه PnL/BS یا رادار واقعی.
+    </p>
+    <p>
+      فراخوانی واقعی AI فقط اگر <code>API_KEY</code> /
+      <code>GEMINI_API_KEY</code> در فرانت باشد؛ وگرنه
+      <strong>گزارش mock غنی</strong> بر اساس پروفایل و مفروضات ساخته می‌شود.
+    </p>
+    <p>
+      مسیر درست backend (<code>/ai/chat</code> با task
+      <code>STRATEGIC_ANALYSIS</code>) از طریق
+      <code>getStrategicAnalysis</code> آماده است، ولی شرط
+      <code>hasApiKey</code> معمولاً جلویش را می‌گیرد و fallback mock اجرا می‌شود.
+    </p>
+    <div class="note">
+      این صفحه لایهٔ بالاتر از «مقایسه با صنعت» است: کارگاه سناریو + گزارش کامل،
+      نه فقط تفسیر یک نمودار.
+    </div>
+
+    <!-- ── 5 ── -->
+    <h2 id="next">۵. جمع‌بندی و گام بعدی</h2>
+    <p>
+      یک <strong>کارگاه سناریوی استراتژیک + گزارش AI</strong> است؛
+      فعلاً بیشتر دمو/قالب است تا موتور دادهٔ زنده.
+    </p>
+    <p>مرحلهٔ طبیعی بعدی:</p>
+    <ol>
+      <li>
+        وصل کردن داده واقعی (رادار، GE، بنچ‌مارک، PnL/BS، کلان)
+        به‌جای <code>connectedData</code>
+      </li>
+      <li>
+        حذف شرط قدیمی <code>API_KEY</code> تا همیشه از API ادمین /
+        <code>/ai/chat</code> استفاده کند
+      </li>
+      <li>
+        هم‌ترازی خروجی ساختاریافته با پارس مقاوم (مثل رادار/GE/بنچ‌مارک)
+      </li>
+    </ol>
+
+    <footer>
+      سند طرح — Finovate 360 · تحلیل استراتژیک هوشمند AI ·
+      هم‌سبک با اسناد مقایسه با صنعت در مسیر <code>doc/</code>
+    </footer>
+  </div>
+</body>
+</html>
