@@ -20,6 +20,7 @@ import { FirmEquityValueModule } from './firm-equity-value/firm-equity-value.mod
 import { MarketDashboardModule } from './market-dashboard/market-dashboard.module';
 import { IndustryComparisonModule } from './industry-comparison/industry-comparison.module';
 import { AdminAiSettingsModule } from './admin-ai-settings/admin-ai-settings.module';
+import { OrganizationsModule } from './organizations/organizations.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
@@ -35,6 +36,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
       },
     ]),
     DatabaseModule,
+    OrganizationsModule,
     AuthModule,
     UsersModule,
     AiModule,

@@ -31,6 +31,7 @@ export enum Page {
   DataEntryAssumptions = "DATA_ENTRY_ASSUMPTIONS",
   DataEntryIndustry = "DATA_ENTRY_INDUSTRY",
   MyIndustries = "MY_INDUSTRIES",
+  OrgMembers = "ORG_MEMBERS",
   IndustryGlance = "INDUSTRY_GLANCE",
   SalesProfitability = "SALES_PROFITABILITY",
   OpsProductivity = "OPS_PRODUCTIVITY",

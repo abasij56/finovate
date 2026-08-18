@@ -12,7 +12,8 @@ type PendingAction =
   | { type: "activate"; item: MyIndustryItem };
 
 const MyIndustries: React.FC = () => {
-  const { refreshUser } = useAuth();
+  const { refreshUser, user } = useAuth();
+  const canManageIndustries = user?.orgRole === "OWNER";
   const [items, setItems] = useState<MyIndustryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -163,20 +164,22 @@ const MyIndustries: React.FC = () => {
         <div>
           <h1 className="text-2xl font-black text-slate-900 mb-2">صنایع من</h1>
           <p className="text-slate-500 text-sm">
-            صنایع ثبت‌شده سازمان شما. فقط صنایعی که هنوز داده مالی ندارند قابل
-            حذف هستند.
+            {canManageIndustries
+              ? "صنایع ثبت‌شده سازمان شما. فقط صنایعی که هنوز داده مالی ندارند قابل حذف هستند."
+              : "صنایع مجاز شما در سازمان. صنعت فعال را از همین‌جا انتخاب کنید."}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => void openAddModal()}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition-colors shrink-0"
-        >
-          <Plus size={16} />
-          افزودن صنعت
-        </button>
+        {canManageIndustries ? (
+          <button
+            type="button"
+            onClick={() => void openAddModal()}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 transition-colors shrink-0"
+          >
+            <Plus size={16} />
+            افزودن صنعت
+          </button>
+        ) : null}
       </div>
-
       {error && (
         <p className="text-sm text-rose-600 bg-rose-50 border border-rose-100 rounded-xl px-4 py-3">
           {error}
@@ -193,7 +196,9 @@ const MyIndustries: React.FC = () => {
             <Factory size={32} className="mx-auto text-slate-300 mb-3" />
             <p className="text-slate-500 font-bold mb-1">صنعتی ثبت نشده</p>
             <p className="text-sm text-slate-400">
-              با دکمه «افزودن صنعت» اولین صنعت خود را ثبت کنید.
+              {canManageIndustries
+                ? "با دکمه «افزودن صنعت» اولین صنعت خود را ثبت کنید."
+                : "هنوز صنعتی برای شما مجاز نشده است. با مالک سازمان هماهنگ کنید."}
             </p>
           </div>
         ) : (
@@ -286,20 +291,24 @@ const MyIndustries: React.FC = () => {
                     </td>
                     <td className="py-4 pl-6">
                       <div className="flex justify-center items-center">
-                        {!item.hasRecords ? (
-                          <button
-                            type="button"
-                            onClick={() => requestDelete(item)}
-                            disabled={busyId === item.id}
-                            className="w-9 h-9 flex items-center justify-center rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-600 hover:text-white transition-all disabled:opacity-50"
-                            title="حذف"
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                        {canManageIndustries ? (
+                          !item.hasRecords ? (
+                            <button
+                              type="button"
+                              onClick={() => requestDelete(item)}
+                              disabled={busyId === item.id}
+                              className="w-9 h-9 flex items-center justify-center rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-600 hover:text-white transition-all disabled:opacity-50"
+                              title="حذف"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          ) : (
+                            <span className="text-xs text-slate-500 leading-relaxed text-center max-w-[11rem]">
+                              برای حذف ابتدا اطلاعات را حذف کنید
+                            </span>
+                          )
                         ) : (
-                          <span className="text-xs text-slate-500 leading-relaxed text-center max-w-[11rem]">
-                            برای حذف ابتدا اطلاعات را حذف کنید
-                          </span>
+                          <span className="text-xs text-slate-400">—</span>
                         )}
                       </div>
                     </td>

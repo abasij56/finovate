@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { AiRuntimeConfigService } from '../ai-runtime-config.service';
 import { AIProviderType } from '../constants/ai-provider.type';
 import { AIProviderException } from '../exceptions/ai-provider.exception';
@@ -18,7 +19,10 @@ export class OpenRouterProvider implements AiProvider {
   readonly name = AIProviderType.OPENROUTER;
   private readonly logger = new Logger(OpenRouterProvider.name);
 
-  constructor(private readonly runtimeConfig: AiRuntimeConfigService) {}
+  constructor(
+    private readonly runtimeConfig: AiRuntimeConfigService,
+    private readonly configService: ConfigService,
+  ) {}
 
   async chatCompletion(
     params: AiChatCompletionParams,
@@ -59,8 +63,13 @@ export class OpenRouterProvider implements AiProvider {
         2,
       ),
       extraHeaders: {
-        'HTTP-Referer': 'https://finovate.local',
-        'X-Title': 'FINOVATE 360',
+        'HTTP-Referer':
+          this.configService.get<string>('OPENROUTER_HTTP_REFERER')?.trim() ||
+          this.configService.get<string>('CORS_ORIGIN')?.trim() ||
+          'http://app.finovate360.org',
+        'X-Title':
+          this.configService.get<string>('OPENROUTER_APP_TITLE')?.trim() ||
+          'FINOVATE 360',
       },
       logger: this.logger,
     });

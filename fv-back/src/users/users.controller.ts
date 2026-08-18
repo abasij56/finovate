@@ -10,8 +10,6 @@ import {
   UseGuards,
   UseInterceptors,
   UploadedFile,
-  ParseIntPipe,
-  DefaultValuePipe,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
@@ -27,6 +25,11 @@ import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { SetActiveIndustryDto } from './dto/set-active-industry.dto';
+import {
+  CreateAdminUserDto,
+  ListAdminUsersQueryDto,
+  UpdateAdminUserDto,
+} from './dto/admin-user.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -146,10 +149,42 @@ export class UsersController {
   @Get()
   @Roles(RoleName.ADMIN)
   @ApiOperation({ summary: 'List all users (admin only)' })
-  listUsers(
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-    @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit: number,
+  listUsers(@Query() query: ListAdminUsersQueryDto) {
+    return this.usersService.listUsers(query);
+  }
+
+  @Post()
+  @Roles(RoleName.ADMIN)
+  @ApiOperation({ summary: 'Create user (admin only)' })
+  createUser(@Body() dto: CreateAdminUserDto) {
+    return this.usersService.createAdminUser(dto);
+  }
+
+  @Get(':id')
+  @Roles(RoleName.ADMIN)
+  @ApiOperation({ summary: 'Get user by id (admin only)' })
+  getUser(@Param('id') id: string) {
+    return this.usersService.getAdminUser(id);
+  }
+
+  @Patch(':id')
+  @Roles(RoleName.ADMIN)
+  @ApiOperation({ summary: 'Update user (admin only)' })
+  updateUser(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateAdminUserDto,
   ) {
-    return this.usersService.listUsers(page, limit);
+    return this.usersService.updateAdminUser(id, dto, actor.id);
+  }
+
+  @Delete(':id')
+  @Roles(RoleName.ADMIN)
+  @ApiOperation({ summary: 'Delete user (admin only)' })
+  deleteUser(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Param('id') id: string,
+  ) {
+    return this.usersService.deleteAdminUser(id, actor.id);
   }
 }

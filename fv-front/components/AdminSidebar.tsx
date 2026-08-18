@@ -1,7 +1,6 @@
 import React from "react";
 import {
   User,
-  LogOut,
   Shield,
   Factory,
   Calendar,
@@ -16,11 +15,12 @@ import {
   Activity,
   RefreshCw,
   Bot,
+  Users,
 } from "lucide-react";
-import { AuthUser } from "../lib/api/types";
 
 export type AdminPage =
   | "account"
+  | "users"
   | "industries"
   | "firms"
   | "years"
@@ -38,15 +38,11 @@ export type AdminPage =
 interface AdminSidebarProps {
   currentPage: AdminPage;
   setPage: (page: AdminPage) => void;
-  user?: AuthUser | null;
-  onLogout?: () => Promise<void>;
 }
 
 const AdminSidebar: React.FC<AdminSidebarProps> = ({
   currentPage,
   setPage,
-  user,
-  onLogout,
 }) => {
   return (
     <div className="w-72 bg-[#1c1917] h-screen sticky top-0 flex flex-col shadow-xl overflow-hidden border-l border-stone-800/60 z-50">
@@ -67,7 +63,24 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
         </div>
       </div>
 
-      <nav className="flex-1 px-4 space-y-1">
+      <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
+        <button
+          type="button"
+          onClick={() => setPage("users")}
+          className={`w-full text-right px-3 py-2.5 flex items-center gap-3 rounded-lg transition-all duration-200 mb-1 ${
+            currentPage === "users"
+              ? "bg-amber-500/10 text-amber-400 font-semibold"
+              : "text-stone-300 hover:text-white hover:bg-stone-800/40"
+          }`}
+        >
+          <Users
+            size={18}
+            className={
+              currentPage === "users" ? "text-amber-400" : "text-stone-400"
+            }
+          />
+          <span className="text-sm">مدیریت کاربران</span>
+        </button>
         <button
           type="button"
           onClick={() => setPage("industries")}
@@ -333,35 +346,6 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({
           <span className="text-sm">اطلاعات کاربر</span>
         </button>
       </nav>
-
-      <div className="p-5 border-t border-stone-800/60 bg-[#141210]">
-        <div className="bg-stone-800/30 rounded-xl p-4 border border-stone-700/30">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-stone-500 text-[11px] font-medium uppercase tracking-widest">
-              نقش
-            </p>
-            <span className="px-2 py-0.5 bg-amber-500/10 text-amber-400 text-[10px] rounded-full border border-amber-500/20">
-              Admin
-            </span>
-          </div>
-          <p className="text-stone-200 font-bold text-sm mb-1 truncate">
-            {user?.fullName ?? "مدیر سامانه"}
-          </p>
-          <p className="text-stone-500 text-[11px] mb-4 truncate">
-            {user?.email}
-          </p>
-          {onLogout && (
-            <button
-              type="button"
-              onClick={() => void onLogout()}
-              className="w-full text-[12px] text-rose-400 hover:text-rose-300 transition-colors flex items-center gap-2 justify-center py-2 bg-rose-500/10 hover:bg-rose-500/20 rounded-lg"
-            >
-              <LogOut size={12} />
-              خروج
-            </button>
-          )}
-        </div>
-      </div>
     </div>
   );
 };

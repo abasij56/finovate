@@ -3,10 +3,10 @@ import {
   NotFoundException,
   ConflictException,
   ForbiddenException,
-  BadRequestException,
 } from '@nestjs/common';
-import { Prisma, BalanceSheetEntry } from '@prisma/client';
+import { Prisma, BalanceSheetEntry, OrgPermission } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
+import { OrganizationContextService } from '../organizations/organization-context.service';
 import {
   CreateBalanceSheetEntryDto,
   UpdateBalanceSheetEntryDto,
@@ -16,6 +16,7 @@ import {
 export interface BalanceSheetEntryResponse {
   id: string;
   userId: string;
+  organizationId: string;
   industryId: string;
   year: number;
   cashAndEquivalent: number;
@@ -55,16 +56,25 @@ const BS_DATA_FIELDS = [
 
 @Injectable()
 export class BalanceSheetService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly orgContext: OrganizationContextService,
+  ) {}
 
   async list(userId: string, query: ListBalanceSheetQueryDto) {
+    const org = await this.orgContext.requireForUser(userId);
+    await this.orgContext.assertAnyPermission(org, [
+      OrgPermission.DATA_ENTRY,
+      OrgPermission.DASHBOARD_VIEW,
+      OrgPermission.ANALYSIS_VIEW,
+    ]);
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
     const sortBy = query.sortBy ?? 'year';
     const sortOrder = query.sortOrder ?? 'desc';
 
     const where: Prisma.BalanceSheetEntryWhereInput = {
-      userId,
+      organizationId: org.organizationId,
       ...(query.industryId !== undefined ? { industryId: query.industryId } : {}),
       ...(query.year !== undefined ? { year: query.year } : {}),
     };
@@ -97,12 +107,20 @@ export class BalanceSheetService {
     userId: string,
     dto: CreateBalanceSheetEntryDto,
   ): Promise<BalanceSheetEntryResponse> {
-    await this.assertIndustryAccess(userId, dto.industryId);
+    const org = await this.orgContext.requireForUser(userId);
+    await this.orgContext.assertPermission(org, OrgPermission.DATA_ENTRY);
+    await this.orgContext.assertActiveIndustryMatches(userId, dto.industryId);
+    await this.orgContext.assertOrgIndustryAccess(org, dto.industryId);
 
     try {
       const { industryId, ...data } = dto;
       const entry = await this.prisma.balanceSheetEntry.create({
-        data: { userId, industryId, ...data },
+        data: {
+          userId,
+          organizationId: org.organizationId,
+          industryId,
+          ...data,
+        },
       });
       return this.toDto(entry);
     } catch (error) {
@@ -123,6 +141,8 @@ export class BalanceSheetService {
     id: string,
     dto: UpdateBalanceSheetEntryDto,
   ): Promise<BalanceSheetEntryResponse> {
+    const org = await this.orgContext.requireForUser(userId);
+    await this.orgContext.assertPermission(org, OrgPermission.DATA_ENTRY);
     await this.findOwnedOrFail(userId, id);
 
     try {
@@ -152,36 +172,31 @@ export class BalanceSheetService {
   }
 
   async remove(userId: string, id: string): Promise<{ deleted: boolean }> {
+    const org = await this.orgContext.requireForUser(userId);
+    await this.orgContext.assertPermission(org, OrgPermission.DATA_ENTRY);
     await this.findOwnedOrFail(userId, id);
     await this.prisma.balanceSheetEntry.delete({ where: { id } });
     return { deleted: true };
-  }
-
-  private async assertIndustryAccess(userId: string, industryId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { activeIndustryId: true },
-    });
-    if (!user?.activeIndustryId) {
-      throw new BadRequestException('Active industry is not set');
-    }
-    if (user.activeIndustryId !== industryId) {
-      throw new BadRequestException('Industry must match active industry');
-    }
   }
 
   private async findOwnedOrFail(
     userId: string,
     id: string,
   ): Promise<BalanceSheetEntry> {
+    const org = await this.orgContext.requireForUser(userId);
+    await this.orgContext.assertAnyPermission(org, [
+      OrgPermission.DATA_ENTRY,
+      OrgPermission.DASHBOARD_VIEW,
+      OrgPermission.ANALYSIS_VIEW,
+    ]);
     const entry = await this.prisma.balanceSheetEntry.findUnique({
       where: { id },
     });
     if (!entry) {
       throw new NotFoundException('Balance sheet entry not found');
     }
-    if (entry.userId !== userId) {
-      throw new ForbiddenException('Access denied');
+    if (entry.organizationId !== org.organizationId) {
+      throw new ForbiddenException('دسترسی به این رکورد مجاز نیست.');
     }
     return entry;
   }
@@ -190,6 +205,7 @@ export class BalanceSheetService {
     return {
       id: entry.id,
       userId: entry.userId,
+      organizationId: entry.organizationId,
       industryId: entry.industryId,
       year: entry.year,
       cashAndEquivalent: Number(entry.cashAndEquivalent),

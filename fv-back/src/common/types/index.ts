@@ -22,6 +22,16 @@ export interface AuthenticatedUser {
   activeIndustryId: string | null;
   activeIndustryName: string | null;
   industries: { id: string; name: string }[];
+  organizationId: string | null;
+  organizationName: string | null;
+  orgRole: 'OWNER' | 'MEMBER' | null;
+  permissions: Array<
+    | 'DATA_ENTRY'
+    | 'DASHBOARD_VIEW'
+    | 'ANALYSIS_VIEW'
+    | 'AI_USE'
+    | 'MEMBERS_MANAGE'
+  >;
 }
 
 export interface ApiResponse<T> {

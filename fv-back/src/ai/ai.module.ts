@@ -9,8 +9,10 @@ import { OllamaProvider } from './providers/ollama.provider';
 import { OpenAIProvider } from './providers/openai.provider';
 import { OpenRouterProvider } from './providers/openrouter.provider';
 import { AIRouter } from './router/ai.router';
+import { OrganizationsModule } from '../organizations/organizations.module';
 
 @Module({
+  imports: [OrganizationsModule],
   controllers: [AiController],
   providers: [
     AiRuntimeConfigService,

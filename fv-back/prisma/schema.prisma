@@ -13,6 +13,19 @@ enum RoleName {
   ADMIN
 }
 
+enum OrgMemberRole {
+  OWNER
+  MEMBER
+}
+
+enum OrgPermission {
+  DATA_ENTRY
+  DASHBOARD_VIEW
+  ANALYSIS_VIEW
+  AI_USE
+  MEMBERS_MANAGE
+}
+
 model Role {
   id        String   @id @default(uuid())
   name      RoleName @unique
@@ -39,9 +52,87 @@ model User {
   pnlEntries          PnlEntry[]
   balanceSheetEntries BalanceSheetEntry[]
   industries          UserIndustry[]
+  organizationMemberships OrganizationMember[]
 
   @@index([roleId])
   @@index([activeIndustryId])
+}
+
+/// Corporate tenant. Financial data and linked industries belong to the organization.
+model Organization {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  members              OrganizationMember[]
+  industries           OrganizationIndustry[]
+  pnlEntries           PnlEntry[]
+  balanceSheetEntries  BalanceSheetEntry[]
+
+  @@index([name])
+  @@map("Organization")
+}
+
+model OrganizationMember {
+  id             String        @id @default(uuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           OrgMemberRole @default(MEMBER)
+  isActive       Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  industryAccess MemberIndustryAccess[]
+  permissions    MemberPermission[]
+
+  @@unique([organizationId, userId])
+  @@unique([userId])
+  @@index([organizationId])
+  @@index([userId])
+  @@map("OrganizationMember")
+}
+
+/// Capability flags for MEMBER. OWNER always has all permissions (resolved in code).
+model MemberPermission {
+  id         String        @id @default(uuid())
+  memberId   String
+  member     OrganizationMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  permission OrgPermission
+  createdAt  DateTime      @default(now())
+
+  @@unique([memberId, permission])
+  @@index([memberId])
+  @@map("MemberPermission")
+}
+
+/// Industries a MEMBER may access. OWNER ignores this table (all org industries).
+model MemberIndustryAccess {
+  id         String             @id @default(uuid())
+  memberId   String
+  member     OrganizationMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  industryId String
+  industry   Industry           @relation(fields: [industryId], references: [id], onDelete: Cascade)
+  createdAt  DateTime           @default(now())
+
+  @@unique([memberId, industryId])
+  @@index([memberId])
+  @@index([industryId])
+  @@map("MemberIndustryAccess")
+}
+
+model OrganizationIndustry {
+  id             String       @id @default(uuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  industryId     String
+  industry       Industry     @relation(fields: [industryId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, industryId])
+  @@index([organizationId])
+  @@index([industryId])
+  @@map("OrganizationIndustry")
 }
 
 model UserIndustry {
@@ -62,6 +153,8 @@ model BalanceSheetEntry {
   id                       String   @id @default(uuid())
   userId                   String
   user                     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId           String
+  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   industryId               String
   industry                 Industry @relation(fields: [industryId], references: [id], onDelete: Restrict)
   year                     Int
@@ -82,8 +175,9 @@ model BalanceSheetEntry {
   createdAt                DateTime @default(now())
   updatedAt                DateTime @updatedAt
 
-  @@unique([userId, industryId, year])
+  @@unique([organizationId, industryId, year])
   @@index([userId])
+  @@index([organizationId])
   @@index([industryId])
   @@index([year])
   @@map("BalanceSheetEntry")
@@ -93,6 +187,8 @@ model PnlEntry {
   id           String   @id @default(uuid())
   userId       String
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   industryId   String
   industry     Industry @relation(fields: [industryId], references: [id], onDelete: Restrict)
   year         Int
@@ -103,8 +199,9 @@ model PnlEntry {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  @@unique([userId, industryId, year])
+  @@unique([organizationId, industryId, year])
   @@index([userId])
+  @@index([organizationId])
   @@index([industryId])
   @@index([year])
 }
@@ -119,6 +216,8 @@ model Industry {
   yearConstants       IndustryYearConstant[]
   activeUsers         User[]               @relation("ActiveIndustry")
   userIndustries      UserIndustry[]
+  organizationIndustries OrganizationIndustry[]
+  memberIndustryAccess MemberIndustryAccess[]
   pnlEntries          PnlEntry[]
   balanceSheetEntries BalanceSheetEntry[]
   firms               Firm[]

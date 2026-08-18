@@ -14,10 +14,15 @@ import AdminOpsProductivity from "./AdminOpsProductivity";
 import AdminOpsProductivityTrend from "./AdminOpsProductivityTrend";
 import AdminCashCycleTrend from "./AdminCashCycleTrend";
 import AdminAiSettings from "./AdminAiSettings";
-import UserAvatar from "./UserAvatar";
+import AdminUsers from "./AdminUsers";
+import UserAccountMenu from "./UserAccountMenu";
 import { useAuth } from "../context/AuthContext";
 
-const AdminPanel: React.FC = () => {
+interface AdminPanelProps {
+  onSwitchAccountType?: () => void;
+}
+
+const AdminPanel: React.FC<AdminPanelProps> = ({ onSwitchAccountType }) => {
   const { user, logout, avatarVersion } = useAuth();
   const [currentPage, setCurrentPage] = useState<AdminPage>("account");
 
@@ -25,6 +30,10 @@ const AdminPanel: React.FC = () => {
     account: {
       title: "پنل مدیریت",
       subtitle: "مدیریت حساب و تنظیمات مدیر سامانه",
+    },
+    users: {
+      title: "مدیریت کاربران",
+      subtitle: "ایجاد، ویرایش و فیلتر کاربران بر اساس نقش و وضعیت",
     },
     industries: {
       title: "مدیریت صنایع",
@@ -84,6 +93,8 @@ const AdminPanel: React.FC = () => {
 
   const renderContent = () => {
     switch (currentPage) {
+      case "users":
+        return <AdminUsers />;
       case "industries":
         return <AdminIndustries />;
       case "firms":
@@ -122,37 +133,23 @@ const AdminPanel: React.FC = () => {
       <AdminSidebar
         currentPage={currentPage}
         setPage={setCurrentPage}
-        user={user}
-        onLogout={logout}
       />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
-        <header className="h-20 bg-white/80 backdrop-blur-md border-b border-stone-100 flex items-center justify-between px-10 shrink-0">
+        <header className="h-20 bg-white/80 backdrop-blur-md border-b border-stone-100 flex items-center justify-between px-10 shrink-0 relative z-40">
           <div>
             <h2 className="text-lg font-black text-stone-800">{header.title}</h2>
             <p className="text-xs text-stone-500 mt-0.5">{header.subtitle}</p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setCurrentPage("account")}
-            className="flex items-center gap-3 cursor-pointer group"
-          >
-            <div className="text-right">
-              <p className="text-xs font-bold text-stone-800 group-hover:text-amber-600 transition-colors">
-                {user?.fullName}
-              </p>
-              <p className="text-[10px] text-stone-500 font-medium">
-                {user?.title} — {user?.department}
-              </p>
-            </div>
-            <UserAvatar
-              fullName={user?.fullName ?? ""}
-              hasAvatar={user?.hasAvatar}
-              size={40}
-              cacheKey={avatarVersion}
-            />
-          </button>
+          <UserAccountMenu
+            user={user}
+            avatarVersion={avatarVersion}
+            accent="amber"
+            onAccount={() => setCurrentPage("account")}
+            onSwitchAccountType={onSwitchAccountType}
+            onLogout={logout}
+          />
         </header>
 
         <div className="p-8 flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-stone-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-stone-300">

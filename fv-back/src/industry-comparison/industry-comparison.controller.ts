@@ -44,7 +44,7 @@ export class IndustryComparisonController {
     @Query() query: IndustryComparisonRadarQueryDto,
   ) {
     if (!user.activeIndustryId) {
-      throw new BadRequestException('Active industry is not set');
+      throw new BadRequestException('صنعت فعال انتخاب نشده است.');
     }
     return this.service.getRadar(
       user.id,
@@ -64,7 +64,7 @@ export class IndustryComparisonController {
     @Query() query: IndustryComparisonRadarQueryDto,
   ) {
     if (!user.activeIndustryId) {
-      throw new BadRequestException('Active industry is not set');
+      throw new BadRequestException('صنعت فعال انتخاب نشده است.');
     }
     return this.service.getGeMatrix(
       user.id,

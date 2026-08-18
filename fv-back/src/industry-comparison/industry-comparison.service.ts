@@ -4,6 +4,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { OrganizationContextService } from '../organizations/organization-context.service';
+import { OrgPermission } from '@prisma/client';
 import {
   AggregationMethod,
   CorporateBsInput,
@@ -29,22 +31,25 @@ function dec(v: { toString(): string } | number | null | undefined): number {
 
 @Injectable()
 export class IndustryComparisonService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly orgContext: OrganizationContextService,
+  ) {}
 
   async getAvailableYears(
     userId: string,
     industryId: string,
   ): Promise<number[]> {
-    await this.assertActiveIndustry(userId, industryId);
+    const org = await this.resolveAccess(userId, industryId);
 
     const [pnlYears, bsYears] = await Promise.all([
       this.prisma.pnlEntry.findMany({
-        where: { userId, industryId },
+        where: { organizationId: org.organizationId, industryId },
         select: { year: true },
         orderBy: { year: 'asc' },
       }),
       this.prisma.balanceSheetEntry.findMany({
-        where: { userId, industryId },
+        where: { organizationId: org.organizationId, industryId },
         select: { year: true },
         orderBy: { year: 'asc' },
       }),
@@ -61,7 +66,7 @@ export class IndustryComparisonService {
     year: number,
     aggregation: AggregationMethod = 'median',
   ) {
-    await this.assertActiveIndustry(userId, industryId);
+    const org = await this.resolveAccess(userId, industryId);
 
     const industry = await this.prisma.industry.findUnique({
       where: { id: industryId },
@@ -89,18 +94,26 @@ export class IndustryComparisonService {
     const [pnl, bs, priorBs] = await Promise.all([
       this.prisma.pnlEntry.findUnique({
         where: {
-          userId_industryId_year: { userId, industryId, year },
+          organizationId_industryId_year: {
+            organizationId: org.organizationId,
+            industryId,
+            year,
+          },
         },
       }),
       this.prisma.balanceSheetEntry.findUnique({
         where: {
-          userId_industryId_year: { userId, industryId, year },
+          organizationId_industryId_year: {
+            organizationId: org.organizationId,
+            industryId,
+            year,
+          },
         },
       }),
       this.prisma.balanceSheetEntry.findUnique({
         where: {
-          userId_industryId_year: {
-            userId,
+          organizationId_industryId_year: {
+            organizationId: org.organizationId,
             industryId,
             year: year - 1,
           },
@@ -160,7 +173,7 @@ export class IndustryComparisonService {
     year: number,
     aggregation: AggregationMethod = 'median',
   ) {
-    await this.assertActiveIndustry(userId, industryId);
+    const org = await this.resolveAccess(userId, industryId);
 
     const industry = await this.prisma.industry.findUnique({
       where: { id: industryId },
@@ -188,18 +201,26 @@ export class IndustryComparisonService {
     const [pnl, bs, priorBs, yearConstant] = await Promise.all([
       this.prisma.pnlEntry.findUnique({
         where: {
-          userId_industryId_year: { userId, industryId, year },
+          organizationId_industryId_year: {
+            organizationId: org.organizationId,
+            industryId,
+            year,
+          },
         },
       }),
       this.prisma.balanceSheetEntry.findUnique({
         where: {
-          userId_industryId_year: { userId, industryId, year },
+          organizationId_industryId_year: {
+            organizationId: org.organizationId,
+            industryId,
+            year,
+          },
         },
       }),
       this.prisma.balanceSheetEntry.findUnique({
         where: {
-          userId_industryId_year: {
-            userId,
+          organizationId_industryId_year: {
+            organizationId: org.organizationId,
             industryId,
             year: year - 1,
           },
@@ -413,16 +434,11 @@ export class IndustryComparisonService {
     };
   }
 
-  private async assertActiveIndustry(userId: string, industryId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { activeIndustryId: true },
-    });
-    if (!user?.activeIndustryId) {
-      throw new BadRequestException('Active industry is not set');
-    }
-    if (user.activeIndustryId !== industryId) {
-      throw new BadRequestException('Industry must match active industry');
-    }
+  private async resolveAccess(userId: string, industryId: string) {
+    const org = await this.orgContext.requireForUser(userId);
+    await this.orgContext.assertPermission(org, OrgPermission.ANALYSIS_VIEW);
+    await this.orgContext.assertActiveIndustryMatches(userId, industryId);
+    await this.orgContext.assertOrgIndustryAccess(org, industryId);
+    return org;
   }
 }

@@ -4,6 +4,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { OrganizationContextService } from '../organizations/organization-context.service';
+import { OrgPermission } from '@prisma/client';
 import { FinancialAnalysisQueryDto } from './dto/financial-analysis-query.dto';
 import {
   computeFinancialAnalysis,
@@ -32,22 +34,25 @@ export interface FinancialAnalysisResponse {
 
 @Injectable()
 export class FinancialAnalysisService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly orgContext: OrganizationContextService,
+  ) {}
 
   async getAvailableYears(
     userId: string,
     industryId: string,
   ): Promise<number[]> {
-    await this.assertActiveIndustry(userId, industryId);
+    const org = await this.resolveAccess(userId, industryId);
 
     const [pnlYears, bsYears] = await Promise.all([
       this.prisma.pnlEntry.findMany({
-        where: { userId, industryId },
+        where: { organizationId: org.organizationId, industryId },
         select: { year: true },
         orderBy: { year: 'asc' },
       }),
       this.prisma.balanceSheetEntry.findMany({
-        where: { userId, industryId },
+        where: { organizationId: org.organizationId, industryId },
         select: { year: true },
         orderBy: { year: 'asc' },
       }),
@@ -64,7 +69,7 @@ export class FinancialAnalysisService {
     industryId: string,
     query: FinancialAnalysisQueryDto,
   ): Promise<FinancialAnalysisResponse> {
-    await this.assertActiveIndustry(userId, industryId);
+    const org = await this.resolveAccess(userId, industryId);
 
     const selectedYears = [...new Set(query.selectedYears)].sort((a, b) => a - b);
     const referenceYear = query.referenceYear;
@@ -95,10 +100,18 @@ export class FinancialAnalysisService {
 
     const [pnlEntries, bsEntries, fiscalYear, yearConstant] = await Promise.all([
       this.prisma.pnlEntry.findMany({
-        where: { userId, industryId, year: { in: yearsNeeded } },
+        where: {
+          organizationId: org.organizationId,
+          industryId,
+          year: { in: yearsNeeded },
+        },
       }),
       this.prisma.balanceSheetEntry.findMany({
-        where: { userId, industryId, year: { in: yearsNeeded } },
+        where: {
+          organizationId: org.organizationId,
+          industryId,
+          year: { in: yearsNeeded },
+        },
       }),
       this.prisma.fiscalYear.findUnique({
         where: { shamsiYear: referenceYear },
@@ -197,16 +210,11 @@ export class FinancialAnalysisService {
     };
   }
 
-  private async assertActiveIndustry(userId: string, industryId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { activeIndustryId: true },
-    });
-    if (!user?.activeIndustryId) {
-      throw new BadRequestException('Active industry is not set');
-    }
-    if (user.activeIndustryId !== industryId) {
-      throw new BadRequestException('Industry must match active industry');
-    }
+  private async resolveAccess(userId: string, industryId: string) {
+    const org = await this.orgContext.requireForUser(userId);
+    await this.orgContext.assertPermission(org, OrgPermission.ANALYSIS_VIEW);
+    await this.orgContext.assertActiveIndustryMatches(userId, industryId);
+    await this.orgContext.assertOrgIndustryAccess(org, industryId);
+    return org;
   }
 }

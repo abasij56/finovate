@@ -33,7 +33,7 @@ export class FinancialAnalysisController {
     @Query() query: FinancialAnalysisQueryDto,
   ) {
     if (!user.activeIndustryId) {
-      throw new BadRequestException('Active industry is not set');
+      throw new BadRequestException('صنعت فعال انتخاب نشده است.');
     }
     return this.service.calculate(user.id, user.activeIndustryId, query);
   }

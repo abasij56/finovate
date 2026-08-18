@@ -7,6 +7,7 @@ import MacroEconomic from "./components/MacroEconomic";
 import IndustryEconomic from "./components/IndustryEconomic";
 import DataEntry from "./components/DataEntry";
 import MyIndustries from "./components/MyIndustries";
+import OrgMembers from "./components/OrgMembers";
 import IndustryComparison from "./components/IndustryComparison";
 import Modeling from "./components/Simulation";
 import MasterBudget from "./components/MasterBudget";
@@ -24,17 +25,39 @@ import AdminOpsProductivityTrend from "./components/AdminOpsProductivityTrend";
 import AdminCashCycleTrend from "./components/AdminCashCycleTrend";
 import { Search, Bell } from "lucide-react";
 import { useAuth, userTypeFromRole } from "./context/AuthContext";
+import {
+  canAccessPage,
+  pageAccessDeniedMessage,
+  resolveAllowedPage,
+} from "./lib/orgAccess";
 
 const App: React.FC = () => {
   const { user, isAuthenticated, isLoading, logout, avatarVersion } = useAuth();
   const [userType, setUserType] = useState<UserType>(UserType.None);
   const [currentPage, setCurrentPage] = useState<Page>(Page.DataEntryPnl);
+  const [accessNotice, setAccessNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isLoading && isAuthenticated && user && userType === UserType.None) {
       setUserType(userTypeFromRole(user.role));
     }
   }, [isLoading, isAuthenticated, user, userType]);
+
+  useEffect(() => {
+    if (userType !== UserType.Corporate || !user) return;
+    const opts = {
+      orgRole: user.orgRole,
+      permissions: user.permissions,
+    };
+    if (canAccessPage(currentPage, opts)) return;
+    setAccessNotice(pageAccessDeniedMessage(currentPage));
+    setCurrentPage(resolveAllowedPage(currentPage, opts));
+  }, [userType, user, currentPage]);
+
+  const setPage = (page: Page) => {
+    setAccessNotice(null);
+    setCurrentPage(page);
+  };
 
   const handleSetUserType = async (type: UserType) => {
     if (type === UserType.None) {
@@ -85,7 +108,11 @@ const App: React.FC = () => {
   }
 
   if (userType === UserType.Admin) {
-    return <AdminPanel />;
+    return (
+      <AdminPanel
+        onSwitchAccountType={() => void handleSetUserType(UserType.None)}
+      />
+    );
   }
 
   if (userType === UserType.Individual) {
@@ -130,6 +157,8 @@ const App: React.FC = () => {
         return <DataEntry activeTab="industry" />;
       case Page.MyIndustries:
         return <MyIndustries />;
+      case Page.OrgMembers:
+        return <OrgMembers />;
       case Page.IndustryGlance:
         return <AdminIndustryGlance />;
       case Page.SalesProfitability:
@@ -163,7 +192,7 @@ const App: React.FC = () => {
 
   return (
     <div className="flex min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-blue-100">
-      <Sidebar currentPage={currentPage} setPage={setCurrentPage} />
+      <Sidebar currentPage={currentPage} setPage={setPage} />
 
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         <header className="h-20 bg-white/80 backdrop-blur-md border-b border-slate-100 flex items-center justify-between px-10 shrink-0 relative z-40">
@@ -192,7 +221,7 @@ const App: React.FC = () => {
             <UserAccountMenu
               user={user}
               avatarVersion={avatarVersion}
-              onAccount={() => setCurrentPage(Page.UserAccount)}
+              onAccount={() => setPage(Page.UserAccount)}
               onSwitchAccountType={() => void handleSetUserType(UserType.None)}
               onLogout={logout}
             />
@@ -200,6 +229,11 @@ const App: React.FC = () => {
         </header>
 
         <div className="p-8 flex-1 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-200 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-slate-300 relative">
+          {accessNotice && (
+            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              {accessNotice}
+            </div>
+          )}
           {renderContent()}
         </div>
       </main>

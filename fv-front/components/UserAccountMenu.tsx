@@ -8,8 +8,10 @@ interface UserAccountMenuProps {
   user?: AuthUser | null;
   avatarVersion?: number;
   onAccount: () => void;
-  onSwitchAccountType: () => void;
+  onSwitchAccountType?: () => void;
   onLogout?: () => Promise<void>;
+  /** Visual accent for corporate (blue) vs admin (amber) */
+  accent?: "blue" | "amber";
 }
 
 const MENU_WIDTH = 288;
@@ -21,12 +23,27 @@ const UserAccountMenu: React.FC<UserAccountMenuProps> = ({
   onAccount,
   onSwitchAccountType,
   onLogout,
+  accent = "blue",
 }) => {
   const [open, setOpen] = useState(false);
   const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const isAdmin = accent === "amber" || user?.role === "ADMIN";
+  const hoverText = isAdmin
+    ? "group-hover:text-amber-600"
+    : "group-hover:text-blue-600";
+  const badgeClass = isAdmin
+    ? "bg-amber-500/10 text-amber-600 border-amber-500/20"
+    : "bg-blue-500/10 text-blue-600 border-blue-500/20";
+  const roleBadge =
+    user?.role === "ADMIN"
+      ? "Admin"
+      : user?.role === "INDIVIDUAL"
+        ? "Individual"
+        : "Enterprise";
 
   const updateMenuPosition = () => {
     const trigger = triggerRef.current;
@@ -91,14 +108,16 @@ const UserAccountMenu: React.FC<UserAccountMenuProps> = ({
           <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/80">
             <div className="flex items-center justify-between mb-2">
               <p className="text-slate-500 text-[11px] font-medium uppercase tracking-widest">
-                نوع حساب
+                نقش
               </p>
-              <span className="px-2 py-0.5 bg-blue-500/10 text-blue-600 text-[10px] rounded-full border border-blue-500/20">
-                {user?.role === "ADMIN" ? "Admin" : "Enterprise"}
+              <span
+                className={`px-2 py-0.5 text-[10px] rounded-full border ${badgeClass}`}
+              >
+                {roleBadge}
               </span>
             </div>
             <p className="text-slate-800 font-bold text-sm truncate">
-              {user?.fullName ?? "سازمانی / شرکتی"}
+              {user?.fullName ?? (isAdmin ? "مدیر سامانه" : "سازمانی / شرکتی")}
             </p>
             <p className="text-slate-500 text-[11px] truncate">{user?.email}</p>
           </div>
@@ -116,18 +135,20 @@ const UserAccountMenu: React.FC<UserAccountMenuProps> = ({
               <User size={14} className="text-slate-400" />
               اطلاعات کاربر
             </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false);
-                onSwitchAccountType();
-              }}
-              className="w-full text-[13px] text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors flex items-center gap-2.5 justify-start py-2.5 px-3 rounded-xl"
-            >
-              <RefreshCw size={14} className="text-slate-400" />
-              تغییر نوع حساب
-            </button>
+            {onSwitchAccountType ? (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  onSwitchAccountType();
+                }}
+                className="w-full text-[13px] text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors flex items-center gap-2.5 justify-start py-2.5 px-3 rounded-xl"
+              >
+                <RefreshCw size={14} className="text-slate-400" />
+                تغییر نوع حساب
+              </button>
+            ) : null}
             {onLogout ? (
               <button
                 type="button"
@@ -159,7 +180,9 @@ const UserAccountMenu: React.FC<UserAccountMenuProps> = ({
         aria-haspopup="menu"
       >
         <div className="text-right">
-          <p className="text-xs font-bold text-slate-800 group-hover:text-blue-600 transition-colors">
+          <p
+            className={`text-xs font-bold text-slate-800 transition-colors ${hoverText}`}
+          >
             {user?.fullName}
           </p>
           <p className="text-[10px] text-slate-500 font-medium">

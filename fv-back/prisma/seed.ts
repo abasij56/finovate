@@ -68,7 +68,32 @@ async function main() {
     });
   }
 
-  console.log('Seed completed: 3 roles and 3 sample users.');
+  // Ensure each CORPORATE user has an OWNER organization (phase 1)
+  const corporateUsers = await prisma.user.findMany({
+    where: { role: { name: RoleName.CORPORATE } },
+  });
+  for (const cu of corporateUsers) {
+    const membership = await prisma.organizationMember.findUnique({
+      where: { userId: cu.id },
+    });
+    if (!membership) {
+      const org = await prisma.organization.create({
+        data: {
+          name: `${cu.fullName.trim() || cu.email} — سازمان`,
+        },
+      });
+      await prisma.organizationMember.create({
+        data: {
+          organizationId: org.id,
+          userId: cu.id,
+          role: 'OWNER',
+          isActive: true,
+        },
+      });
+    }
+  }
+
+  console.log('Seed completed: 3 roles, sample users, and corporate organizations.');
 }
 
 main()

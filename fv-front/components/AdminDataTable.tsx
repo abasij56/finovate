@@ -69,14 +69,17 @@ export function AdminEditButton({
 
 export function AdminDeleteButton({
   onClick,
+  disabled = false,
 }: {
   onClick: () => void;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="w-8 h-8 flex items-center justify-center rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-600 hover:text-white transition-all"
+      disabled={disabled}
+      className="w-8 h-8 flex items-center justify-center rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-600 hover:text-white transition-all disabled:opacity-40 disabled:pointer-events-none"
       title="حذف"
     >
       <Trash2 size={14} />

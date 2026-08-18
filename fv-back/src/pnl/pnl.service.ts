@@ -5,8 +5,9 @@ import {
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
-import { Prisma, PnlEntry } from '@prisma/client';
+import { Prisma, PnlEntry, OrgPermission } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
+import { OrganizationContextService } from '../organizations/organization-context.service';
 import {
   CreatePnlEntryDto,
   UpdatePnlEntryDto,
@@ -16,6 +17,7 @@ import {
 export interface PnlEntryResponse {
   id: string;
   userId: string;
+  organizationId: string;
   industryId: string;
   year: number;
   revenue: number;
@@ -28,16 +30,25 @@ export interface PnlEntryResponse {
 
 @Injectable()
 export class PnlService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly orgContext: OrganizationContextService,
+  ) {}
 
   async list(userId: string, query: ListPnlQueryDto) {
+    const org = await this.orgContext.requireForUser(userId);
+    await this.orgContext.assertAnyPermission(org, [
+      OrgPermission.DATA_ENTRY,
+      OrgPermission.DASHBOARD_VIEW,
+      OrgPermission.ANALYSIS_VIEW,
+    ]);
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
     const sortBy = query.sortBy ?? 'year';
     const sortOrder = query.sortOrder ?? 'desc';
 
     const where: Prisma.PnlEntryWhereInput = {
-      userId,
+      organizationId: org.organizationId,
       ...(query.industryId !== undefined ? { industryId: query.industryId } : {}),
       ...(query.year !== undefined ? { year: query.year } : {}),
     };
@@ -70,12 +81,16 @@ export class PnlService {
     userId: string,
     dto: CreatePnlEntryDto,
   ): Promise<PnlEntryResponse> {
-    await this.assertIndustryAccess(userId, dto.industryId);
+    const org = await this.orgContext.requireForUser(userId);
+    await this.orgContext.assertPermission(org, OrgPermission.DATA_ENTRY);
+    await this.orgContext.assertActiveIndustryMatches(userId, dto.industryId);
+    await this.orgContext.assertOrgIndustryAccess(org, dto.industryId);
 
     try {
       const entry = await this.prisma.pnlEntry.create({
         data: {
           userId,
+          organizationId: org.organizationId,
           industryId: dto.industryId,
           year: dto.year,
           revenue: dto.revenue,
@@ -103,6 +118,8 @@ export class PnlService {
     id: string,
     dto: UpdatePnlEntryDto,
   ): Promise<PnlEntryResponse> {
+    const org = await this.orgContext.requireForUser(userId);
+    await this.orgContext.assertPermission(org, OrgPermission.DATA_ENTRY);
     await this.findOwnedOrFail(userId, id);
 
     try {
@@ -131,34 +148,29 @@ export class PnlService {
   }
 
   async remove(userId: string, id: string): Promise<{ deleted: boolean }> {
+    const org = await this.orgContext.requireForUser(userId);
+    await this.orgContext.assertPermission(org, OrgPermission.DATA_ENTRY);
     await this.findOwnedOrFail(userId, id);
     await this.prisma.pnlEntry.delete({ where: { id } });
     return { deleted: true };
-  }
-
-  private async assertIndustryAccess(userId: string, industryId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { activeIndustryId: true },
-    });
-    if (!user?.activeIndustryId) {
-      throw new BadRequestException('Active industry is not set');
-    }
-    if (user.activeIndustryId !== industryId) {
-      throw new BadRequestException('Industry must match active industry');
-    }
   }
 
   private async findOwnedOrFail(
     userId: string,
     id: string,
   ): Promise<PnlEntry> {
+    const org = await this.orgContext.requireForUser(userId);
+    await this.orgContext.assertAnyPermission(org, [
+      OrgPermission.DATA_ENTRY,
+      OrgPermission.DASHBOARD_VIEW,
+      OrgPermission.ANALYSIS_VIEW,
+    ]);
     const entry = await this.prisma.pnlEntry.findUnique({ where: { id } });
     if (!entry) {
       throw new NotFoundException('P&L entry not found');
     }
-    if (entry.userId !== userId) {
-      throw new ForbiddenException('Access denied');
+    if (entry.organizationId !== org.organizationId) {
+      throw new ForbiddenException('دسترسی به این رکورد مجاز نیست.');
     }
     return entry;
   }
@@ -167,6 +179,7 @@ export class PnlService {
     return {
       id: entry.id,
       userId: entry.userId,
+      organizationId: entry.organizationId,
       industryId: entry.industryId,
       year: entry.year,
       revenue: Number(entry.revenue),

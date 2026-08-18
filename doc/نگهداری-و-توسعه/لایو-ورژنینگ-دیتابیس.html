@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لایو، نسخه‌بندی و هماهنگی دیتابیس</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --warn: #a16207;
+      --warn-bg: #fef3c7;
+      --miss: #b91c1c;
+      --miss-bg: #fee2e2;
+      --info: #1e40af;
+      --info-bg: #dbeafe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, "Iran Sans", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      padding: 2rem 1.25rem;
+    }
+    header.hero .wrap { padding-top: 0; padding-bottom: 0; }
+    header.hero h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    header.hero .meta {
+      color: rgba(255,255,255,0.8);
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    h2 {
+      font-size: 1.18rem;
+      margin: 2.25rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 2px solid var(--line);
+    }
+    h3 {
+      font-size: 1rem;
+      margin: 1.35rem 0 0.5rem;
+      color: #334155;
+    }
+    p { margin: 0.55rem 0; }
+    ul, ol { margin: 0.4rem 0 0.8rem; padding-right: 1.4rem; }
+    li { margin: 0.3rem 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0.75rem 0 1rem;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.6rem 0.8rem;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: #fafbfc; }
+    code, pre {
+      font-family: "Cascadia Code", Consolas, monospace;
+      direction: ltr;
+      text-align: left;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      margin: 0.75rem 0;
+      white-space: pre;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.15rem 1.35rem;
+      margin: 1rem 0;
+    }
+    .callout {
+      border-radius: 8px;
+      padding: 0.95rem 1.15rem;
+      margin: 1rem 0;
+      border-right: 4px solid;
+    }
+    .callout-ok { background: var(--ok-bg); border-color: var(--ok); }
+    .callout-warn { background: var(--warn-bg); border-color: var(--warn); }
+    .callout-miss { background: var(--miss-bg); border-color: var(--miss); }
+    .callout-info { background: var(--info-bg); border-color: var(--info); }
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0 1.5rem;
+    }
+    .toc a { color: var(--accent); text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+    .toc ol { margin: 0.4rem 0 0; padding-right: 1.3rem; }
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1>لایو، نسخه‌بندی و هماهنگی دیتابیس</h1>
+      <p class="meta">FINOVATE 360 — نگهداری و توسعه · راهنمای رجوع برای دیپلوی، تگ گیت، Prisma و برگشت</p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="callout callout-info">
+      <strong>ایده اصلی:</strong>
+      کد با گیت برمی‌گردد. دیتابیس برنمی‌گردد مگر بکاپ داشته باشید.
+      این دو را جدا نگه دارید و با هم هماهنگ کنید.
+    </div>
+
+    <nav class="toc">
+      <strong>فهرست</strong>
+      <ol>
+        <li><a href="#envs">سه محیط، سه دیتابیس</a></li>
+        <li><a href="#code">نسخهٔ کد (Git)</a></li>
+        <li><a href="#db">نسخهٔ دیتابیس (Prisma)</a></li>
+        <li><a href="#first-live">لایو کردن برای بار اول</a></li>
+        <li><a href="#test">تست بعد از لایو، بدون خراب کردن لایو</a></li>
+        <li><a href="#rollback">اگر خواستید برگردید</a></li>
+        <li><a href="#rule">قانون طلایی مهاجرت</a></li>
+      </ol>
+    </nav>
+
+    <section id="envs">
+      <h2>۱. سه محیط، سه دیتابیس</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>محیط</th>
+            <th>کد</th>
+            <th>دیتابیس</th>
+            <th>نقش</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>لوکال</td>
+            <td>لپ‌تاپ شما</td>
+            <td>Postgres لوکال</td>
+            <td>توسعهٔ روزمره</td>
+          </tr>
+          <tr>
+            <td>تست / staging</td>
+            <td>همان سرور یا سرور جدا</td>
+            <td>دیتابیس جدا</td>
+            <td>تست قبل از لایو</td>
+          </tr>
+          <tr>
+            <td>لایو / production</td>
+            <td>سرور واقعی</td>
+            <td>دیتابیس واقعی کاربران</td>
+            <td>فقط نسخهٔ تأییدشده</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout callout-miss">
+        <strong>قانون اصلی:</strong>
+        دیتابیس لایو را برای تست دست نزنید. اگر تست خراب شود، لایو نباید آسیب ببیند.
+      </div>
+      <p>
+        الان در پروژه اسکریپت دیپلوی جدا یا Docker نیست. لایو یعنی:
+        بیلد بک/فرانت، <code>DATABASE_URL</code> روی Postgres سرور، و
+        <code>npx prisma migrate deploy</code>.
+      </p>
+    </section>
+
+    <section id="code">
+      <h2>۲. نسخهٔ کد (Git)</h2>
+      <p>گیت همان نسخه‌بندی است. برای لایو از برنچ <code>main</code> تگ بزنید:</p>
+      <pre>git tag v1.0.0
+git push origin v1.0.0</pre>
+      <p>هر تگ = یک نسخهٔ مشخص کد + همان مهاجرت‌های داخل همان کامیت.</p>
+      <h3>جریان کار</h3>
+      <ol>
+        <li>روی برنچ جدا تست کنید (<code>feat/...</code>)</li>
+        <li>خوب بود → merge به <code>main</code> → تگ → دیپلوی لایو</li>
+        <li>بد بود → برنچ را دور بریزید؛ لایو دست نخورده می‌ماند</li>
+      </ol>
+      <h3>برگشت کد لایو</h3>
+      <pre>git checkout v1.0.0
+# بیلد و ری‌استارت سرور</pre>
+    </section>
+
+    <section id="db">
+      <h2>۳. نسخهٔ دیتابیس (Prisma)</h2>
+      <p>
+        مهاجرت‌ها در <code>fv-back/prisma/migrations/</code> هستند و با گیت می‌آیند.
+        جدول <code>_prisma_migrations</code> روی هر دیتابیس می‌گوید تا کجا اعمال شده.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>محیط</th>
+            <th>دستور</th>
+            <th>کاربرد</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>لوکال</td>
+            <td><code>npx prisma migrate dev</code></td>
+            <td>ساخت مهاجرت جدید</td>
+          </tr>
+          <tr>
+            <td>تست و لایو</td>
+            <td><code>npx prisma migrate deploy</code></td>
+            <td>اعمال مهاجرت‌های موجود، بدون ساخت فایل جدید</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout callout-warn">
+        <code>migrate deploy</code> مهاجرت را عقب نمی‌کشد.
+        Prisma rollback خودکار ندارد.
+      </div>
+      <p>هماهنگی باید این باشد:</p>
+      <div class="card">
+        کامیت Git &nbsp;=&nbsp; فایل‌های migration داخل همان کامیت &nbsp;=&nbsp; وضعیت DB بعد از <code>migrate deploy</code>
+      </div>
+      <ul>
+        <li>اگر کد <code>v1.1.0</code> را بگذارید ولی مهاجرت‌هایش را روی DB نزنید، اپ می‌شکند.</li>
+        <li>اگر مهاجرت را بزنید و کد را به <code>v1.0.0</code> برگردانید، باز ممکن است بشکند (ستون/جدول جدید هست، کد قدیمی انتظارش را ندارد).</li>
+      </ul>
+    </section>
+
+    <section id="first-live">
+      <h2>۴. لایو کردن برای بار اول</h2>
+      <ol>
+        <li>Postgres لایو جدا از لوکال بسازید.</li>
+        <li>قبل از هر کار، بکاپ بگیرید (حتی دیتابیس خالی):
+          <pre>pg_dump -Fc DATABASE_URL > backup-before-live.dump</pre>
+        </li>
+        <li>کد تگ‌شده را روی سرور بگذارید.</li>
+        <li>
+          <code>.env</code> لایو را تنظیم کنید:
+          <ul>
+            <li><code>DATABASE_URL</code></li>
+            <li>JWT secrets واقعی</li>
+            <li><code>COOKIE_SECURE=true</code></li>
+            <li><code>CORS_ORIGIN</code> دامنهٔ واقعی</li>
+            <li><code>NODE_ENV=production</code></li>
+          </ul>
+        </li>
+        <li>بک‌اند:
+          <pre>npx prisma migrate deploy
+npm run prisma:seed          # فقط بار اول، اگر دادهٔ پایه لازم است
+npm run build
+npm run start:prod</pre>
+        </li>
+        <li>فرانت با <code>VITE_API_BASE_URL</code> روی API لایو بیلد شود.</li>
+        <li>تگ <code>v1.0.0</code> را همان نسخه‌ای بگیرید که واقعاً بالا آمد.</li>
+      </ol>
+      <div class="callout callout-warn">
+        صفحات نیمه‌کاره را بهتر است از منو مخفی کنید تا کاربر لایو نبینیدشان:
+        مدل‌سازی mock، Master Budget، بخش فردی.
+      </div>
+    </section>
+
+    <section id="test">
+      <h2>۵. تست بعد از لایو، بدون خراب کردن لایو</h2>
+      <h3>الف) محیط تست جدا (توصیه)</h3>
+      <p>
+        همان کد را روی دیتابیس تست بزنید. اگر خوب بود، همان تگ را روی لایو دیپلوی کنید.
+        اگر بد بود، تست را پاک/ریست کنید؛ لایو دست نمی‌خورد.
+      </p>
+      <h3>ب) اگر فقط یک سرور دارید</h3>
+      <p>
+        تست را روی لوکال یا یک دیتابیس دوم روی همان سرور بزنید
+        (<code>finovate_staging</code>). لایو را فقط وقتی عوض کنید که تست تمام شده.
+      </p>
+    </section>
+
+    <section id="rollback">
+      <h2>۶. اگر خواستید برگردید</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>چه چیزی را برمی‌گردانید</th>
+            <th>کار</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>فقط UI / باگ کد، بدون مهاجرت DB</td>
+            <td>checkout تگ قبلی + ری‌استارت. DB دست نخورد.</td>
+          </tr>
+          <tr>
+            <td>مهاجرت جدید روی لایو زده شده</td>
+            <td><strong>گیت کافی نیست.</strong> یا بکاپ را restore کنید، یا مهاجرت معکوس دستی بنویسید.</td>
+          </tr>
+          <tr>
+            <td>کل فاجعه</td>
+            <td><code>pg_restore</code> از بکاپ قبل از دیپلوی + کد تگ قبلی</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>قبل از هر migrate روی لایو</h3>
+      <pre>pg_dump -Fc "$DATABASE_URL" > backup-$(date +%Y%m%d-%H%M)-pre-migrate.dump
+npx prisma migrate deploy</pre>
+      <h3>اگر خراب شد</h3>
+      <pre># توقف اپ
+pg_restore --clean --if-exists -d "$DATABASE_URL" backup-....dump
+# برگرداندن کد به تگ قبلی</pre>
+    </section>
+
+    <section id="rule">
+      <h2>۷. قانون طلایی مهاجرت</h2>
+      <p>مهاجرت‌های لایو را <strong>افزایشی</strong> نگه دارید:</p>
+      <ul>
+        <li>ستون/جدول جدید اضافه کنید؛ ستون قدیمی را همان نسخه حذف نکنید.</li>
+        <li>کد جدید هم با دادهٔ قدیم کار کند (یک نسخه سازگار).</li>
+        <li>حذف ستون/جدول را بگذارید برای نسخهٔ بعدی، وقتی مطمئن شدید.</li>
+      </ul>
+      <p>
+        این همان چیزی است که می‌گذارد «تست کنم؛ اگر بد بود برگردم» بدون جنگ با دیتابیس.
+      </p>
+      <div class="callout callout-ok">
+        <strong>خلاصه:</strong>
+        گیت = نسخه کد.
+        Prisma migrations = نسخه اسکیما.
+        pg_dump = دکمه برگشت دیتابیس.
+        این سه تا باید با هم جلو بروند.
+        بدون دیتابیس تست جدا و بکاپ قبل از migrate، برگشت امن ندارید.
+      </div>
+    </section>
+
+    <footer>
+      FINOVATE 360 — سند نگهداری و توسعه · مسیر:
+      <code>doc/نگهداری-و-توسعه/لایو-ورژنینگ-دیتابیس.html</code>
+    </footer>
+  </div>
+</body>
+</html>
