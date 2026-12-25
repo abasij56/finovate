@@ -51,6 +51,14 @@ export class OpenRouterProvider implements AiProvider {
       '',
     );
 
+    const referer =
+      this.configService.get<string>('OPENROUTER_HTTP_REFERER')?.trim() ||
+      this.configService.get<string>('CORS_ORIGIN')?.trim() ||
+      '';
+    const appTitle =
+      this.configService.get<string>('OPENROUTER_APP_TITLE')?.trim() ||
+      'FINOVATE 360';
+
     return openAiCompatibleChatCompletion({
       provider: AIProviderType.OPENROUTER,
       baseUrl,
@@ -63,13 +71,8 @@ export class OpenRouterProvider implements AiProvider {
         2,
       ),
       extraHeaders: {
-        'HTTP-Referer':
-          this.configService.get<string>('OPENROUTER_HTTP_REFERER')?.trim() ||
-          this.configService.get<string>('CORS_ORIGIN')?.trim() ||
-          'http://app.finovate360.org',
-        'X-Title':
-          this.configService.get<string>('OPENROUTER_APP_TITLE')?.trim() ||
-          'FINOVATE 360',
+        ...(referer ? { 'HTTP-Referer': referer } : {}),
+        'X-Title': appTitle,
       },
       logger: this.logger,
     });
