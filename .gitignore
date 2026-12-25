@@ -1,1 +1,7 @@
 ﻿backups/
+
+# Confidential Finovate360 reference package (financial data, .env files)
+tmp-other-system-for-check/
+
+# Extracted copy of ai-prompt/model-1.xlsx
+ai-prompt/_model1_unzip/
